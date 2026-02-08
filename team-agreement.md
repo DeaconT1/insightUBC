@@ -50,4 +50,4 @@
 *By typing our full names below, we agree to the terms of this agreement:*
 
 - **Yuhang Long**
-- **           **
+- **Haotian Tao**
