@@ -50,7 +50,7 @@ export function datasetsRouter(datasetService: DatasetService): express.Router {
 
 			validateUpload(kind, file);
 
-			const result = datasetService.createUpload("course_offerings");
+			const result = await datasetService.createUpload("course_offerings");
 			res.status(StatusCodes.ACCEPTED).json(result);
 		})
 	);

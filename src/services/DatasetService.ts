@@ -17,7 +17,7 @@ export class DatasetService {
 
 	public constructor(private readonly store: DiskStore) {}
 
-	public createUpload(kind: DatasetKind): CreateUploadResponse {
+	public async createUpload(kind: DatasetKind): Promise<CreateUploadResponse> {
 		const id = `upload_${crypto.randomBytes(ID_RANDOM_BYTES).toString("hex")}`;
 		const now = Date.now();
 
@@ -33,7 +33,8 @@ export class DatasetService {
 
 		this.uploads.set(id, job);
 
-		this.store.putUpload(job);
+		// ✅ 必须 await
+		await this.store.putUpload(job);
 
 		return { id, status: "processing", kind, message: "Processing in progress" };
 	}
