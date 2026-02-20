@@ -98,9 +98,12 @@ function registerDeleteCourse(router: Router, courseService: CourseService): voi
 			const id = String(req.params.course);
 
 			const removed = await courseService.deleteCourse(id);
-			if (!removed) {
-				const body = { error: NOT_FOUND_ERROR, message: `no course with id '${id}'` };
-				throw new HttpError(StatusCodes.NOT_FOUND, body);
+
+			if (removed === undefined) {
+				throw new HttpError(StatusCodes.NOT_FOUND, {
+					error: "Not found",
+					message: `no course with id '${id}'`,
+				});
 			}
 
 			res.status(StatusCodes.OK).json({

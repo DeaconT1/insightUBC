@@ -8,10 +8,15 @@ import { DiskStore } from "./storage/DiskStore";
 import { DatasetService } from "./services/DatasetService";
 import { datasetsRouter } from "./routes/datasets";
 import { HttpError } from "./util/errors";
+
 import { searchRouter } from "./routes/search";
 import { SearchService } from "./services/SearchService";
+
 import { EmptyCourseService } from "./services/CourseService";
 import { coursesRouter } from "./routes/courses";
+
+import { EmptySectionService } from "./services/SectionService";
+import { sectionsRouter } from "./routes/sections";
 
 /**
  * Express application.
@@ -53,10 +58,13 @@ export async function createApp(config: AppConfig): Promise<Application> {
 	app.use("/api/v1/search", searchRouter(searchService));
 	// =========================
 
-	// ===== courses wiring =====
-	const courseService = new EmptyCourseService();
+	// ===== courses + sections wiring =====
+	const sectionService = new EmptySectionService();
+	const courseService = new EmptyCourseService(sectionService);
+
 	app.use("/api/v1/courses", coursesRouter(courseService));
-	// =========================
+	app.use("/api/v1/courses/:course/sections", sectionsRouter(courseService, sectionService));
+	// ================================
 
 	// ===== single error middleware (must be LAST) =====
 	app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
