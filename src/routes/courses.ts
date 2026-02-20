@@ -19,6 +19,8 @@ type CourseDTO = {
 	};
 };
 
+const NOT_FOUND_ERROR = "Not found";
+
 function toCourseDTO(c: Course): CourseDTO {
 	return {
 		id: c.id,
@@ -35,7 +37,7 @@ function toCourseDTO(c: Course): CourseDTO {
 function registerGetCourses(router: Router, courseService: CourseService): void {
 	router.get(
 		"/",
-		asyncHandler(async (req: Request, res: Response) => {
+		asyncHandler(async (req: Request, res: Response): Promise<void> => {
 			const { limit, offset } = parsePagination(req.query);
 			const { items, total } = await courseService.listCourses(limit, offset);
 
@@ -52,12 +54,13 @@ function registerGetCourses(router: Router, courseService: CourseService): void 
 function registerGetCourse(router: Router, courseService: CourseService): void {
 	router.get(
 		"/:course",
-		asyncHandler(async (req: Request, res: Response) => {
+		asyncHandler(async (req: Request, res: Response): Promise<void> => {
 			const id = String(req.params.course);
 
 			const found = await courseService.getCourse(id);
 			if (!found) {
-				throw new HttpError(StatusCodes.NOT_FOUND, { error: "Not Found", message: `no course with id '${id}'` });
+				const body = { error: NOT_FOUND_ERROR, message: `no course with id '${id}'` };
+				throw new HttpError(StatusCodes.NOT_FOUND, body);
 			}
 
 			res.status(StatusCodes.OK).json(toCourseDTO(found));
@@ -68,12 +71,11 @@ function registerGetCourse(router: Router, courseService: CourseService): void {
 function registerPutCourse(router: Router, courseService: CourseService): void {
 	router.put(
 		"/:course",
-		asyncHandler(async (req: Request, res: Response) => {
+		asyncHandler(async (req: Request, res: Response): Promise<void> => {
 			const id = String(req.params.course);
 
 			const vr = validateCoursePayload(req.body);
 			if (!vr.ok) {
-				// 注意：如果你的 ValidationResult 失败分支字段名不是 fields，请看你 validators 的类型再对齐
 				throw new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, { error: "Validation failed", fields: vr.fields });
 			}
 
@@ -92,12 +94,13 @@ function registerPutCourse(router: Router, courseService: CourseService): void {
 function registerDeleteCourse(router: Router, courseService: CourseService): void {
 	router.delete(
 		"/:course",
-		asyncHandler(async (req: Request, res: Response) => {
+		asyncHandler(async (req: Request, res: Response): Promise<void> => {
 			const id = String(req.params.course);
 
 			const removed = await courseService.deleteCourse(id);
 			if (!removed) {
-				throw new HttpError(StatusCodes.NOT_FOUND, { error: "Not Found", message: `no course with id '${id}'` });
+				const body = { error: NOT_FOUND_ERROR, message: `no course with id '${id}'` };
+				throw new HttpError(StatusCodes.NOT_FOUND, body);
 			}
 
 			res.status(StatusCodes.OK).json({

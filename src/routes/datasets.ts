@@ -2,6 +2,7 @@
 import express, { type Request, type Response } from "express";
 import multer from "multer";
 import { StatusCodes } from "http-status-codes";
+
 import { asyncHandler } from "../util/async";
 import { HttpError } from "../util/errors";
 import { DatasetService } from "../services/DatasetService";
@@ -17,8 +18,10 @@ const upload = multer({
 	limits: { fileSize: MAX_FILE_SIZE_BYTES },
 });
 
+type DatasetUploadBody = { kind?: unknown };
+
 function readKind(req: Request): string | undefined {
-	const v = (req.body as { kind?: unknown } | undefined)?.kind;
+	const v = (req.body as DatasetUploadBody | undefined)?.kind;
 	return typeof v === "string" ? v : undefined;
 }
 
@@ -28,6 +31,7 @@ function validateUpload(kind: string | undefined, file: Express.Multer.File | un
 	if (kind !== "course_offerings") {
 		fields.kind = "expected to be course_offerings";
 	}
+
 	if (!file?.buffer || file.buffer.length === 0) {
 		fields.archive = "expected non-empty file";
 	}
@@ -50,8 +54,9 @@ export function datasetsRouter(datasetService: DatasetService): express.Router {
 
 			validateUpload(kind, file);
 
-			const result = await datasetService.createUpload("course_offerings");
-			res.status(StatusCodes.ACCEPTED).json(result);
+			const created = await datasetService.createUpload("course_offerings", file!.buffer);
+
+			res.status(StatusCodes.ACCEPTED).json(created);
 		})
 	);
 
@@ -61,9 +66,12 @@ export function datasetsRouter(datasetService: DatasetService): express.Router {
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
 			const id = String(req.params.id);
 
-			const job = datasetService.getUpload(id);
+			const job = await datasetService.getUpload(id);
 			if (!job) {
-				throw new HttpError(StatusCodes.NOT_FOUND, { error: "Not found", message: `no dataset with id '${id}'` });
+				throw new HttpError(StatusCodes.NOT_FOUND, {
+					error: "Not found",
+					message: `no dataset with id '${id}'`,
+				});
 			}
 
 			res.status(StatusCodes.OK).json(job);

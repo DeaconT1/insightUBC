@@ -1,9 +1,9 @@
+// src/domain/query/execute.ts
 import type { Filter, Key, ValidatedQuery } from "./types";
 
 type Row = Record<string, unknown>;
 
 function matchesIS(value: string, pattern: string): boolean {
-	// pattern 允许：abc, *abc, abc*, *abc*
 	const startsStar = pattern.startsWith("*");
 	const endsStar = pattern.endsWith("*");
 	const core = pattern.replace(/^\*/, "").replace(/\*$/, "");
@@ -52,22 +52,19 @@ function project(row: Row, cols: Key[]): Row {
 	return out;
 }
 
+function compareValues(a: unknown, b: unknown): number {
+	if (typeof a === "number" && typeof b === "number") return a - b;
+	if (typeof a === "string" && typeof b === "string") return a.localeCompare(b);
+	return 0;
+}
+
 export function executeQuery(data: Row[], q: ValidatedQuery): Row[] {
-	// WHERE
 	let results = data.filter((r) => evalFilter(q.where, r));
 
-	// ORDER（排序在投影前后都行；这里先排序再投影）
 	if (q.order) {
 		const k = q.order;
-		results = results.slice().sort((a, b) => {
-			const av = a[k];
-			const bv = b[k];
-			if (typeof av === "number" && typeof bv === "number") return av - bv;
-			if (typeof av === "string" && typeof bv === "string") return av.localeCompare(bv);
-			return 0;
-		});
+		results = results.slice().sort((a, b) => compareValues(a[k], b[k]));
 	}
 
-	// COLUMNS
 	return results.map((r) => project(r, q.columns));
 }
