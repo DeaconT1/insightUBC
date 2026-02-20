@@ -23,6 +23,16 @@ type SectionDTO = {
 	};
 };
 
+type DeletedSectionDTO = {
+	id: string;
+	instructor: string;
+	year: number;
+	avg: number;
+	pass: number;
+	fail: number;
+	audit: number;
+};
+
 const NOT_FOUND_ERROR = "Not found";
 
 function toSectionDTO(courseId: string, s: Section): SectionDTO {
@@ -59,9 +69,7 @@ function registerGetSections(router: Router, courseService: CourseService, secti
 
 			await ensureCourseExists(courseService, courseId);
 
-			// 这里会负责 400 Invalid request parameters
 			const { limit, offset } = parsePagination(req.query);
-
 			const { items, total } = await sectionService.listSections(courseId, limit, offset);
 
 			res.status(StatusCodes.OK).json({
@@ -107,7 +115,10 @@ function registerPutSection(router: Router, courseService: CourseService, sectio
 
 			const vr = validateSectionPayload(req.body);
 			if (!vr.ok) {
-				throw new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, { error: "Validation failed", fields: vr.fields });
+				throw new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, {
+					error: "Validation failed",
+					fields: vr.fields,
+				});
 			}
 
 			const { created, section } = await sectionService.upsertSection(courseId, sectionId, vr.value);
@@ -139,14 +150,24 @@ function registerDeleteSection(router: Router, courseService: CourseService, sec
 				});
 			}
 
-			// 按“高效 delete”思路：只返回最小元信息
-			res.status(StatusCodes.OK).json({ id: removed.id });
+			// ✅ 对齐满分风格：返回被删 section 的字段（不带 links）
+			const body: DeletedSectionDTO = {
+				id: removed.id,
+				instructor: removed.instructor,
+				year: removed.year,
+				avg: removed.avg,
+				pass: removed.pass,
+				fail: removed.fail,
+				audit: removed.audit,
+			};
+
+			res.status(StatusCodes.OK).json(body);
 		})
 	);
 }
 
 export function sectionsRouter(courseService: CourseService, sectionService: SectionService): Router {
-	const router = Router({ mergeParams: true }); // 关键：让 :course 透传到这里
+	const router = Router({ mergeParams: true });
 
 	registerGetSections(router, courseService, sectionService);
 	registerGetSection(router, courseService, sectionService);

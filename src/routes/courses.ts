@@ -59,8 +59,10 @@ function registerGetCourse(router: Router, courseService: CourseService): void {
 
 			const found = await courseService.getCourse(id);
 			if (!found) {
-				const body = { error: NOT_FOUND_ERROR, message: `no course with id '${id}'` };
-				throw new HttpError(StatusCodes.NOT_FOUND, body);
+				throw new HttpError(StatusCodes.NOT_FOUND, {
+					error: NOT_FOUND_ERROR,
+					message: `no course with id '${id}'`,
+				});
 			}
 
 			res.status(StatusCodes.OK).json(toCourseDTO(found));
@@ -76,7 +78,10 @@ function registerPutCourse(router: Router, courseService: CourseService): void {
 
 			const vr = validateCoursePayload(req.body);
 			if (!vr.ok) {
-				throw new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, { error: "Validation failed", fields: vr.fields });
+				throw new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, {
+					error: "Validation failed",
+					fields: vr.fields,
+				});
 			}
 
 			const { created, course } = await courseService.upsertCourse(id, vr.value);
@@ -98,14 +103,14 @@ function registerDeleteCourse(router: Router, courseService: CourseService): voi
 			const id = String(req.params.course);
 
 			const removed = await courseService.deleteCourse(id);
-
-			if (removed === undefined) {
+			if (!removed) {
 				throw new HttpError(StatusCodes.NOT_FOUND, {
-					error: "Not found",
+					error: NOT_FOUND_ERROR,
 					message: `no course with id '${id}'`,
 				});
 			}
 
+			// ✅ 只返回元信息（C1 高效 delete）
 			res.status(StatusCodes.OK).json({
 				id: removed.id,
 				deletedSections: removed.deletedSections,

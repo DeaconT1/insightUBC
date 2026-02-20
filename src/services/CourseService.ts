@@ -14,22 +14,19 @@ export type CoursePayload = {
 	code: string;
 };
 
-export type DeleteCourseResult = {
-	id: string;
-	deletedSections: number;
-};
-
 export interface CourseService {
 	listCourses(limit: number, offset: number): Promise<{ items: Course[]; total: number }>;
 	getCourse(id: string): Promise<Course | null>;
 	upsertCourse(id: string, payload: CoursePayload): Promise<{ created: boolean; course: Course }>;
-	deleteCourse(id: string): Promise<DeleteCourseResult | undefined>;
+
+	/** ✅ 返回最小元信息：id + deletedSections */
+	deleteCourse(id: string): Promise<{ id: string; deletedSections: number } | null>;
 }
 
 export class EmptyCourseService implements CourseService {
 	private readonly courses = new Map<string, Course>();
 
-	public constructor(private readonly sections?: SectionService) {}
+	public constructor(private readonly sectionService: SectionService) {}
 
 	public async listCourses(limit: number, offset: number): Promise<{ items: Course[]; total: number }> {
 		const sorted = [...this.courses.values()].sort((a, b) => a.id.localeCompare(b.id));
@@ -49,10 +46,11 @@ export class EmptyCourseService implements CourseService {
 		return { created: !existed, course };
 	}
 
-	public async deleteCourse(id: string): Promise<DeleteCourseResult | undefined> {
-		if (!this.courses.has(id)) return undefined;
+	public async deleteCourse(id: string): Promise<{ id: string; deletedSections: number } | null> {
+		if (!this.courses.has(id)) return null;
 
-		const deletedSections = this.sections ? await this.sections.deleteSectionsByCourse(id) : 0;
+		// ✅ 先删 sections，再删 course
+		const deletedSections = await this.sectionService.deleteSectionsByCourse(id);
 
 		this.courses.delete(id);
 		return { id, deletedSections };

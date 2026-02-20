@@ -1,9 +1,7 @@
 // src/services/SectionService.ts
-import type { SectionPayload } from "../domain/sections/validate";
 
 export type Section = {
 	id: string;
-	courseId: string;
 	instructor: string;
 	year: number;
 	avg: number;
@@ -11,6 +9,8 @@ export type Section = {
 	fail: number;
 	audit: number;
 };
+
+export type SectionPayload = Omit<Section, "id">;
 
 export interface SectionService {
 	listSections(courseId: string, limit: number, offset: number): Promise<{ items: Section[]; total: number }>;
@@ -20,32 +20,32 @@ export interface SectionService {
 		sectionId: string,
 		payload: SectionPayload
 	): Promise<{ created: boolean; section: Section }>;
-	deleteSection(courseId: string, sectionId: string): Promise<{ id: string } | undefined>;
+	deleteSection(courseId: string, sectionId: string): Promise<Section | null>;
 
-	// 给 Course delete 用：删光某门课的 sections，并返回删掉数量
+	/** ✅ 新增：删除某 course 下全部 sections，返回删除数量 */
 	deleteSectionsByCourse(courseId: string): Promise<number>;
 }
 
+type CourseSections = Map<string, Section>;
+
 export class EmptySectionService implements SectionService {
-	// courseId -> (sectionId -> Section)
-	private readonly byCourse = new Map<string, Map<string, Section>>();
+	private readonly sectionsByCourse = new Map<string, CourseSections>();
 
 	public async listSections(
 		courseId: string,
 		limit: number,
 		offset: number
 	): Promise<{ items: Section[]; total: number }> {
-		const m = this.byCourse.get(courseId);
-		const all = m ? [...m.values()] : [];
-		all.sort((a, b) => a.id.localeCompare(b.id));
-
-		const total = all.length;
-		const items = all.slice(offset, offset + limit);
+		const m = this.sectionsByCourse.get(courseId) ?? new Map<string, Section>();
+		const sorted = [...m.values()].sort((a, b) => a.id.localeCompare(b.id));
+		const total = sorted.length;
+		const items = sorted.slice(offset, offset + limit);
 		return { items, total };
 	}
 
 	public async getSection(courseId: string, sectionId: string): Promise<Section | null> {
-		return this.byCourse.get(courseId)?.get(sectionId) ?? null;
+		const m = this.sectionsByCourse.get(courseId);
+		return m?.get(sectionId) ?? null;
 	}
 
 	public async upsertSection(
@@ -53,37 +53,43 @@ export class EmptySectionService implements SectionService {
 		sectionId: string,
 		payload: SectionPayload
 	): Promise<{ created: boolean; section: Section }> {
-		let m = this.byCourse.get(courseId);
-		if (!m) {
-			m = new Map<string, Section>();
-			this.byCourse.set(courseId, m);
-		}
-
+		const m = this.ensureCourseMap(courseId);
 		const existed = m.has(sectionId);
-		const section: Section = {
-			id: sectionId,
-			courseId,
-			...payload,
-		};
+
+		const section: Section = { id: sectionId, ...payload };
 		m.set(sectionId, section);
+
 		return { created: !existed, section };
 	}
 
-	public async deleteSection(courseId: string, sectionId: string): Promise<{ id: string } | undefined> {
-		const m = this.byCourse.get(courseId);
-		if (!m?.has(sectionId)) return undefined;
+	public async deleteSection(courseId: string, sectionId: string): Promise<Section | null> {
+		const m = this.sectionsByCourse.get(courseId);
+		if (!m) return null;
+
+		const existing = m.get(sectionId);
+		if (!existing) return null;
 
 		m.delete(sectionId);
-		if (m.size === 0) this.byCourse.delete(courseId);
+		if (m.size === 0) this.sectionsByCourse.delete(courseId);
 
-		return { id: sectionId };
+		return existing;
 	}
 
 	public async deleteSectionsByCourse(courseId: string): Promise<number> {
-		const m = this.byCourse.get(courseId);
+		const m = this.sectionsByCourse.get(courseId);
 		if (!m) return 0;
-		const n = m.size;
-		this.byCourse.delete(courseId);
-		return n;
+
+		const count = m.size;
+		this.sectionsByCourse.delete(courseId);
+		return count;
+	}
+
+	private ensureCourseMap(courseId: string): CourseSections {
+		const existing = this.sectionsByCourse.get(courseId);
+		if (existing) return existing;
+
+		const created: CourseSections = new Map<string, Section>();
+		this.sectionsByCourse.set(courseId, created);
+		return created;
 	}
 }
