@@ -311,7 +311,7 @@ describe("Courses API", () => {
 			const res = await request(app).get("/api/v1/courses/NOPE").expect(404);
 
 			expect(res.body).to.deep.equal({
-				error: "Not Found",
+				error: "Not found",
 				message: "no course with id 'NOPE'",
 			});
 			expect(svc.getCalls).to.deep.equal(["NOPE"]);
@@ -437,7 +437,7 @@ describe("Courses API", () => {
 			const res = await request(app).delete("/api/v1/courses/NOPE").expect(404);
 
 			expect(res.body).to.deep.equal({
-				error: "Not Found",
+				error: "Not found",
 				message: "no course with id 'NOPE'",
 			});
 			expect(svc.deleteCalls).to.deep.equal(["NOPE"]);
