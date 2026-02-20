@@ -46,6 +46,7 @@ export async function createApp(config: AppConfig): Promise<Application> {
 	// ===== datasets wiring =====
 	const store = new DiskStore(datadir);
 	await store.init();
+
 	const datasetService = new DatasetService(store);
 	app.use("/api/v1/datasets", datasetsRouter(datasetService));
 	// ===========================
