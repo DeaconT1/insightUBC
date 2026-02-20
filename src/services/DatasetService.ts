@@ -2,10 +2,9 @@
 import crypto from "crypto";
 
 import type { DiskStore } from "../storage/DiskStore";
-import { emptyCourseOfferingsStats, type DatasetKind, type UploadJob } from "../storage/schema";
+import { emptyCourseOfferingsStats, type CourseOfferingRow, type DatasetKind, type UploadJob } from "../storage/schema";
 import { validateZipAndRootCoursesDir, type ZipReader } from "../domain/datasets/validate";
 
-// POST /datasets 的 202 返回体（message 必须按 spec）
 export interface CreateUploadResponse {
 	id: string;
 	status: "processing";
@@ -19,7 +18,7 @@ const MESSAGE_ACCEPTED = "Dataset accepted for processing" as const;
 const MESSAGE_PROCESSING = "Processing in progress" as const;
 const MESSAGE_COMPLETE = "Dataset processing complete" as const;
 
-const YEAR_OVERALL = 1900; // ✅ no-magic-numbers
+const YEAR_OVERALL = 1900;
 
 type Offering = {
 	offeringId: string;
@@ -56,64 +55,7 @@ function parseYear(yearStr: string, section: string): number | null {
 }
 
 function courseIdOf(o: Offering): string {
-	return `${o.subject}${o.course}`; // Subject + Course
-}
-
-function extractOfferingFields(x: Record<string, unknown>): {
-	offeringId: string | null;
-	course: string | null;
-	title: string | null;
-	professor: string | null;
-	subject: string | null;
-	section: string | null;
-	yearStr: string | null;
-	avg: number | null;
-	pass: number | null;
-	fail: number | null;
-	audit: number | null;
-} {
-	return {
-		offeringId: readString(x.id),
-		course: readString(x.Course),
-		title: readString(x.Title),
-		professor: readString(x.Professor),
-		subject: readString(x.Subject),
-		section: readString(x.Section),
-		yearStr: readString(x.Year),
-		avg: readNumber(x.Avg),
-		pass: readNumber(x.Pass),
-		fail: readNumber(x.Fail),
-		audit: readNumber(x.Audit),
-	};
-}
-
-function buildOffering(f: ReturnType<typeof extractOfferingFields>): Offering | null {
-	if (!f.offeringId || !f.course || !f.title || f.professor === null || !f.subject || !f.section || !f.yearStr) {
-		return null;
-	}
-	if (f.avg === null || f.pass === null || f.fail === null || f.audit === null) return null;
-
-	const year = parseYear(f.yearStr, f.section);
-	if (year === null) return null;
-
-	return {
-		offeringId: f.offeringId,
-		course: f.course,
-		title: f.title,
-		professor: f.professor,
-		subject: f.subject,
-		section: f.section,
-		year,
-		avg: f.avg,
-		pass: f.pass,
-		fail: f.fail,
-		audit: f.audit,
-	};
-}
-
-function tryExtractOffering(x: unknown): Offering | null {
-	if (!isPlainObject(x)) return null;
-	return buildOffering(extractOfferingFields(x));
+	return `${o.subject}${o.course}`;
 }
 
 function listCourseFiles(zip: ZipReader): string[] {
@@ -136,6 +78,31 @@ function tryParseJson(text: string): unknown | null {
 	}
 }
 
+function tryExtractOffering(x: unknown): Offering | null {
+	if (!isPlainObject(x)) return null;
+
+	const offeringId = readString(x.id);
+	const course = readString(x.Course);
+	const title = readString(x.Title);
+	const professor = readString(x.Professor); // 允许空字符串，但必须是 string
+	const subject = readString(x.Subject);
+	const section = readString(x.Section);
+	const yearStr = readString(x.Year);
+
+	const avg = readNumber(x.Avg);
+	const pass = readNumber(x.Pass);
+	const fail = readNumber(x.Fail);
+	const audit = readNumber(x.Audit);
+
+	if (!offeringId || !course || !title || professor === null || !subject || !section || !yearStr) return null;
+	if (avg === null || pass === null || fail === null || audit === null) return null;
+
+	const year = parseYear(yearStr, section);
+	if (year === null) return null;
+
+	return { offeringId, course, title, professor, subject, section, year, avg, pass, fail, audit };
+}
+
 function parseCourseFile(zip: ZipReader, entryName: string): ParsedCourseFile {
 	const text = tryReadUtf8(zip, entryName);
 	if (text === null) return { ok: false };
@@ -155,7 +122,7 @@ function parseCourseFile(zip: ZipReader, entryName: string): ParsedCourseFile {
 	return { ok: true, offerings };
 }
 
-function applyOfferingStats(
+function applyStats(
 	stats: UploadJob["stats"],
 	seenCourseIds: Set<string>,
 	seenSectionIds: Set<string>,
@@ -174,6 +141,20 @@ function applyOfferingStats(
 		seenSectionIds.add(o.offeringId);
 		stats.sections_added += 1;
 	}
+}
+
+function toRow(o: Offering): CourseOfferingRow {
+	return {
+		dept: o.subject,
+		code: o.course,
+		title: o.title,
+		instructor: o.professor,
+		year: o.year,
+		avg: o.avg,
+		pass: o.pass,
+		fail: o.fail,
+		audit: o.audit,
+	};
 }
 
 export class DatasetService {
@@ -195,10 +176,9 @@ export class DatasetService {
 
 		await this.store.putUpload(job);
 
-		// ✅ 不用 queueMicrotask（容易抢在紧跟着的 GET 前把状态改掉）
 		setImmediate(() => {
 			void this.processUpload(job, archive).catch(() => {
-				// 兜底：避免未处理的 rejection
+				// swallow
 			});
 		});
 
@@ -216,15 +196,21 @@ export class DatasetService {
 			return;
 		}
 
-		const stats = this.computeStats(checked.zip);
+		const { stats, rows } = this.computeStatsAndRows(checked.zip);
+
+		// ✅ 关键：让 Search 能查到真实数据
+		await this.store.replaceAllOfferings(rows);
+
 		await this.markCompleted(job, stats);
 	}
 
-	private computeStats(zip: ZipReader): UploadJob["stats"] {
+	private computeStatsAndRows(zip: ZipReader): { stats: UploadJob["stats"]; rows: CourseOfferingRow[] } {
 		const files = listCourseFiles(zip);
+
 		const stats = emptyCourseOfferingsStats();
 		stats.files_total = files.length;
 
+		const rows: CourseOfferingRow[] = [];
 		const seenCourseIds = new Set<string>();
 		const seenSectionIds = new Set<string>();
 
@@ -238,37 +224,24 @@ export class DatasetService {
 			stats.files_processed += 1;
 
 			for (const o of parsed.offerings) {
-				applyOfferingStats(stats, seenCourseIds, seenSectionIds, o);
+				applyStats(stats, seenCourseIds, seenSectionIds, o);
+				rows.push(toRow(o));
 			}
 		}
 
-		// 暂时没有“与磁盘上已存在资源对比”的逻辑，先保持 0（等你接入真实 courses/sections 存储后再算）
 		stats.courses_modified = 0;
 		stats.sections_modified = 0;
 
-		return stats;
+		return { stats, rows };
 	}
 
 	private async markFailed(job: UploadJob, message: UploadJob["message"]): Promise<void> {
 		const now = Date.now();
-		const failed: UploadJob = {
-			...job,
-			status: "failed",
-			message,
-			updatedAt: now,
-		};
-		await this.store.putUpload(failed);
+		await this.store.putUpload({ ...job, status: "failed", message, updatedAt: now });
 	}
 
 	private async markCompleted(job: UploadJob, stats: UploadJob["stats"]): Promise<void> {
 		const now = Date.now();
-		const completed: UploadJob = {
-			...job,
-			status: "completed",
-			stats,
-			message: MESSAGE_COMPLETE,
-			updatedAt: now,
-		};
-		await this.store.putUpload(completed);
+		await this.store.putUpload({ ...job, status: "completed", stats, message: MESSAGE_COMPLETE, updatedAt: now });
 	}
 }

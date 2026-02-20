@@ -28,6 +28,7 @@ function readKind(req: Request): string | undefined {
 function validateUpload(kind: string | undefined, file: Express.Multer.File | undefined): void {
 	const fields: Record<string, string> = {};
 
+	// ✅ 缺失也按 spec：expected to be course_offerings
 	if (kind !== "course_offerings") {
 		fields.kind = "expected to be course_offerings";
 	}
@@ -44,24 +45,20 @@ function validateUpload(kind: string | undefined, file: Express.Multer.File | un
 export function datasetsRouter(datasetService: DatasetService): express.Router {
 	const router = express.Router();
 
-	// POST /api/v1/datasets
 	router.post(
 		"/",
 		upload.single("archive"),
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
-			const kind = readKind(req);
+			const kindRaw = readKind(req);
 			const file = req.file;
 
-			validateUpload(kind, file);
+			validateUpload(kindRaw, file);
 
 			const created = await datasetService.createUpload("course_offerings", file!.buffer);
-
-			// spec: 202 + message "Dataset accepted for processing"
 			res.status(StatusCodes.ACCEPTED).json(created);
 		})
 	);
 
-	// GET /api/v1/datasets/:id
 	router.get(
 		"/:id",
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
