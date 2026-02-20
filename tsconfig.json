@@ -5,7 +5,8 @@
 		"noImplicitAny": true,
 		"removeComments": true,
 		"preserveConstEnums": true,
-		"sourceMap": true
+		"sourceMap": true,
+		"types": ["node", "mocha"]
 	},
 	"include": [
 		"src/**/*.ts",
@@ -14,4 +15,5 @@
 	"exclude": [
 		"node_modules"
 	]
+	
 }
