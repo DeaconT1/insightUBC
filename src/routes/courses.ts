@@ -1,0 +1,120 @@
+// src/routes/courses.ts
+import { Router, type Request, type Response } from "express";
+import { StatusCodes } from "http-status-codes";
+
+import { asyncHandler } from "../util/async";
+import { HttpError } from "../util/errors";
+import { parsePagination } from "../util/pagination";
+import { validateCoursePayload } from "../domain/validators";
+import type { Course, CourseService } from "../services/CourseService";
+
+type CourseDTO = {
+	id: string;
+	title: string;
+	dept: string;
+	code: string;
+	links: {
+		self: string;
+		sections: string;
+	};
+};
+
+function toCourseDTO(c: Course): CourseDTO {
+	return {
+		id: c.id,
+		title: c.title,
+		dept: c.dept,
+		code: c.code,
+		links: {
+			self: `/api/v1/courses/${c.id}`,
+			sections: `/api/v1/courses/${c.id}/sections`,
+		},
+	};
+}
+
+function registerGetCourses(router: Router, courseService: CourseService): void {
+	router.get(
+		"/",
+		asyncHandler(async (req: Request, res: Response) => {
+			const { limit, offset } = parsePagination(req.query);
+			const { items, total } = await courseService.listCourses(limit, offset);
+
+			res.status(StatusCodes.OK).json({
+				items: items.map(toCourseDTO),
+				total,
+				limit,
+				offset,
+			});
+		})
+	);
+}
+
+function registerGetCourse(router: Router, courseService: CourseService): void {
+	router.get(
+		"/:course",
+		asyncHandler(async (req: Request, res: Response) => {
+			const id = String(req.params.course);
+
+			const found = await courseService.getCourse(id);
+			if (!found) {
+				throw new HttpError(StatusCodes.NOT_FOUND, { error: "Not Found", message: `no course with id '${id}'` });
+			}
+
+			res.status(StatusCodes.OK).json(toCourseDTO(found));
+		})
+	);
+}
+
+function registerPutCourse(router: Router, courseService: CourseService): void {
+	router.put(
+		"/:course",
+		asyncHandler(async (req: Request, res: Response) => {
+			const id = String(req.params.course);
+
+			const vr = validateCoursePayload(req.body);
+			if (!vr.ok) {
+				// 注意：如果你的 ValidationResult 失败分支字段名不是 fields，请看你 validators 的类型再对齐
+				throw new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, { error: "Validation failed", fields: vr.fields });
+			}
+
+			const { created, course } = await courseService.upsertCourse(id, vr.value);
+
+			if (!created) {
+				res.status(StatusCodes.NO_CONTENT).send("");
+				return;
+			}
+
+			res.status(StatusCodes.CREATED).json(toCourseDTO(course));
+		})
+	);
+}
+
+function registerDeleteCourse(router: Router, courseService: CourseService): void {
+	router.delete(
+		"/:course",
+		asyncHandler(async (req: Request, res: Response) => {
+			const id = String(req.params.course);
+
+			const removed = await courseService.deleteCourse(id);
+			if (!removed) {
+				throw new HttpError(StatusCodes.NOT_FOUND, { error: "Not Found", message: `no course with id '${id}'` });
+			}
+
+			res.status(StatusCodes.OK).json({
+				id: removed.id,
+				deletedSections: removed.deletedSections,
+			});
+		})
+	);
+}
+
+export function coursesRouter(courseService: CourseService): Router {
+	const router = Router();
+
+	registerGetCourses(router, courseService);
+	registerGetCourse(router, courseService);
+	registerPutCourse(router, courseService);
+	registerDeleteCourse(router, courseService);
+
+	return router;
+}
