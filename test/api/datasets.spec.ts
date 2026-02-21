@@ -126,6 +126,36 @@ function courseFileOneRecord(overrides?: Partial<Record<string, unknown>>): Buff
 	return Buffer.from(JSON.stringify(obj), "utf8");
 }
 
+/** Assignment-spec data format: result array with Title, Section, Subject, Course, Year, Avg, Pass, Fail, Audit, Professor, id (extra keys ignored). */
+function assignmentStyleCourseFile(): Buffer {
+	const obj = {
+		result: [
+			{
+				tier_eighty_five: 0,
+				tier_ninety: 0,
+				Title: "teach adult",
+				Section: "001",
+				Detail: "",
+				tier_seventy_two: 0,
+				Other: 0,
+				Low: 50,
+				id: "11384",
+				Year: "1900",
+				Course: "110",
+				Session: "w",
+				Pass: 2,
+				Fail: 0,
+				Avg: 56.5,
+				Campus: "ubc",
+				Subject: "adhe",
+				Professor: "",
+				Audit: 0,
+			},
+		],
+	};
+	return Buffer.from(JSON.stringify(obj), "utf8");
+}
+
 async function requestGetJob(appServer: any, id: string): Promise<any> {
 	return request(appServer)
 		.get(`/api/v1/datasets/${id}`)
@@ -171,15 +201,28 @@ describe("POST /api/v1/datasets", () => {
 		await fs.rm(datadir, { recursive: true, force: true });
 	});
 
-	it("422 when kind is missing and archive is missing (spec: kind expected..., archive expected...)", async () => {
+	it("422 when kind is missing and archive is missing (spec: exact structure)", async () => {
 		const res = await request(appServer).post("/api/v1/datasets").expect(422);
 
-		expect(res.body).to.have.property("error", "Validation failed");
-		expect(res.body).to.have.property("fields");
-		expect(res.body.fields).to.deep.include({
-			kind: "expected to be course_offerings",
-			archive: "expected non-empty file",
+		expect(res.body).to.deep.equal({
+			error: "Validation failed",
+			fields: {
+				kind: "expected to be course_offerings",
+				archive: "expected non-empty file",
+			},
 		});
+		expect(Object.keys(res.body)).to.have.members(["error", "fields"]);
+	});
+
+	it("422 fields object only contains kind and/or archive with spec message strings", async () => {
+		const res = await request(appServer).post("/api/v1/datasets").field("kind", "course_offerings").expect(422);
+
+		expect(res.body.error).to.equal("Validation failed");
+		expect(res.body.fields).to.be.an("object");
+		expect(res.body.fields.archive).to.equal("expected non-empty file");
+		for (const k of Object.keys(res.body.fields)) {
+			expect(["kind", "archive"]).to.include(k);
+		}
 	});
 
 	it("422 when kind is missing but archive is present (spec: still kind expected...)", async () => {
@@ -193,6 +236,12 @@ describe("POST /api/v1/datasets", () => {
 		expect(res.body).to.have.property("error", "Validation failed");
 		expect(res.body.fields).to.have.property("kind", "expected to be course_offerings");
 		expect(res.body.fields).to.not.have.property("archive");
+	});
+
+	it("422 response has only error and fields (no extra top-level keys)", async () => {
+		const res = await request(appServer).post("/api/v1/datasets").expect(422);
+
+		expect(res.body).to.have.keys("error", "fields");
 	});
 
 	it("422 when kind is wrong", async () => {
@@ -222,6 +271,77 @@ describe("POST /api/v1/datasets", () => {
 
 		expect(res.body).to.have.property("error", "Validation failed");
 		expect(res.body.fields).to.have.property("archive", "expected non-empty file");
+	});
+
+	it("422 when kind is empty string", async () => {
+		const zip = minimalValidCoursesZip();
+		const res = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "")
+			.attach("archive", zip, { filename: "x.zip" })
+			.expect(422);
+
+		expect(res.body.fields.kind).to.equal("expected to be course_offerings");
+	});
+
+	it("422 when kind is wrong case (Course_offerings)", async () => {
+		const zip = minimalValidCoursesZip();
+		const res = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "Course_offerings")
+			.attach("archive", zip, { filename: "x.zip" })
+			.expect(422);
+
+		expect(res.body.fields.kind).to.equal("expected to be course_offerings");
+	});
+
+	it("422 when kind is non-string (number sent as field)", async () => {
+		const zip = minimalValidCoursesZip();
+		const res = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "123")
+			.attach("archive", zip, { filename: "x.zip" })
+			.expect(422);
+
+		expect(res.body.fields.kind).to.equal("expected to be course_offerings");
+	});
+
+	it("422 when only kind is sent (no archive field) yields archive error", async () => {
+		const res = await request(appServer).post("/api/v1/datasets").field("kind", "course_offerings").expect(422);
+
+		expect(res.body.fields).to.have.property("archive", "expected non-empty file");
+	});
+
+	it("422 fields values are exactly spec strings", async () => {
+		const res = await request(appServer).post("/api/v1/datasets").expect(422);
+		expect(res.body.fields.kind).to.equal("expected to be course_offerings");
+		expect(res.body.fields.archive).to.equal("expected non-empty file");
+	});
+
+	it("202 response has only id, status, kind, message (no extra keys)", async () => {
+		const zip = minimalValidCoursesZip();
+		const res = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "x.zip" })
+			.expect(202);
+
+		expect(res.body).to.have.keys("id", "status", "kind", "message");
+		expect(res.body.status).to.equal("processing");
+		expect(res.body.kind).to.equal("course_offerings");
+		expect(res.body.message).to.equal(ACCEPTED_MESSAGE);
+		expect(res.body.id).to.match(/^upload_[a-f0-9]+$/);
+	});
+
+	it("202 response Content-Type is application/json", async () => {
+		const zip = minimalValidCoursesZip();
+		const res = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "x.zip" })
+			.expect(202);
+
+		expect(res.headers["content-type"]).to.match(/application\/json/);
 	});
 
 	it("202 when kind is correct and archive is non-empty", async () => {
@@ -402,6 +522,40 @@ describe("POST /api/v1/datasets", () => {
 		expect(job.stats.files_processed).to.equal(1);
 		expect(job.stats.courses_seen).to.equal(1);
 		expect(job.stats.sections_seen).to.equal(1);
+	});
+
+	it("parses assignment-spec JSON format (result array with Title, Section, Subject, Course, etc.; extra keys ignored)", async () => {
+		const zip = buildZip([
+			{ name: "courses/adhe.json", data: assignmentStyleCourseFile(), method: 0 as const },
+			{ name: "courses/" },
+		]);
+
+		const postRes = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "assignment-format.zip" })
+			.expect(202);
+
+		const id = postRes.body.id as string;
+		const job = await waitForJobDone(appServer, id);
+		expect(job.status).to.equal("completed");
+		expect(job.stats.files_processed).to.equal(1);
+		expect(job.stats.courses_seen).to.equal(1);
+		expect(job.stats.sections_seen).to.equal(1);
+
+		const coursesRes = await request(appServer).get("/api/v1/courses").query({ limit: 100 }).expect(200);
+		const adhe = coursesRes.body.items.find((c: { id: string }) => c.id === "adhe110");
+		expect(adhe).to.exist;
+		expect(adhe.title).to.equal("teach adult");
+
+		const searchRes = await request(appServer)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: { WHERE: { IS: { dept: "adhe" } }, OPTIONS: { COLUMNS: ["dept", "code", "title"] } },
+			})
+			.expect(200);
+		expect(searchRes.body).to.deep.include({ dept: "adhe", code: "110", title: "teach adult" });
 	});
 
 	it("supports deflated (method=8) course file content", async () => {

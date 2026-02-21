@@ -115,8 +115,7 @@ function registerDeleteCourse(router: Router, courseService: CourseService): voi
 				title: removed.title,
 				dept: removed.dept,
 				code: removed.code,
-				sections: [],
-				deletedSections: removed.deletedSections,
+				sections: removed.deletedSections,
 			});
 		})
 	);
