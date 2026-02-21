@@ -25,14 +25,20 @@ function readKind(req: Request): string | undefined {
 	return typeof v === "string" ? v : undefined;
 }
 
+/**
+ * 422 Validation failed:
+ * - kind: expected to be course_offerings (缺失也按这个报错，跟 spec 示例一致)
+ * - archive: expected non-empty file
+ */
 function validateUpload(kind: string | undefined, file: Express.Multer.File | undefined): void {
 	const fields: Record<string, string> = {};
 
-	// ✅ 缺失也按 spec：expected to be course_offerings
+	// spec: 只有一种合法值；缺失也按 expected 报错（不要用 required but missing）
 	if (kind !== "course_offerings") {
 		fields.kind = "expected to be course_offerings";
 	}
 
+	// spec: archive 必须存在且非空
 	if (!file?.buffer || file.buffer.length === 0) {
 		fields.archive = "expected non-empty file";
 	}
@@ -45,20 +51,23 @@ function validateUpload(kind: string | undefined, file: Express.Multer.File | un
 export function datasetsRouter(datasetService: DatasetService): express.Router {
 	const router = express.Router();
 
+	// POST /api/v1/datasets
 	router.post(
 		"/",
 		upload.single("archive"),
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
-			const kindRaw = readKind(req);
+			const kind = readKind(req);
 			const file = req.file;
 
-			validateUpload(kindRaw, file);
+			validateUpload(kind, file);
 
+			// 到这里 kind 必然是 course_offerings
 			const created = await datasetService.createUpload("course_offerings", file!.buffer);
 			res.status(StatusCodes.ACCEPTED).json(created);
 		})
 	);
 
+	// GET /api/v1/datasets/:id
 	router.get(
 		"/:id",
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {

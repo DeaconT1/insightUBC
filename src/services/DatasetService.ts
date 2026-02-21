@@ -2,9 +2,10 @@
 import crypto from "crypto";
 
 import type { DiskStore } from "../storage/DiskStore";
-import { emptyCourseOfferingsStats, type CourseOfferingRow, type DatasetKind, type UploadJob } from "../storage/schema";
+import { emptyCourseOfferingsStats, type DatasetKind, type UploadJob } from "../storage/schema";
 import { validateZipAndRootCoursesDir, type ZipReader } from "../domain/datasets/validate";
 
+// POST /datasets 的 202 返回体（message 必须按 spec）
 export interface CreateUploadResponse {
 	id: string;
 	status: "processing";
@@ -24,14 +25,14 @@ type Offering = {
 	offeringId: string;
 	course: string;
 	title: string;
-	professor: string;
+	professor: string; // 必须是 string（允许空字符串）
 	subject: string;
 	section: string;
-	year: number;
-	avg: number;
-	pass: number;
-	fail: number;
-	audit: number;
+	year: number; // integer
+	avg: number; // finite number（允许小数）
+	pass: number; // integer
+	fail: number; // integer
+	audit: number; // integer
 };
 
 type ParsedCourseFile = { ok: true; offerings: Offering[] } | { ok: false };
@@ -44,21 +45,26 @@ function readString(x: unknown): string | null {
 	return typeof x === "string" ? x : null;
 }
 
-function readNumber(x: unknown): number | null {
+function readFiniteNumber(x: unknown): number | null {
 	return typeof x === "number" && Number.isFinite(x) ? x : null;
 }
 
-function parseYear(yearStr: string, section: string): number | null {
-	if (section === "overall") return YEAR_OVERALL;
-	const n = Number(yearStr);
-	return Number.isFinite(n) ? n : null;
+function readFiniteInteger(x: unknown): number | null {
+	return typeof x === "number" && Number.isFinite(x) && Number.isInteger(x) ? x : null;
 }
 
-function courseIdOf(o: Offering): string {
-	return `${o.subject}${o.course}`;
+function parseYear(yearStr: string, section: string): number | null {
+	// section == "overall" 时 year 固定 1900
+	if (section === "overall") return YEAR_OVERALL;
+
+	// Year 是 string，必须能转成 integer number
+	const n = Number(yearStr);
+	if (!Number.isFinite(n) || !Number.isInteger(n)) return null;
+	return n;
 }
 
 function listCourseFiles(zip: ZipReader): string[] {
+	// courses/ 下的“文件”（非目录）
 	return zip.listEntryNames().filter((n) => n.startsWith("courses/") && !n.endsWith("/"));
 }
 
@@ -78,21 +84,29 @@ function tryParseJson(text: string): unknown | null {
 	}
 }
 
+/**
+ * record-level validation（决定是否处理）：
+ * - 缺字段 / 类型不可转：return null（record 跳过）
+ * - Professor 允许空字符串，但必须是 string
+ * - Avg: number
+ * - Pass/Fail/Audit: integer number（ECMA isInteger）
+ * - Year: string -> integer number（overall 特例 1900）
+ */
 function tryExtractOffering(x: unknown): Offering | null {
 	if (!isPlainObject(x)) return null;
 
 	const offeringId = readString(x.id);
 	const course = readString(x.Course);
 	const title = readString(x.Title);
-	const professor = readString(x.Professor); // 允许空字符串，但必须是 string
+	const professor = readString(x.Professor);
 	const subject = readString(x.Subject);
 	const section = readString(x.Section);
 	const yearStr = readString(x.Year);
 
-	const avg = readNumber(x.Avg);
-	const pass = readNumber(x.Pass);
-	const fail = readNumber(x.Fail);
-	const audit = readNumber(x.Audit);
+	const avg = readFiniteNumber(x.Avg);
+	const pass = readFiniteInteger(x.Pass);
+	const fail = readFiniteInteger(x.Fail);
+	const audit = readFiniteInteger(x.Audit);
 
 	if (!offeringId || !course || !title || professor === null || !subject || !section || !yearStr) return null;
 	if (avg === null || pass === null || fail === null || audit === null) return null;
@@ -103,6 +117,11 @@ function tryExtractOffering(x: unknown): Offering | null {
 	return { offeringId, course, title, professor, subject, section, year, avg, pass, fail, audit };
 }
 
+/**
+ * file-level validation（决定文件是否 processed 或 skipped）：
+ * - 不是合法 utf8 / 不是合法 JSON / 不是 object / 没 result array => ok:false（文件 skipped）
+ * - 否则 ok:true，逐条抽取 offering（无效 record 自动跳过）
+ */
 function parseCourseFile(zip: ZipReader, entryName: string): ParsedCourseFile {
 	const text = tryReadUtf8(zip, entryName);
 	if (text === null) return { ok: false };
@@ -122,7 +141,12 @@ function parseCourseFile(zip: ZipReader, entryName: string): ParsedCourseFile {
 	return { ok: true, offerings };
 }
 
-function applyStats(
+function courseIdOf(o: Offering): string {
+	// Courses: id = Subject + Course（区分大小写）
+	return `${o.subject}${o.course}`;
+}
+
+function applyOfferingStats(
 	stats: UploadJob["stats"],
 	seenCourseIds: Set<string>,
 	seenSectionIds: Set<string>,
@@ -137,24 +161,11 @@ function applyStats(
 		stats.courses_added += 1;
 	}
 
+	// Sections: id = offeringId
 	if (!seenSectionIds.has(o.offeringId)) {
 		seenSectionIds.add(o.offeringId);
 		stats.sections_added += 1;
 	}
-}
-
-function toRow(o: Offering): CourseOfferingRow {
-	return {
-		dept: o.subject,
-		code: o.course,
-		title: o.title,
-		instructor: o.professor,
-		year: o.year,
-		avg: o.avg,
-		pass: o.pass,
-		fail: o.fail,
-		audit: o.audit,
-	};
 }
 
 export class DatasetService {
@@ -190,27 +201,22 @@ export class DatasetService {
 	}
 
 	private async processUpload(job: UploadJob, archive: Buffer): Promise<void> {
+		// fatal validation 1&2 (zip format + root courses/)
 		const checked = validateZipAndRootCoursesDir(archive);
 		if (!checked.ok) {
 			await this.markFailed(job, checked.message);
 			return;
 		}
 
-		const { stats, rows } = this.computeStatsAndRows(checked.zip);
-
-		// ✅ 关键：让 Search 能查到真实数据
-		await this.store.replaceAllOfferings(rows);
-
+		const stats = this.computeStats(checked.zip);
 		await this.markCompleted(job, stats);
 	}
 
-	private computeStatsAndRows(zip: ZipReader): { stats: UploadJob["stats"]; rows: CourseOfferingRow[] } {
+	private computeStats(zip: ZipReader): UploadJob["stats"] {
 		const files = listCourseFiles(zip);
-
 		const stats = emptyCourseOfferingsStats();
 		stats.files_total = files.length;
 
-		const rows: CourseOfferingRow[] = [];
 		const seenCourseIds = new Set<string>();
 		const seenSectionIds = new Set<string>();
 
@@ -224,15 +230,15 @@ export class DatasetService {
 			stats.files_processed += 1;
 
 			for (const o of parsed.offerings) {
-				applyStats(stats, seenCourseIds, seenSectionIds, o);
-				rows.push(toRow(o));
+				applyOfferingStats(stats, seenCourseIds, seenSectionIds, o);
 			}
 		}
 
+		// 若你尚未实现“与已有资源比对”的真实更新逻辑，这两个先保持 0
 		stats.courses_modified = 0;
 		stats.sections_modified = 0;
 
-		return { stats, rows };
+		return stats;
 	}
 
 	private async markFailed(job: UploadJob, message: UploadJob["message"]): Promise<void> {
