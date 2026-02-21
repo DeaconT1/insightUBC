@@ -91,6 +91,41 @@ describe("POST /api/v1/search", () => {
 		});
 	});
 
+	it("422 when query is null", async (): Promise<void> => {
+		const res = await request(app).post("/api/v1/search").send({ kind: "course_offerings", query: null }).expect(422);
+
+		expect(res.body.fields.query).to.equal("required but missing");
+	});
+
+	it("422 when query is array", async (): Promise<void> => {
+		const res = await request(app).post("/api/v1/search").send({ kind: "course_offerings", query: [] }).expect(422);
+
+		expect(res.body.fields.query).to.equal("required but missing");
+	});
+
+	it("422 when kind is empty string", async (): Promise<void> => {
+		const res = await request(app)
+			.post("/api/v1/search")
+			.send({ kind: "", query: { WHERE: {}, OPTIONS: { COLUMNS: ["dept"] } } })
+			.expect(422);
+
+		expect(res.body.fields.kind).to.equal("expected to be course_offerings");
+	});
+
+	it("422 when kind is number", async (): Promise<void> => {
+		const res = await request(app)
+			.post("/api/v1/search")
+			.send({ kind: 123, query: { WHERE: {}, OPTIONS: { COLUMNS: ["dept"] } } })
+			.expect(422);
+
+		expect(res.body.fields.kind).to.equal("expected to be course_offerings");
+	});
+
+	it("422 response has only error and fields (no extra top-level keys)", async (): Promise<void> => {
+		const res = await request(app).post("/api/v1/search").send({}).expect(422);
+		expect(res.body).to.have.keys("error", "fields");
+	});
+
 	// -------------------------
 	// 400: DSL / EBNF 校验
 	// -------------------------
@@ -119,6 +154,15 @@ describe("POST /api/v1/search", () => {
 			.expect(400);
 
 		expect(res.body).to.deep.equal({ error: "Invalid query", message: "Missing COLUMNS" });
+	});
+
+	it("400 COLUMNS empty array", async (): Promise<void> => {
+		const res = await request(app)
+			.post("/api/v1/search")
+			.send({ kind: "course_offerings", query: { WHERE: {}, OPTIONS: { COLUMNS: [] } } })
+			.expect(400);
+
+		expect(res.body.message).to.equal("Missing COLUMNS");
 	});
 
 	it("400 Unknown key in COLUMNS", async (): Promise<void> => {
@@ -272,6 +316,109 @@ describe("POST /api/v1/search", () => {
 			.expect(200);
 
 		expect(res.body).to.be.an("array");
+	});
+
+	it("200 WHERE empty matches all rows", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "a", code: "1", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+			{ dept: "b", code: "2", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({ kind: "course_offerings", query: { WHERE: {}, OPTIONS: { COLUMNS: ["dept"] } } })
+			.expect(200);
+		expect(res.body).to.have.lengthOf(2);
+		expect(res.body.map((r: { dept: string }) => r.dept)).to.have.members(["a", "b"]);
+	});
+
+	it("200 result rows contain only COLUMNS keys (no extra keys)", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "math", code: "101", title: "T", instructor: "I", year: 2024, avg: 90, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: { WHERE: {}, OPTIONS: { COLUMNS: ["dept", "code"] } },
+			})
+			.expect(200);
+		expect(res.body).to.have.lengthOf(1);
+		expect(res.body[0]).to.have.keys("dept", "code");
+		expect(res.body[0]).to.deep.equal({ dept: "math", code: "101" });
+	});
+
+	it("200 IS exact match (no wildcard)", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "math", code: "1", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+			{ dept: "cpsc", code: "2", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { IS: { dept: "math" } },
+					OPTIONS: { COLUMNS: ["dept", "code"] },
+				},
+			})
+			.expect(200);
+		expect(res.body).to.deep.equal([{ dept: "math", code: "1" }]);
+	});
+
+	it("200 single column returns one key per row", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "x", code: "1", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: { WHERE: {}, OPTIONS: { COLUMNS: ["title"] } },
+			})
+			.expect(200);
+		expect(res.body[0]).to.have.keys("title");
+		expect(res.body[0].title).to.equal("T");
+	});
+
+	it("200 all valid columns in COLUMNS", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{
+				dept: "d",
+				code: "c",
+				title: "Title",
+				instructor: "Inst",
+				year: 2023,
+				avg: 85.5,
+				pass: 10,
+				fail: 1,
+				audit: 0,
+			},
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+		const cols = ["dept", "code", "title", "instructor", "year", "avg", "pass", "fail", "audit"];
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: { WHERE: {}, OPTIONS: { COLUMNS: cols } },
+			})
+			.expect(200);
+		expect(res.body[0]).to.have.keys(cols);
+		expect(res.body[0]).to.deep.include({
+			dept: "d",
+			code: "c",
+			title: "Title",
+			instructor: "Inst",
+			year: 2023,
+			avg: 85.5,
+			pass: 10,
+			fail: 1,
+			audit: 0,
+		});
 	});
 
 	// -------------------------
@@ -588,5 +735,25 @@ describe("POST /api/v1/search", () => {
 			message: "Query would return more than 5000 results",
 			limit: TOO_MANY_RESULTS_LIMIT,
 		});
+	});
+
+	it("413 response has only error, message, limit (no extra keys)", async (): Promise<void> => {
+		const big: CourseOfferingRow[] = Array.from({ length: TOO_MANY_RESULTS_LIMIT_PLUS_ONE }, (_v, i) => ({
+			dept: "x",
+			code: String(i),
+			title: "T",
+			instructor: "I",
+			year: 2024,
+			avg: 80,
+			pass: 1,
+			fail: 0,
+			audit: 0,
+		}));
+		const app2 = makeSearchAppWithOfferings(big);
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({ kind: "course_offerings", query: { WHERE: {}, OPTIONS: { COLUMNS: ["dept"] } } })
+			.expect(413);
+		expect(res.body).to.have.keys("error", "message", "limit");
 	});
 });

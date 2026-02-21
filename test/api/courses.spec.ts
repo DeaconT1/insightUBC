@@ -133,8 +133,13 @@ describe("Courses API", () => {
 
 			const res = await request(app).delete("/api/v1/courses/c1").expect(StatusCodes.OK);
 
-			expect(res.body).to.deep.include({ id: "c1", title: "T", dept: "d", code: "1", sections: [] });
-			expect(res.body.deletedSections).to.equal(0);
+			expect(res.body).to.deep.equal({
+				id: "c1",
+				title: "T",
+				dept: "d",
+				code: "1",
+				sections: 0,
+			});
 			await request(app).get("/api/v1/courses/c1").expect(StatusCodes.NOT_FOUND);
 		});
 
@@ -149,8 +154,13 @@ describe("Courses API", () => {
 				.expect(StatusCodes.CREATED);
 
 			const res = await request(app).delete("/api/v1/courses/c1").expect(StatusCodes.OK);
-			expect(res.body).to.deep.include({ id: "c1", title: "T", dept: "d", code: "1", sections: [] });
-			expect(res.body.deletedSections).to.equal(1);
+			expect(res.body).to.deep.equal({
+				id: "c1",
+				title: "T",
+				dept: "d",
+				code: "1",
+				sections: 1,
+			});
 
 			await request(app).get("/api/v1/courses/c1").expect(StatusCodes.NOT_FOUND);
 			await request(app).get("/api/v1/courses/c1/sections/s1").expect(StatusCodes.NOT_FOUND);
@@ -171,14 +181,13 @@ describe("Courses API", () => {
 				.expect(StatusCodes.CREATED);
 
 			const res = await request(app).delete("/api/v1/courses/math101").expect(StatusCodes.OK);
-			expect(res.body).to.deep.include({
+			expect(res.body).to.deep.equal({
 				id: "math101",
 				title: "Calculus",
 				dept: "math",
 				code: "101",
-				sections: [],
+				sections: 2,
 			});
-			expect(res.body.deletedSections).to.equal(2);
 
 			await request(app).get("/api/v1/courses/math101/sections").expect(StatusCodes.NOT_FOUND);
 		});
