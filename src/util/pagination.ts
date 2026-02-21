@@ -12,8 +12,6 @@ const LIMIT_ERR = `expected an integer between 1 and ${MAX_LIMIT}`;
 const OFFSET_ERR = "expected an integer >= 0";
 
 function oneQueryParam(q: unknown): string | undefined {
-	// Express 的 req.query.xxx 可能是 string | string[] | undefined
-	// 只接受单个 string；数组一律当无效
 	return typeof q === "string" ? q : undefined;
 }
 

@@ -1,38 +1,30 @@
+// src/storage/DiskStore.ts
 import * as fs from "fs/promises";
 import path from "path";
-import type { UploadJob } from "./schema";
+import type { CourseOfferingRow, UploadJob } from "./schema";
 
 type UploadDb = Record<string, UploadJob>;
 
 export class DiskStore {
 	private readonly uploadsPath: string;
+	private readonly offeringsPath: string;
+
 	private db: UploadDb = {};
+	private offerings: CourseOfferingRow[] = [];
 	private initialized = false;
 
 	public constructor(private readonly datadir: string) {
 		this.uploadsPath = path.join(datadir, "uploads.json");
+		this.offeringsPath = path.join(datadir, "offerings.json");
 	}
 
-	/**
-	 * 必须在使用前调用一次（例如 App.ts 里 await store.init()）
-	 */
 	public async init(): Promise<void> {
 		if (this.initialized) return;
 
 		await fs.mkdir(this.datadir, { recursive: true });
 
-		try {
-			const raw = await fs.readFile(this.uploadsPath, "utf8");
-			this.db = raw.trim() ? (JSON.parse(raw) as UploadDb) : {};
-		} catch (err: unknown) {
-			// 文件不存在：视为首次启动
-			const e = err as { code?: string };
-			if (e.code === "ENOENT") {
-				this.db = {};
-			} else {
-				throw err;
-			}
-		}
+		this.db = await this.tryReadJsonFile<UploadDb>(this.uploadsPath, {});
+		this.offerings = await this.tryReadJsonFile<CourseOfferingRow[]>(this.offeringsPath, []);
 
 		this.initialized = true;
 	}
@@ -40,6 +32,18 @@ export class DiskStore {
 	private ensureInitialized(): void {
 		if (!this.initialized) {
 			throw new Error("DiskStore not initialized. Call await store.init() before use.");
+		}
+	}
+
+	private async tryReadJsonFile<T>(filePath: string, fallback: T): Promise<T> {
+		try {
+			const raw = await fs.readFile(filePath, "utf8");
+			if (!raw.trim()) return fallback;
+			return JSON.parse(raw) as T;
+		} catch (err: unknown) {
+			const e = err as { code?: string };
+			if (e.code === "ENOENT") return fallback;
+			throw err;
 		}
 	}
 
@@ -51,10 +55,21 @@ export class DiskStore {
 	public async putUpload(job: UploadJob): Promise<void> {
 		this.ensureInitialized();
 		this.db[job.id] = job;
-		await this.flush();
+		await fs.writeFile(this.uploadsPath, JSON.stringify(this.db, null, 2), "utf8");
 	}
 
-	private async flush(): Promise<void> {
-		await fs.writeFile(this.uploadsPath, JSON.stringify(this.db, null, 2), "utf8");
+	public getAllOfferings(): CourseOfferingRow[] {
+		this.ensureInitialized();
+		return this.offerings.slice();
+	}
+
+	/**
+	 * 推荐：用“覆盖”语义最简单最稳定（每次上传后用最新数据替换）。
+	 * 如果你想要“追加合并”，我也能给你版本，但这会多一堆去重策略。
+	 */
+	public async replaceAllOfferings(rows: CourseOfferingRow[]): Promise<void> {
+		this.ensureInitialized();
+		this.offerings = rows.slice();
+		await fs.writeFile(this.offeringsPath, JSON.stringify(this.offerings, null, 2), "utf8");
 	}
 }

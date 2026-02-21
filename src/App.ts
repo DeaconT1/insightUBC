@@ -18,9 +18,6 @@ import { coursesRouter } from "./routes/courses";
 import { EmptySectionService } from "./services/SectionService";
 import { sectionsRouter } from "./routes/sections";
 
-/**
- * Express application.
- */
 export type Application = ReturnType<typeof express>;
 
 export type AppConfig = {
@@ -33,7 +30,6 @@ export async function createApp(config: AppConfig): Promise<Application> {
 
 	await fs.mkdir(datadir, { recursive: true });
 
-	// static + parsing middleware
 	app.use(express.static("frontend/public"));
 	app.use(express.json());
 	app.use(express.raw({ type: "application/*", limit: "10mb" }));
@@ -43,19 +39,17 @@ export async function createApp(config: AppConfig): Promise<Application> {
 		res.send("App is running!");
 	});
 
-	// ===== datasets wiring =====
+	// ===== store (shared) =====
 	const store = new DiskStore(datadir);
 	await store.init();
 
+	// ===== datasets wiring =====
 	const datasetService = new DatasetService(store);
 	app.use("/api/v1/datasets", datasetsRouter(datasetService));
 	// ===========================
 
 	// ===== search wiring =====
-	const searchService = new SearchService(() => {
-		// TODO: flatten stored courses + sections into course_offerings rows
-		return [];
-	});
+	const searchService = new SearchService(() => store.getAllOfferings());
 	app.use("/api/v1/search", searchRouter(searchService));
 	// =========================
 
@@ -67,7 +61,6 @@ export async function createApp(config: AppConfig): Promise<Application> {
 	app.use("/api/v1/courses/:course/sections", sectionsRouter(courseService, sectionService));
 	// ================================
 
-	// ===== single error middleware (must be LAST) =====
 	app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
 		if (err instanceof HttpError) {
 			res.status(err.status).json(err.body);
@@ -75,7 +68,6 @@ export async function createApp(config: AppConfig): Promise<Application> {
 		}
 		res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal server error" });
 	});
-	// ================================================
 
 	return app;
 }

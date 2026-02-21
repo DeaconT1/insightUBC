@@ -1,3 +1,4 @@
+// src/storage/schema.ts
 export type DatasetKind = "course_offerings";
 export type UploadStatus = "processing" | "completed" | "failed";
 
@@ -36,3 +37,19 @@ export interface UploadJob {
 	createdAt: number;
 	updatedAt: number;
 }
+
+/**
+ * Flattened course_offerings row used by Search.
+ * Keys MUST match domain/query/types.ts fields.
+ */
+export type CourseOfferingRow = {
+	dept: string;
+	code: string;
+	title: string;
+	instructor: string;
+	year: number;
+	avg: number;
+	pass: number;
+	fail: number;
+	audit: number;
+};

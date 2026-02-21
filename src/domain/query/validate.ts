@@ -1,161 +1,214 @@
-import { HttpError } from "../../util/errors";
-import type { Filter, Key, MField, SField, ValidatedQuery } from "./types";
+// src/domain/query/validate.ts
 import { StatusCodes } from "http-status-codes";
+import { HttpError } from "../../util/errors";
+import type { Filter, Key, MField, Query, SField, ValidatedQuery } from "./types";
 
-const M_FIELDS = new Set<MField>(["avg", "pass", "fail", "audit", "year"]);
-const S_FIELDS = new Set<SField>(["title", "dept", "code", "instructor"]);
+const ERROR_INVALID_QUERY = "Invalid query" as const;
 
-function bad(message: string): never {
-	throw new HttpError(StatusCodes.BAD_REQUEST, {
-		error: "Invalid query",
-		message,
-	});
+// === message enums (must match spec exactly) ===
+const MSG_MISSING_WHERE = "Missing WHERE" as const;
+const MSG_MISSING_OPTIONS = "Missing OPTIONS" as const;
+const MSG_MISSING_COLUMNS = "Missing COLUMNS" as const;
+const MSG_UNKNOWN_KEY_IN_COLUMNS = "Unknown key in COLUMNS" as const;
+const MSG_ORDER_NOT_IN_COLUMNS = "ORDER must be a key in COLUMNS" as const;
+const MSG_WHERE_SHAPE = "WHERE must be an object with at most one FILTER" as const;
+const MSG_OPTIONS_SHAPE = "OPTIONS must be an object with COLUMNS and optional ORDER" as const;
+
+const MSG_AND_SHAPE = "AND must be a non-empty array of FILTER objects" as const;
+const MSG_OR_SHAPE = "OR must be a non-empty array of FILTER objects" as const;
+const MSG_NOT_SHAPE = "NOT must be a FILTER object" as const;
+
+const MSG_LT_SHAPE = "LT must be an object with one mfield of type number" as const;
+const MSG_GT_SHAPE = "GT must be an object with one mfield of type number" as const;
+const MSG_EQ_SHAPE = "EQ must be an object with one mfield of type number" as const;
+
+const MSG_IS_SHAPE = "IS must be an object with one sfield of type string" as const;
+const MSG_IS_ASTERISK = "IS asterisks can only be first or last character" as const;
+
+// === allowed keys ===
+const M_FIELDS: readonly MField[] = ["avg", "pass", "fail", "audit", "year"] as const;
+const S_FIELDS: readonly SField[] = ["title", "dept", "code", "instructor"] as const;
+
+function invalid(message: string): never {
+	throw new HttpError(StatusCodes.BAD_REQUEST, { error: ERROR_INVALID_QUERY, message });
 }
 
 function isPlainObject(x: unknown): x is Record<string, unknown> {
 	return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
-function parseKey(k: unknown): Key | undefined {
-	if (typeof k !== "string") return undefined;
-	if (M_FIELDS.has(k as MField)) return k as MField;
-	if (S_FIELDS.has(k as SField)) return k as SField;
-	return undefined;
+function isNumber(x: unknown): x is number {
+	return typeof x === "number" && Number.isFinite(x);
 }
 
-// "*" 只能出现在首/尾，不能在中间
-function validateWildcard(s: string): void {
-	const first = s.indexOf("*");
-	if (first === -1) return;
-	const last = s.lastIndexOf("*");
-	// 允许：开头、结尾、两端都有；不允许：中间出现 *
-	for (let i = 0; i < s.length; i++) {
-		if (s[i] === "*") {
-			const ok = i === 0 || i === s.length - 1;
-			if (!ok) bad("IS asterisks can only be first or last character");
-		}
-	}
-	// 例如 "**abc" 也会触发 i=1 非首/尾（长度>2），会判 invalid，符合“只能首尾”的严格要求
-	// 如果你想允许 "**abc" 这种，需要放宽；目前按 spec 更严格实现。
-	if (first !== 0 && last !== s.length - 1) {
-		// 例如 "ab*cd" 会在上面循环被拦，但这里再兜底
-		bad("IS asterisks can only be first or last character");
-	}
+function isString(x: unknown): x is string {
+	return typeof x === "string";
+}
+
+function hasOnlyEdgeAsterisks(pattern: string): boolean {
+	// valid: "abc", "*abc", "abc*", "*abc*"
+	// invalid: "a*b", "**a*b**", "a**b" etc (any '*' inside the core)
+	const core = pattern.replace(/^\*+/, "").replace(/\*+$/, "");
+	return !core.includes("*");
+}
+
+function getKeys(obj: Record<string, unknown>): string[] {
+	return Object.keys(obj);
+}
+
+function requireObjectAtMostOneKey(x: unknown, message: string): Record<string, unknown> {
+	if (!isPlainObject(x)) invalid(message);
+	const keys = getKeys(x);
+	if (keys.length > 1) invalid(message);
+	return x;
+}
+
+function requireObjectExactlyOneKey(x: unknown, message: string): { key: string; value: unknown } {
+	if (!isPlainObject(x)) invalid(message);
+	const keys = getKeys(x);
+	if (keys.length !== 1) invalid(message);
+	const key = keys[0];
+	return { key, value: x[key] };
+}
+
+function asMField(key: string): MField | null {
+	return (M_FIELDS as readonly string[]).includes(key) ? (key as MField) : null;
+}
+
+function asSField(key: string): SField | null {
+	return (S_FIELDS as readonly string[]).includes(key) ? (key as SField) : null;
 }
 
 function parseWhere(whereRaw: unknown): Filter {
-	if (!isPlainObject(whereRaw)) bad("WHERE must be an object with at most one FILTER");
+	// WHERE must be object with at most one FILTER
+	const whereObj = requireObjectAtMostOneKey(whereRaw, MSG_WHERE_SHAPE);
+	const keys = getKeys(whereObj);
 
-	const keys = Object.keys(whereRaw);
+	// empty WHERE => ALL
 	if (keys.length === 0) return { kind: "ALL" };
-	if (keys.length > 1) bad("WHERE must be an object with at most one FILTER");
 
-	const k = keys[0];
-	const v = whereRaw[k];
-
-	return parseFilterObject(k, v);
+	return parseFilterObject(whereObj);
 }
 
-function parseLogicFilter(kind: "AND" | "OR", v: unknown): Filter {
-	if (!Array.isArray(v) || v.length === 0) bad(`${kind} must be a non-empty array of FILTER objects`);
+function parseFilterObject(obj: Record<string, unknown>): Filter {
+	const { key, value } = requireObjectExactlyOneKey(obj, MSG_WHERE_SHAPE);
 
-	const filters: Filter[] = v.map((item) => {
-		if (!isPlainObject(item)) bad(`${kind} must be a non-empty array of FILTER objects`);
-		const ks = Object.keys(item);
-		if (ks.length !== 1) bad(`${kind} must be a non-empty array of FILTER objects`);
-		return parseFilterObject(ks[0], item[ks[0]]);
-	});
+	if (key === "AND") return parseAnd(value);
+	if (key === "OR") return parseOr(value);
+	if (key === "NOT") return parseNot(value);
+	if (key === "LT") return parseMComp("LT", value);
+	if (key === "GT") return parseMComp("GT", value);
+	if (key === "EQ") return parseMComp("EQ", value);
+	if (key === "IS") return parseSComp(value);
 
-	return { kind, filters };
+	// Unknown FILTER key -> treat as EBNF violation using WHERE shape bucket
+	invalid(MSG_WHERE_SHAPE);
 }
 
-function parseNotFilter(v: unknown): Filter {
-	if (!isPlainObject(v)) bad("NOT must be a FILTER object");
-	const ks = Object.keys(v);
-	if (ks.length !== 1) bad("NOT must be a FILTER object");
-	return { kind: "NOT", filter: parseFilterObject(ks[0], v[ks[0]]) };
+function parseAnd(v: unknown): Filter {
+	const filters = parseFilterArray(v, MSG_AND_SHAPE);
+	return { kind: "AND", filters };
 }
 
-function parseMCompFilter(op: "LT" | "GT" | "EQ", v: unknown): Filter {
-	if (!isPlainObject(v)) bad(`${op} must be an object with one mfield of type number`);
-	const ks = Object.keys(v);
-	if (ks.length !== 1) bad(`${op} must be an object with one mfield of type number`);
-
-	const key = ks[0];
-	const parsed = parseKey(key);
-	if (!parsed || !M_FIELDS.has(parsed as MField)) bad(`${op} must be an object with one mfield of type number`);
-
-	const val = v[key];
-	if (typeof val !== "number" || Number.isNaN(val)) bad(`${op} must be an object with one mfield of type number`);
-
-	return { kind: "M", op, key: parsed as MField, value: val };
+function parseOr(v: unknown): Filter {
+	const filters = parseFilterArray(v, MSG_OR_SHAPE);
+	return { kind: "OR", filters };
 }
 
-function parseIsFilter(v: unknown): Filter {
-	if (!isPlainObject(v)) bad("IS must be an object with one sfield of type string");
-	const ks = Object.keys(v);
-	if (ks.length !== 1) bad("IS must be an object with one sfield of type string");
-
-	const key = ks[0];
-	const parsed = parseKey(key);
-	if (!parsed || !S_FIELDS.has(parsed as SField)) bad("IS must be an object with one sfield of type string");
-
-	const val = v[key];
-	if (typeof val !== "string") bad("IS must be an object with one sfield of type string");
-
-	validateWildcard(val);
-	return { kind: "S", key: parsed as SField, pattern: val };
+function parseNot(v: unknown): Filter {
+	if (!isPlainObject(v)) invalid(MSG_NOT_SHAPE);
+	return { kind: "NOT", filter: parseFilterObject(v) };
 }
 
-function parseFilterObject(k: string, v: unknown): Filter {
-	if (k === "AND" || k === "OR") return parseLogicFilter(k, v);
-	if (k === "NOT") return parseNotFilter(v);
-	if (k === "LT" || k === "GT" || k === "EQ") return parseMCompFilter(k, v);
-	if (k === "IS") return parseIsFilter(v);
+function parseFilterArray(v: unknown, msg: string): Filter[] {
+	if (!Array.isArray(v) || v.length === 0) invalid(msg);
+	const out: Filter[] = [];
+	for (const item of v) {
+		if (!isPlainObject(item)) invalid(msg);
+		out.push(parseFilterObject(item));
+	}
+	return out;
+}
 
-	bad("WHERE must be an object with at most one FILTER");
+function parseMComp(op: "LT" | "GT" | "EQ", v: unknown): Filter {
+	const msg = op === "LT" ? MSG_LT_SHAPE : op === "GT" ? MSG_GT_SHAPE : MSG_EQ_SHAPE;
+	const { key, value } = requireObjectExactlyOneKey(v, msg);
+
+	const mf = asMField(key);
+	if (!mf || !isNumber(value)) invalid(msg);
+
+	return { kind: "M", op, key: mf, value };
+}
+
+function parseSComp(v: unknown): Filter {
+	const { key, value } = requireObjectExactlyOneKey(v, MSG_IS_SHAPE);
+
+	const sf = asSField(key);
+	if (!sf || !isString(value)) invalid(MSG_IS_SHAPE);
+
+	if (!hasOnlyEdgeAsterisks(value)) invalid(MSG_IS_ASTERISK);
+
+	return { kind: "S", key: sf, pattern: value };
 }
 
 function parseOptions(optionsRaw: unknown): { columns: Key[]; order?: Key } {
-	if (!isPlainObject(optionsRaw)) bad("OPTIONS must be an object with COLUMNS and optional ORDER");
+	// OPTIONS must be object with COLUMNS and optional ORDER
+	if (!isPlainObject(optionsRaw)) invalid(MSG_OPTIONS_SHAPE);
 
-	const keys = Object.keys(optionsRaw);
-	if (!keys.includes("COLUMNS")) bad("Missing COLUMNS");
-
-	// 只允许 COLUMNS 和可选 ORDER
-	for (const k of keys) {
-		if (k !== "COLUMNS" && k !== "ORDER") bad("OPTIONS must be an object with COLUMNS and optional ORDER");
+	// ✅ NEW: reject extra keys
+	for (const k of Object.keys(optionsRaw)) {
+		if (k !== "COLUMNS" && k !== "ORDER") {
+			invalid(MSG_OPTIONS_SHAPE);
+		}
 	}
 
-	const columnsRaw = optionsRaw.COLUMNS;
-	if (!Array.isArray(columnsRaw) || columnsRaw.length === 0) bad("Missing COLUMNS");
+	const colsRaw = optionsRaw.COLUMNS;
+	if (colsRaw === undefined) invalid(MSG_MISSING_COLUMNS);
+	if (!Array.isArray(colsRaw) || colsRaw.length === 0) invalid(MSG_MISSING_COLUMNS);
 
-	const columns: Key[] = [];
-	for (const c of columnsRaw) {
-		const k = parseKey(c);
-		if (!k) bad("Unknown key in COLUMNS");
-		columns.push(k);
-	}
+	const columns = parseColumns(colsRaw);
 
-	let order: Key | undefined;
-	if ("ORDER" in optionsRaw) {
-		const oRaw = optionsRaw.ORDER;
-		const ok = parseKey(oRaw);
-		if (!ok) bad("ORDER must be a key in COLUMNS");
-		if (!columns.includes(ok)) bad("ORDER must be a key in COLUMNS");
-		order = ok;
-	}
+	const orderRaw = optionsRaw.ORDER;
+	if (orderRaw === undefined) return { columns };
+
+	if (!isString(orderRaw)) invalid(MSG_ORDER_NOT_IN_COLUMNS);
+
+	const order = parseKey(orderRaw);
+	if (!order) invalid(MSG_UNKNOWN_KEY_IN_COLUMNS);
+	if (!columns.includes(order)) invalid(MSG_ORDER_NOT_IN_COLUMNS);
 
 	return { columns, order };
 }
 
-export function validateQuery(raw: unknown): ValidatedQuery {
-	if (!isPlainObject(raw)) bad("Missing WHERE"); // 最接近 “不符合 EBNF” 的情况：没有对象
-	if (!("WHERE" in raw)) bad("Missing WHERE");
-	if (!("OPTIONS" in raw)) bad("Missing OPTIONS");
+function parseColumns(cols: unknown[]): Key[] {
+	const out: Key[] = [];
+	for (const c of cols) {
+		if (!isString(c)) invalid(MSG_UNKNOWN_KEY_IN_COLUMNS);
+		const key = parseKey(c);
+		if (!key) invalid(MSG_UNKNOWN_KEY_IN_COLUMNS);
+		out.push(key);
+	}
+	return out;
+}
 
-	const where = parseWhere(raw.WHERE);
-	const { columns, order } = parseOptions(raw.OPTIONS);
+function parseKey(k: string): Key | null {
+	const mf = asMField(k);
+	if (mf) return mf;
+	const sf = asSField(k);
+	if (sf) return sf;
+	return null;
+}
+
+export function validateQuery(raw: unknown): ValidatedQuery {
+	if (!isPlainObject(raw)) invalid(MSG_MISSING_WHERE);
+
+	const q = raw as Query;
+
+	if (q.WHERE === undefined) invalid(MSG_MISSING_WHERE);
+	if (q.OPTIONS === undefined) invalid(MSG_MISSING_OPTIONS);
+
+	const where = parseWhere(q.WHERE);
+	const { columns, order } = parseOptions(q.OPTIONS);
 
 	return { where, columns, order };
 }
