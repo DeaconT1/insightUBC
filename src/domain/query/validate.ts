@@ -46,8 +46,6 @@ function isString(x: unknown): x is string {
 }
 
 function hasOnlyEdgeAsterisks(pattern: string): boolean {
-	// valid: "abc", "*abc", "abc*", "*abc*"
-	// invalid: "a*b", "**a*b**", "a**b" etc (any '*' inside the core)
 	const core = pattern.replace(/^\*+/, "").replace(/\*+$/, "");
 	return !core.includes("*");
 }
@@ -80,11 +78,9 @@ function asSField(key: string): SField | null {
 }
 
 function parseWhere(whereRaw: unknown): Filter {
-	// WHERE must be object with at most one FILTER
 	const whereObj = requireObjectAtMostOneKey(whereRaw, MSG_WHERE_SHAPE);
 	const keys = getKeys(whereObj);
 
-	// empty WHERE => ALL
 	if (keys.length === 0) return { kind: "ALL" };
 
 	return parseFilterObject(whereObj);
@@ -101,7 +97,6 @@ function parseFilterObject(obj: Record<string, unknown>): Filter {
 	if (key === "EQ") return parseMComp("EQ", value);
 	if (key === "IS") return parseSComp(value);
 
-	// Unknown FILTER key -> treat as EBNF violation using WHERE shape bucket
 	invalid(MSG_WHERE_SHAPE);
 }
 
@@ -155,20 +150,21 @@ function parseOptions(optionsRaw: unknown): { columns: Key[]; order?: Key } {
 	// OPTIONS must be object with COLUMNS and optional ORDER
 	if (!isPlainObject(optionsRaw)) invalid(MSG_OPTIONS_SHAPE);
 
-	// ✅ NEW: reject extra keys
-	for (const k of Object.keys(optionsRaw)) {
+	// ✅ 关键修复：拒绝 OPTIONS 的额外 key（extra key -> MSG_OPTIONS_SHAPE）
+	const optKeys = getKeys(optionsRaw);
+	for (const k of optKeys) {
 		if (k !== "COLUMNS" && k !== "ORDER") {
 			invalid(MSG_OPTIONS_SHAPE);
 		}
 	}
 
-	const colsRaw = optionsRaw.COLUMNS;
+	const colsRaw = (optionsRaw as Record<string, unknown>).COLUMNS;
 	if (colsRaw === undefined) invalid(MSG_MISSING_COLUMNS);
 	if (!Array.isArray(colsRaw) || colsRaw.length === 0) invalid(MSG_MISSING_COLUMNS);
 
 	const columns = parseColumns(colsRaw);
 
-	const orderRaw = optionsRaw.ORDER;
+	const orderRaw = (optionsRaw as Record<string, unknown>).ORDER;
 	if (orderRaw === undefined) return { columns };
 
 	if (!isString(orderRaw)) invalid(MSG_ORDER_NOT_IN_COLUMNS);

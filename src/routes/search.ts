@@ -16,16 +16,34 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 	return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
-function validateBody(body: SearchBody): ValidSearchBody {
+/**
+ * ✅ 按 spec 做 422：只负责 request body 的 required 字段/值域校验
+ * - kind 缺失 -> "required but missing"
+ * - kind 不等于 "course_offerings" -> "expected to be course_offerings"
+ * - query 缺失或不是 object -> "required but missing"
+ *
+ * 注意：query DSL 的 EBNF 校验是 400，由 validateQuery 负责，不在这里做。
+ */
+function validateBody(raw: unknown): ValidSearchBody {
 	const fields: Record<string, string> = {};
 
-	const { kind, query } = body;
+	// 关键修复：req.body 可能不是 object（甚至 undefined/null）
+	const body: SearchBody = isPlainObject(raw) ? (raw as SearchBody) : {};
 
-	if (kind === undefined) fields.kind = "required but missing";
-	if (query === undefined || !isPlainObject(query)) fields.query = "required but missing";
+	const kind = body.kind;
+	const query = body.query;
 
-	if (kind !== undefined && kind !== "course_offerings") {
+	// kind: required
+	if (kind === undefined) {
+		fields.kind = "required but missing";
+	} else if (kind !== "course_offerings") {
+		// kind 存在但值不对（包括非 string），统一按 expected
 		fields.kind = "expected to be course_offerings";
+	}
+
+	// query: required object
+	if (query === undefined || !isPlainObject(query)) {
+		fields.query = "required but missing";
 	}
 
 	if (Object.keys(fields).length > 0) {
@@ -42,7 +60,7 @@ export function searchRouter(searchService: SearchService): express.Router {
 	router.post(
 		"/",
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
-			const { query } = validateBody(req.body as SearchBody);
+			const { query } = validateBody(req.body);
 			const result = searchService.search(query);
 			res.status(StatusCodes.OK).json(result);
 		})
