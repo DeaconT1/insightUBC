@@ -62,6 +62,8 @@ export class DiskStore {
 
 	public async putUpload(job: UploadJob): Promise<void> {
 		this.ensureInitialized();
+		const existing = this.db[job.id];
+		if (existing && JSON.stringify(existing) === JSON.stringify(job)) return;
 		this.db[job.id] = job;
 		await fs.writeFile(this.uploadsPath, JSON.stringify(this.db, null, 2), "utf8");
 	}
@@ -77,6 +79,7 @@ export class DiskStore {
 	 */
 	public async replaceAllOfferings(rows: CourseOfferingRow[]): Promise<void> {
 		this.ensureInitialized();
+		if (JSON.stringify(this.offerings) === JSON.stringify(rows)) return;
 		this.offerings = rows.slice();
 		await fs.writeFile(this.offeringsPath, JSON.stringify(this.offerings, null, 2), "utf8");
 	}
@@ -88,7 +91,9 @@ export class DiskStore {
 
 	public async replaceAllCourses(courses: StoredCourse[]): Promise<void> {
 		this.ensureInitialized();
-		this.courses = courses.map((c) => ({ ...c }));
+		const nextCourses = courses.map((c) => ({ ...c }));
+		if (JSON.stringify(this.courses) === JSON.stringify(nextCourses)) return;
+		this.courses = nextCourses;
 		await fs.writeFile(this.coursesPath, JSON.stringify(this.courses, null, 2), "utf8");
 	}
 
@@ -99,7 +104,9 @@ export class DiskStore {
 
 	public async replaceAllSectionsByCourse(sectionsByCourse: StoredSectionsByCourse): Promise<void> {
 		this.ensureInitialized();
-		this.sectionsByCourse = this.cloneSectionsByCourse(sectionsByCourse);
+		const nextSections = this.cloneSectionsByCourse(sectionsByCourse);
+		if (JSON.stringify(this.sectionsByCourse) === JSON.stringify(nextSections)) return;
+		this.sectionsByCourse = nextSections;
 		await fs.writeFile(this.sectionsPath, JSON.stringify(this.sectionsByCourse, null, 2), "utf8");
 	}
 

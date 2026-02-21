@@ -50,7 +50,7 @@ function validateUpload(kind: string | undefined, file: Express.Multer.File | un
 
 function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: NextFunction) => void {
 	return (req: Request, res: Response, next: NextFunction): void => {
-		upload.single("archive")(req, res, (err: unknown) => {
+		void upload.single("archive")(req, res, (err: unknown) => {
 			if (!err) {
 				next();
 				return;

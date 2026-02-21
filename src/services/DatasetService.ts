@@ -183,6 +183,9 @@ export class DatasetService {
 		stats.files_total = files.length;
 
 		const allOfferings = this.collectOfferingsFromFiles(zip, files, stats);
+		if (allOfferings.length === 0) {
+			return stats;
+		}
 		const courseIdToTitle = this.computeMostRecentTitlePerCourse(allOfferings);
 
 		await this.upsertCourses(allOfferings, courseIdToTitle, stats);
