@@ -92,6 +92,32 @@ describe("Sections API", () => {
 		expect(res.body.total).to.equal(1);
 	});
 
+	it("GET list supports pagination", async () => {
+		await request(app).put("/api/v1/courses/cpsc310/sections/001").send(validPayload).expect(201);
+		await request(app)
+			.put("/api/v1/courses/cpsc310/sections/002")
+			.send({ ...validPayload, instructor: "Other" })
+			.expect(201);
+		await request(app)
+			.put("/api/v1/courses/cpsc310/sections/003")
+			.send({ ...validPayload, instructor: "Third" })
+			.expect(201);
+
+		const res = await request(app).get("/api/v1/courses/cpsc310/sections?limit=2&offset=1").expect(200);
+
+		expect(res.body.total).to.equal(3);
+		expect(res.body.limit).to.equal(2);
+		expect(res.body.offset).to.equal(1);
+		expect(res.body.items).to.have.lengthOf(2);
+	});
+
+	it("GET list returns 400 for invalid pagination", async () => {
+		const res = await request(app).get("/api/v1/courses/cpsc310/sections?limit=-1").expect(400);
+
+		expect(res.body).to.have.property("error", "Invalid request parameters");
+		expect(res.body).to.have.property("params");
+	});
+
 	it("GET list returns 404 if course not found", async () => {
 		await request(app).get("/api/v1/courses/unknown/sections").expect(404);
 	});

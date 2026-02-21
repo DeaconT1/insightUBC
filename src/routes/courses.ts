@@ -110,9 +110,12 @@ function registerDeleteCourse(router: Router, courseService: CourseService): voi
 				});
 			}
 
-			// ✅ 只返回元信息（C1 高效 delete）
 			res.status(StatusCodes.OK).json({
 				id: removed.id,
+				title: removed.title,
+				dept: removed.dept,
+				code: removed.code,
+				sections: [],
 				deletedSections: removed.deletedSections,
 			});
 		})

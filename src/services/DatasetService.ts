@@ -1,7 +1,10 @@
 // src/services/DatasetService.ts
 import crypto from "crypto";
 
+import type { CourseService } from "./CourseService";
+import type { SectionService } from "./SectionService";
 import type { DiskStore } from "../storage/DiskStore";
+import type { CourseOfferingRow } from "../storage/schema";
 import { emptyCourseOfferingsStats, type DatasetKind, type UploadJob } from "../storage/schema";
 import { validateZipAndRootCoursesDir, type ZipReader } from "../domain/datasets/validate";
 
@@ -25,14 +28,14 @@ type Offering = {
 	offeringId: string;
 	course: string;
 	title: string;
-	professor: string; // 必须是 string（允许空字符串）
+	professor: string;
 	subject: string;
 	section: string;
-	year: number; // integer
-	avg: number; // finite number（允许小数）
-	pass: number; // integer
-	fail: number; // integer
-	audit: number; // integer
+	year: number;
+	avg: number;
+	pass: number;
+	fail: number;
+	audit: number;
 };
 
 type ParsedCourseFile = { ok: true; offerings: Offering[] } | { ok: false };
@@ -54,17 +57,13 @@ function readFiniteInteger(x: unknown): number | null {
 }
 
 function parseYear(yearStr: string, section: string): number | null {
-	// section == "overall" 时 year 固定 1900
 	if (section === "overall") return YEAR_OVERALL;
-
-	// Year 是 string，必须能转成 integer number
 	const n = Number(yearStr);
 	if (!Number.isFinite(n) || !Number.isInteger(n)) return null;
 	return n;
 }
 
 function listCourseFiles(zip: ZipReader): string[] {
-	// courses/ 下的“文件”（非目录）
 	return zip.listEntryNames().filter((n) => n.startsWith("courses/") && !n.endsWith("/"));
 }
 
@@ -84,14 +83,6 @@ function tryParseJson(text: string): unknown | null {
 	}
 }
 
-/**
- * record-level validation（决定是否处理）：
- * - 缺字段 / 类型不可转：return null（record 跳过）
- * - Professor 允许空字符串，但必须是 string
- * - Avg: number
- * - Pass/Fail/Audit: integer number（ECMA isInteger）
- * - Year: string -> integer number（overall 特例 1900）
- */
 function tryExtractOffering(x: unknown): Offering | null {
 	if (!isPlainObject(x)) return null;
 
@@ -117,11 +108,6 @@ function tryExtractOffering(x: unknown): Offering | null {
 	return { offeringId, course, title, professor, subject, section, year, avg, pass, fail, audit };
 }
 
-/**
- * file-level validation（决定文件是否 processed 或 skipped）：
- * - 不是合法 utf8 / 不是合法 JSON / 不是 object / 没 result array => ok:false（文件 skipped）
- * - 否则 ok:true，逐条抽取 offering（无效 record 自动跳过）
- */
 function parseCourseFile(zip: ZipReader, entryName: string): ParsedCourseFile {
 	const text = tryReadUtf8(zip, entryName);
 	if (text === null) return { ok: false };
@@ -142,34 +128,15 @@ function parseCourseFile(zip: ZipReader, entryName: string): ParsedCourseFile {
 }
 
 function courseIdOf(o: Offering): string {
-	// Courses: id = Subject + Course（区分大小写）
 	return `${o.subject}${o.course}`;
 }
 
-function applyOfferingStats(
-	stats: UploadJob["stats"],
-	seenCourseIds: Set<string>,
-	seenSectionIds: Set<string>,
-	o: Offering
-): void {
-	stats.courses_seen += 1;
-	stats.sections_seen += 1;
-
-	const cid = courseIdOf(o);
-	if (!seenCourseIds.has(cid)) {
-		seenCourseIds.add(cid);
-		stats.courses_added += 1;
-	}
-
-	// Sections: id = offeringId
-	if (!seenSectionIds.has(o.offeringId)) {
-		seenSectionIds.add(o.offeringId);
-		stats.sections_added += 1;
-	}
-}
-
 export class DatasetService {
-	public constructor(private readonly store: DiskStore) {}
+	public constructor(
+		private readonly store: DiskStore,
+		private readonly courseService: CourseService,
+		private readonly sectionService: SectionService
+	) {}
 
 	public async createUpload(kind: DatasetKind, archive: Buffer): Promise<CreateUploadResponse> {
 		const id = `upload_${crypto.randomBytes(ID_RANDOM_BYTES).toString("hex")}`;
@@ -201,44 +168,162 @@ export class DatasetService {
 	}
 
 	private async processUpload(job: UploadJob, archive: Buffer): Promise<void> {
-		// fatal validation 1&2 (zip format + root courses/)
 		const checked = validateZipAndRootCoursesDir(archive);
 		if (!checked.ok) {
 			await this.markFailed(job, checked.message);
 			return;
 		}
 
-		const stats = this.computeStats(checked.zip);
+		const stats = await this.processZipAndLoadResources(checked.zip);
 		await this.markCompleted(job, stats);
 	}
 
-	private computeStats(zip: ZipReader): UploadJob["stats"] {
+	private async processZipAndLoadResources(zip: ZipReader): Promise<UploadJob["stats"]> {
 		const files = listCourseFiles(zip);
 		const stats = emptyCourseOfferingsStats();
 		stats.files_total = files.length;
 
-		const seenCourseIds = new Set<string>();
-		const seenSectionIds = new Set<string>();
+		const allOfferings = this.collectOfferingsFromFiles(zip, files, stats);
+		const courseIdToTitle = this.computeMostRecentTitlePerCourse(allOfferings);
 
+		await this.upsertCourses(allOfferings, courseIdToTitle, stats);
+		await this.upsertSections(allOfferings, stats);
+
+		const offerings = await this.rebuildOfferingsFromServices();
+		await this.store.replaceAllOfferings(offerings);
+
+		return stats;
+	}
+
+	private collectOfferingsFromFiles(zip: ZipReader, files: string[], stats: UploadJob["stats"]): Offering[] {
+		const allOfferings: Offering[] = [];
 		for (const name of files) {
 			const parsed = parseCourseFile(zip, name);
 			if (!parsed.ok) {
 				stats.files_skipped += 1;
 				continue;
 			}
-
 			stats.files_processed += 1;
+			allOfferings.push(...parsed.offerings);
+		}
+		return allOfferings;
+	}
 
-			for (const o of parsed.offerings) {
-				applyOfferingStats(stats, seenCourseIds, seenSectionIds, o);
+	private computeMostRecentTitlePerCourse(offerings: Offering[]): Map<string, string> {
+		const courseToLatest = new Map<string, { title: string; year: number }>();
+		for (const o of offerings) {
+			const cid = courseIdOf(o);
+			const current = courseToLatest.get(cid);
+			if (!current || o.year > current.year) {
+				courseToLatest.set(cid, { title: o.title, year: o.year });
 			}
 		}
+		const out = new Map<string, string>();
+		for (const [cid, v] of courseToLatest) out.set(cid, v.title);
+		return out;
+	}
 
-		// 若你尚未实现“与已有资源比对”的真实更新逻辑，这两个先保持 0
-		stats.courses_modified = 0;
-		stats.sections_modified = 0;
+	private async upsertCourses(
+		offerings: Offering[],
+		courseIdToTitle: Map<string, string>,
+		stats: UploadJob["stats"]
+	): Promise<void> {
+		const seen = new Set<string>();
+		const tasks: Array<() => Promise<void>> = [];
+		for (const o of offerings) {
+			const cid = courseIdOf(o);
+			if (seen.has(cid)) continue;
+			seen.add(cid);
+			const title = courseIdToTitle.get(cid) ?? o.title;
+			const payload = { code: o.course, title, dept: o.subject };
+			tasks.push(async () => {
+				const existing = await this.courseService.getCourse(cid);
+				const { created } = await this.courseService.upsertCourse(cid, payload);
+				if (created) {
+					stats.courses_seen += 1;
+					stats.courses_added += 1;
+				} else {
+					const codeChanged = existing?.code !== payload.code;
+					const titleChanged = existing?.title !== payload.title;
+					const deptChanged = existing?.dept !== payload.dept;
+					if (codeChanged || titleChanged || deptChanged) {
+						stats.courses_seen += 1;
+						stats.courses_modified += 1;
+					}
+				}
+			});
+		}
+		await Promise.all(tasks.map(async (t) => t()));
+	}
 
-		return stats;
+	private async upsertSections(offerings: Offering[], stats: UploadJob["stats"]): Promise<void> {
+		const seen = new Set<string>();
+		const tasks = offerings
+			.filter((o) => {
+				const skey = `${courseIdOf(o)}:${o.offeringId}`;
+				if (seen.has(skey)) return false;
+				seen.add(skey);
+				return true;
+			})
+			.map(async (o) => this.upsertOneSection(o, stats));
+		await Promise.all(tasks);
+	}
+
+	private async upsertOneSection(o: Offering, stats: UploadJob["stats"]): Promise<void> {
+		const cid = courseIdOf(o);
+		const payload = {
+			instructor: o.professor,
+			year: o.year,
+			avg: o.avg,
+			pass: o.pass,
+			fail: o.fail,
+			audit: o.audit,
+		};
+		const existing = await this.sectionService.getSection(cid, o.offeringId);
+		const { created } = await this.sectionService.upsertSection(cid, o.offeringId, payload);
+		if (created) {
+			stats.sections_seen += 1;
+			stats.sections_added += 1;
+		} else {
+			const modified =
+				existing?.instructor !== payload.instructor ||
+				existing.year !== payload.year ||
+				existing.avg !== payload.avg ||
+				existing.pass !== payload.pass ||
+				existing.fail !== payload.fail ||
+				existing.audit !== payload.audit;
+			if (modified) {
+				stats.sections_seen += 1;
+				stats.sections_modified += 1;
+			}
+		}
+	}
+
+	private async rebuildOfferingsFromServices(): Promise<CourseOfferingRow[]> {
+		const { items: courses } = await this.courseService.listCourses(Number.MAX_SAFE_INTEGER, 0);
+		const sectionPromises = courses.map(async (course) =>
+			this.sectionService.listSections(course.id, Number.MAX_SAFE_INTEGER, 0)
+		);
+		const sectionResults = await Promise.all(sectionPromises);
+
+		const rows: CourseOfferingRow[] = [];
+		for (let i = 0; i < courses.length; i++) {
+			const course = courses[i];
+			for (const section of sectionResults[i].items) {
+				rows.push({
+					dept: course.dept,
+					code: course.code,
+					title: course.title,
+					instructor: section.instructor,
+					year: section.year,
+					avg: section.avg,
+					pass: section.pass,
+					fail: section.fail,
+					audit: section.audit,
+				});
+			}
+		}
+		return rows;
 	}
 
 	private async markFailed(job: UploadJob, message: UploadJob["message"]): Promise<void> {

@@ -324,6 +324,239 @@ describe("POST /api/v1/search", () => {
 		expect(res.body).to.deep.equal([{ dept: "math", code: "101" }]);
 	});
 
+	it("200 supports LT filter", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "a", code: "1", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+			{ dept: "b", code: "2", title: "T", instructor: "I", year: 2024, avg: 90, pass: 1, fail: 0, audit: 0 },
+			{ dept: "c", code: "3", title: "T", instructor: "I", year: 2024, avg: 100, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { LT: { avg: 95 } },
+					OPTIONS: { COLUMNS: ["dept", "avg"] },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.have.lengthOf(2);
+		expect(res.body.map((r: { dept: string }) => r.dept)).to.have.members(["a", "b"]);
+	});
+
+	it("200 supports EQ filter", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "a", code: "1", title: "T", instructor: "I", year: 2020, avg: 85, pass: 1, fail: 0, audit: 0 },
+			{ dept: "b", code: "2", title: "T", instructor: "I", year: 2024, avg: 85, pass: 1, fail: 0, audit: 0 },
+			{ dept: "c", code: "3", title: "T", instructor: "I", year: 2024, avg: 90, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { EQ: { year: 2024 } },
+					OPTIONS: { COLUMNS: ["dept", "year"] },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.have.lengthOf(2);
+		expect(res.body.map((r: { dept: string }) => r.dept)).to.have.members(["b", "c"]);
+	});
+
+	it("200 supports IS wildcard (suffix)", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "math", code: "1", title: "Algebra", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+			{ dept: "cpsc", code: "2", title: "Calculus", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { IS: { title: "*bra" } },
+					OPTIONS: { COLUMNS: ["title", "dept"] },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.deep.equal([{ title: "Algebra", dept: "math" }]);
+	});
+
+	it("200 supports IS wildcard (contains)", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{
+				dept: "math",
+				code: "1",
+				title: "Intro to Algebra",
+				instructor: "I",
+				year: 2024,
+				avg: 80,
+				pass: 1,
+				fail: 0,
+				audit: 0,
+			},
+			{ dept: "cpsc", code: "2", title: "Calculus", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { IS: { title: "*Algebra*" } },
+					OPTIONS: { COLUMNS: ["title"] },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.deep.equal([{ title: "Intro to Algebra" }]);
+	});
+
+	it("200 supports AND filter", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "math", code: "1", title: "T", instructor: "A", year: 2024, avg: 90, pass: 1, fail: 0, audit: 0 },
+			{ dept: "math", code: "2", title: "T", instructor: "B", year: 2023, avg: 90, pass: 1, fail: 0, audit: 0 },
+			{ dept: "cpsc", code: "3", title: "T", instructor: "A", year: 2024, avg: 90, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { AND: [{ IS: { dept: "math" } }, { EQ: { year: 2024 } }] },
+					OPTIONS: { COLUMNS: ["dept", "code", "year"] },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.deep.equal([{ dept: "math", code: "1", year: 2024 }]);
+	});
+
+	it("200 supports OR filter", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "math", code: "1", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+			{ dept: "cpsc", code: "2", title: "T", instructor: "I", year: 2023, avg: 90, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { OR: [{ IS: { dept: "math" } }, { GT: { avg: 85 } }] },
+					OPTIONS: { COLUMNS: ["dept", "avg"] },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.have.lengthOf(2);
+	});
+
+	it("200 supports NOT filter", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "math", code: "1", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+			{ dept: "cpsc", code: "2", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { NOT: { IS: { dept: "math" } } },
+					OPTIONS: { COLUMNS: ["dept"] },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.deep.equal([{ dept: "cpsc" }]);
+	});
+
+	it("200 ORDER by string column", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "zzz", code: "1", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+			{ dept: "aaa", code: "2", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+			{ dept: "mmm", code: "3", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["dept"], ORDER: "dept" },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.deep.equal([{ dept: "aaa" }, { dept: "mmm" }, { dept: "zzz" }]);
+	});
+
+	it("200 without ORDER returns array in unspecified order", async (): Promise<void> => {
+		const offerings: CourseOfferingRow[] = [
+			{ dept: "a", code: "1", title: "T", instructor: "I", year: 2024, avg: 80, pass: 1, fail: 0, audit: 0 },
+		];
+		const app2 = makeSearchAppWithOfferings(offerings);
+
+		const res = await request(app2)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: { WHERE: {}, OPTIONS: { COLUMNS: ["dept"] } },
+			})
+			.expect(200);
+
+		expect(res.body).to.be.an("array");
+		expect(res.body).to.have.lengthOf(1);
+		expect(res.body[0]).to.deep.equal({ dept: "a" });
+	});
+
+	it("400 EQ must be an object with one mfield of type number", async (): Promise<void> => {
+		const res = await request(app)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: { WHERE: { EQ: { avg: "not a number" } }, OPTIONS: { COLUMNS: ["dept"] } },
+			})
+			.expect(400);
+
+		expect(res.body).to.deep.equal({
+			error: "Invalid query",
+			message: "EQ must be an object with one mfield of type number",
+		});
+	});
+
+	it("400 GT must be an object with one mfield of type number", async (): Promise<void> => {
+		const res = await request(app)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: { WHERE: { GT: { year: "2024" } }, OPTIONS: { COLUMNS: ["dept"] } },
+			})
+			.expect(400);
+
+		expect(res.body).to.deep.equal({
+			error: "Invalid query",
+			message: "GT must be an object with one mfield of type number",
+		});
+	});
+
 	// -------------------------
 	// 413: > 5000 results（用临时 app）
 	// -------------------------
