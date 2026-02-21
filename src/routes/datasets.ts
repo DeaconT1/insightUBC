@@ -1,5 +1,5 @@
 // src/routes/datasets.ts
-import express, { type Request, type Response } from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import multer from "multer";
 import { StatusCodes } from "http-status-codes";
 
@@ -48,13 +48,40 @@ function validateUpload(kind: string | undefined, file: Express.Multer.File | un
 	}
 }
 
-export function datasetsRouter(datasetService: DatasetService): express.Router {
-	const router = express.Router();
+function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: NextFunction) => void {
+	return (req: Request, res: Response, next: NextFunction): void => {
+		upload.single("archive")(req, res, (err: unknown) => {
+			if (!err) {
+				next();
+				return;
+			}
+			if (err instanceof multer.MulterError) {
+				const fields: Record<string, string> = { archive: "expected non-empty file" };
+				const kind = readKind(req);
+				if (kind !== "course_offerings") {
+					fields.kind = "expected to be course_offerings";
+				}
+				next(
+					new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, {
+						error: "Validation failed",
+						fields,
+					})
+				);
+				return;
+			}
+			next(err);
+		});
+	};
+}
 
-	// POST /api/v1/datasets
+function registerPostDataset(
+	router: express.Router,
+	datasetService: DatasetService,
+	uploadArchive: (req: Request, res: Response, next: NextFunction) => void
+): void {
 	router.post(
 		"/",
-		upload.single("archive"),
+		uploadArchive,
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
 			const kind = readKind(req);
 			const file = req.file;
@@ -66,8 +93,9 @@ export function datasetsRouter(datasetService: DatasetService): express.Router {
 			res.status(StatusCodes.ACCEPTED).json(created);
 		})
 	);
+}
 
-	// GET /api/v1/datasets/:id
+function registerGetDataset(router: express.Router, datasetService: DatasetService): void {
 	router.get(
 		"/:id",
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
@@ -84,6 +112,13 @@ export function datasetsRouter(datasetService: DatasetService): express.Router {
 			res.status(StatusCodes.OK).json(job);
 		})
 	);
+}
+
+export function datasetsRouter(datasetService: DatasetService): express.Router {
+	const router = express.Router();
+	const uploadArchive = makeUploadArchiveMiddleware();
+	registerPostDataset(router, datasetService, uploadArchive);
+	registerGetDataset(router, datasetService);
 
 	return router;
 }

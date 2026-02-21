@@ -28,7 +28,14 @@ export interface CourseService {
 export class EmptyCourseService implements CourseService {
 	private readonly courses = new Map<string, Course>();
 
-	public constructor(private readonly sectionService: SectionService) {}
+	public constructor(
+		private readonly sectionService: SectionService,
+		initialCourses: Course[] = []
+	) {
+		for (const c of initialCourses) {
+			this.courses.set(c.id, { ...c });
+		}
+	}
 
 	public async listCourses(limit: number, offset: number): Promise<{ items: Course[]; total: number }> {
 		const sorted = [...this.courses.values()].sort((a, b) => a.id.localeCompare(b.id));

@@ -19,7 +19,7 @@ const YEAR_MAX = 2099;
 const AVG_MIN = 0;
 const AVG_MAX = 100;
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 function check(

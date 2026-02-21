@@ -1,21 +1,27 @@
 // src/storage/DiskStore.ts
 import * as fs from "fs/promises";
 import path from "path";
-import type { CourseOfferingRow, UploadJob } from "./schema";
+import type { CourseOfferingRow, StoredCourse, StoredSectionsByCourse, UploadJob } from "./schema";
 
 type UploadDb = Record<string, UploadJob>;
 
 export class DiskStore {
 	private readonly uploadsPath: string;
 	private readonly offeringsPath: string;
+	private readonly coursesPath: string;
+	private readonly sectionsPath: string;
 
 	private db: UploadDb = {};
 	private offerings: CourseOfferingRow[] = [];
+	private courses: StoredCourse[] = [];
+	private sectionsByCourse: StoredSectionsByCourse = {};
 	private initialized = false;
 
 	public constructor(private readonly datadir: string) {
 		this.uploadsPath = path.join(datadir, "uploads.json");
 		this.offeringsPath = path.join(datadir, "offerings.json");
+		this.coursesPath = path.join(datadir, "courses.json");
+		this.sectionsPath = path.join(datadir, "sections.json");
 	}
 
 	public async init(): Promise<void> {
@@ -25,6 +31,8 @@ export class DiskStore {
 
 		this.db = await this.tryReadJsonFile<UploadDb>(this.uploadsPath, {});
 		this.offerings = await this.tryReadJsonFile<CourseOfferingRow[]>(this.offeringsPath, []);
+		this.courses = await this.tryReadJsonFile<StoredCourse[]>(this.coursesPath, []);
+		this.sectionsByCourse = await this.tryReadJsonFile<StoredSectionsByCourse>(this.sectionsPath, {});
 
 		this.initialized = true;
 	}
@@ -71,5 +79,35 @@ export class DiskStore {
 		this.ensureInitialized();
 		this.offerings = rows.slice();
 		await fs.writeFile(this.offeringsPath, JSON.stringify(this.offerings, null, 2), "utf8");
+	}
+
+	public getAllCourses(): StoredCourse[] {
+		this.ensureInitialized();
+		return this.courses.map((c) => ({ ...c }));
+	}
+
+	public async replaceAllCourses(courses: StoredCourse[]): Promise<void> {
+		this.ensureInitialized();
+		this.courses = courses.map((c) => ({ ...c }));
+		await fs.writeFile(this.coursesPath, JSON.stringify(this.courses, null, 2), "utf8");
+	}
+
+	public getAllSectionsByCourse(): StoredSectionsByCourse {
+		this.ensureInitialized();
+		return this.cloneSectionsByCourse(this.sectionsByCourse);
+	}
+
+	public async replaceAllSectionsByCourse(sectionsByCourse: StoredSectionsByCourse): Promise<void> {
+		this.ensureInitialized();
+		this.sectionsByCourse = this.cloneSectionsByCourse(sectionsByCourse);
+		await fs.writeFile(this.sectionsPath, JSON.stringify(this.sectionsByCourse, null, 2), "utf8");
+	}
+
+	private cloneSectionsByCourse(input: StoredSectionsByCourse): StoredSectionsByCourse {
+		const out: StoredSectionsByCourse = {};
+		for (const [courseId, sections] of Object.entries(input)) {
+			out[courseId] = sections.map((s) => ({ ...s }));
+		}
+		return out;
 	}
 }

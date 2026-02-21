@@ -34,6 +34,7 @@ type DeletedSectionDTO = {
 };
 
 const NOT_FOUND_ERROR = "Not found";
+const NOOP_ASYNC = async (): Promise<void> => {};
 
 function toSectionDTO(courseId: string, s: Section): SectionDTO {
 	return {
@@ -104,7 +105,12 @@ function registerGetSection(router: Router, courseService: CourseService, sectio
 	);
 }
 
-function registerPutSection(router: Router, courseService: CourseService, sectionService: SectionService): void {
+function registerPutSection(
+	router: Router,
+	courseService: CourseService,
+	sectionService: SectionService,
+	onChanged: () => Promise<void>
+): void {
 	router.put(
 		"/:section",
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
@@ -122,6 +128,7 @@ function registerPutSection(router: Router, courseService: CourseService, sectio
 			}
 
 			const { created, section } = await sectionService.upsertSection(courseId, sectionId, vr.value);
+			await onChanged();
 
 			if (!created) {
 				res.status(StatusCodes.NO_CONTENT).send("");
@@ -133,7 +140,12 @@ function registerPutSection(router: Router, courseService: CourseService, sectio
 	);
 }
 
-function registerDeleteSection(router: Router, courseService: CourseService, sectionService: SectionService): void {
+function registerDeleteSection(
+	router: Router,
+	courseService: CourseService,
+	sectionService: SectionService,
+	onChanged: () => Promise<void>
+): void {
 	router.delete(
 		"/:section",
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
@@ -149,6 +161,7 @@ function registerDeleteSection(router: Router, courseService: CourseService, sec
 					message: `no section with id '${sectionId}'`,
 				});
 			}
+			await onChanged();
 
 			// ✅ 对齐满分风格：返回被删 section 的字段（不带 links）
 			const body: DeletedSectionDTO = {
@@ -166,13 +179,17 @@ function registerDeleteSection(router: Router, courseService: CourseService, sec
 	);
 }
 
-export function sectionsRouter(courseService: CourseService, sectionService: SectionService): Router {
+export function sectionsRouter(
+	courseService: CourseService,
+	sectionService: SectionService,
+	onChanged: () => Promise<void> = NOOP_ASYNC
+): Router {
 	const router = Router({ mergeParams: true });
 
 	registerGetSections(router, courseService, sectionService);
 	registerGetSection(router, courseService, sectionService);
-	registerPutSection(router, courseService, sectionService);
-	registerDeleteSection(router, courseService, sectionService);
+	registerPutSection(router, courseService, sectionService, onChanged);
+	registerDeleteSection(router, courseService, sectionService, onChanged);
 
 	return router;
 }
