@@ -19,8 +19,10 @@ export interface CourseService {
 	getCourse(id: string): Promise<Course | null>;
 	upsertCourse(id: string, payload: CoursePayload): Promise<{ created: boolean; course: Course }>;
 
-	/** ✅ 返回最小元信息：id + deletedSections */
-	deleteCourse(id: string): Promise<{ id: string; deletedSections: number } | null>;
+	/** 返回被删除的 course 完整信息 + deletedSections（与参考实现一致） */
+	deleteCourse(
+		id: string
+	): Promise<{ id: string; title: string; dept: string; code: string; deletedSections: number } | null>;
 }
 
 export class EmptyCourseService implements CourseService {
@@ -46,13 +48,21 @@ export class EmptyCourseService implements CourseService {
 		return { created: !existed, course };
 	}
 
-	public async deleteCourse(id: string): Promise<{ id: string; deletedSections: number } | null> {
-		if (!this.courses.has(id)) return null;
+	public async deleteCourse(
+		id: string
+	): Promise<{ id: string; title: string; dept: string; code: string; deletedSections: number } | null> {
+		const course = this.courses.get(id);
+		if (!course) return null;
 
-		// ✅ 先删 sections，再删 course
 		const deletedSections = await this.sectionService.deleteSectionsByCourse(id);
-
 		this.courses.delete(id);
-		return { id, deletedSections };
+
+		return {
+			id: course.id,
+			title: course.title,
+			dept: course.dept,
+			code: course.code,
+			deletedSections,
+		};
 	}
 }

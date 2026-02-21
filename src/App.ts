@@ -43,8 +43,12 @@ export async function createApp(config: AppConfig): Promise<Application> {
 	const store = new DiskStore(datadir);
 	await store.init();
 
+	// ===== courses + sections (shared with datasets) =====
+	const sectionService = new EmptySectionService();
+	const courseService = new EmptyCourseService(sectionService);
+
 	// ===== datasets wiring =====
-	const datasetService = new DatasetService(store);
+	const datasetService = new DatasetService(store, courseService, sectionService);
 	app.use("/api/v1/datasets", datasetsRouter(datasetService));
 	// ===========================
 
@@ -52,10 +56,6 @@ export async function createApp(config: AppConfig): Promise<Application> {
 	const searchService = new SearchService(() => store.getAllOfferings());
 	app.use("/api/v1/search", searchRouter(searchService));
 	// =========================
-
-	// ===== courses + sections wiring =====
-	const sectionService = new EmptySectionService();
-	const courseService = new EmptyCourseService(sectionService);
 
 	app.use("/api/v1/courses", coursesRouter(courseService));
 	app.use("/api/v1/courses/:course/sections", sectionsRouter(courseService, sectionService));

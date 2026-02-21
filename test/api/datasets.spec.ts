@@ -431,4 +431,96 @@ describe("POST /api/v1/datasets", () => {
 		expect(job.stats.courses_seen).to.equal(1);
 		expect(job.stats.sections_seen).to.equal(1);
 	});
+
+	// -------------------------
+	// Integration: upload -> courses/sections/search
+	// -------------------------
+
+	it("after upload, GET /courses returns created course", async () => {
+		const data = courseFileOneRecord({ Subject: "cpsc", Course: "310", Title: "Intro to SE" });
+		const zip = buildZip([{ name: "courses/one.json", data, method: 0 as const }, { name: "courses/" }]);
+
+		const postRes = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "courses.zip" })
+			.expect(202);
+
+		await waitForJobDone(appServer, postRes.body.id);
+
+		const res = await request(appServer).get("/api/v1/courses").expect(200);
+		expect(res.body.total).to.be.at.least(1);
+		const cpsc310 = res.body.items.find((c: { id: string }) => c.id === "cpsc310");
+		expect(cpsc310).to.exist;
+		expect(cpsc310.title).to.equal("Intro to SE");
+		expect(cpsc310.dept).to.equal("cpsc");
+		expect(cpsc310.code).to.equal("310");
+	});
+
+	it("after upload, GET /courses/:id/sections returns created section", async () => {
+		const data = courseFileOneRecord({
+			id: "sec_xyz",
+			Subject: "math",
+			Course: "101",
+			Professor: "Dr. Smith",
+			Year: "2023",
+		});
+		const zip = buildZip([{ name: "courses/one.json", data, method: 0 as const }, { name: "courses/" }]);
+
+		const postRes = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "courses.zip" })
+			.expect(202);
+
+		await waitForJobDone(appServer, postRes.body.id);
+
+		const res = await request(appServer).get("/api/v1/courses/math101/sections").expect(200);
+		expect(res.body.total).to.be.at.least(1);
+		const sec = res.body.items.find((s: { id: string }) => s.id === "sec_xyz");
+		expect(sec).to.exist;
+		expect(sec.instructor).to.equal("Dr. Smith");
+		expect(sec.year).to.equal(2023);
+	});
+
+	it("after upload, POST /search returns uploaded data", async () => {
+		const data = courseFileOneRecord({
+			Subject: "eosc",
+			Course: "100",
+			Title: "Earth Science",
+			Professor: "Prof. Jones",
+			Year: "2024",
+			Avg: 88.5,
+		});
+		const zip = buildZip([{ name: "courses/one.json", data, method: 0 as const }, { name: "courses/" }]);
+
+		const postRes = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "courses.zip" })
+			.expect(202);
+
+		await waitForJobDone(appServer, postRes.body.id);
+
+		const res = await request(appServer)
+			.post("/api/v1/search")
+			.send({
+				kind: "course_offerings",
+				query: {
+					WHERE: { IS: { dept: "eosc" } },
+					OPTIONS: { COLUMNS: ["dept", "code", "title", "instructor", "year", "avg"] },
+				},
+			})
+			.expect(200);
+
+		expect(res.body).to.have.lengthOf(1);
+		expect(res.body[0]).to.deep.include({
+			dept: "eosc",
+			code: "100",
+			title: "Earth Science",
+			instructor: "Prof. Jones",
+			year: 2024,
+			avg: 88.5,
+		});
+	});
 });

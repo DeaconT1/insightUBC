@@ -6,7 +6,8 @@ type Row = Record<string, unknown>;
 function matchesIS(value: string, pattern: string): boolean {
 	const startsStar = pattern.startsWith("*");
 	const endsStar = pattern.endsWith("*");
-	const core = pattern.replace(/^\*/, "").replace(/\*$/, "");
+	// Strip all leading and trailing asterisks (must match validate.ts hasOnlyEdgeAsterisks)
+	const core = pattern.replace(/^\*+/, "").replace(/\*+$/, "");
 
 	if (!startsStar && !endsStar) return value === core;
 	if (startsStar && endsStar) return value.includes(core);
@@ -47,7 +48,9 @@ function evalFilter(f: Filter, row: Row): boolean {
 function project(row: Row, cols: Key[]): Row {
 	const out: Row = {};
 	for (const c of cols) {
-		out[c] = row[c];
+		// Include all COLUMNS keys; use null for missing/undefined so they appear in JSON output
+		const val = row[c];
+		out[c] = val === undefined ? null : val;
 	}
 	return out;
 }
