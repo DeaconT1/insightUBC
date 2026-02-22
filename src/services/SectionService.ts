@@ -31,6 +31,16 @@ type CourseSections = Map<string, Section>;
 export class EmptySectionService implements SectionService {
 	private readonly sectionsByCourse = new Map<string, CourseSections>();
 
+	public constructor(initialSectionsByCourse: Record<string, Section[]> = {}) {
+		for (const [courseId, sections] of Object.entries(initialSectionsByCourse)) {
+			const perCourse = new Map<string, Section>();
+			for (const section of sections) {
+				perCourse.set(section.id, { ...section });
+			}
+			this.sectionsByCourse.set(courseId, perCourse);
+		}
+	}
+
 	public async listSections(
 		courseId: string,
 		limit: number,

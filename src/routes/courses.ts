@@ -20,6 +20,7 @@ type CourseDTO = {
 };
 
 const NOT_FOUND_ERROR = "Not found";
+const NOOP_ASYNC = async (): Promise<void> => {};
 
 function toCourseDTO(c: Course): CourseDTO {
 	return {
@@ -70,7 +71,7 @@ function registerGetCourse(router: Router, courseService: CourseService): void {
 	);
 }
 
-function registerPutCourse(router: Router, courseService: CourseService): void {
+function registerPutCourse(router: Router, courseService: CourseService, onChanged: () => Promise<void>): void {
 	router.put(
 		"/:course",
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
@@ -85,6 +86,7 @@ function registerPutCourse(router: Router, courseService: CourseService): void {
 			}
 
 			const { created, course } = await courseService.upsertCourse(id, vr.value);
+			await onChanged();
 
 			if (!created) {
 				res.status(StatusCodes.NO_CONTENT).send("");
@@ -96,7 +98,7 @@ function registerPutCourse(router: Router, courseService: CourseService): void {
 	);
 }
 
-function registerDeleteCourse(router: Router, courseService: CourseService): void {
+function registerDeleteCourse(router: Router, courseService: CourseService, onChanged: () => Promise<void>): void {
 	router.delete(
 		"/:course",
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
@@ -109,6 +111,7 @@ function registerDeleteCourse(router: Router, courseService: CourseService): voi
 					message: `no course with id '${id}'`,
 				});
 			}
+			await onChanged();
 
 			res.status(StatusCodes.OK).json({
 				id: removed.id,
@@ -121,13 +124,13 @@ function registerDeleteCourse(router: Router, courseService: CourseService): voi
 	);
 }
 
-export function coursesRouter(courseService: CourseService): Router {
+export function coursesRouter(courseService: CourseService, onChanged: () => Promise<void> = NOOP_ASYNC): Router {
 	const router = Router();
 
 	registerGetCourses(router, courseService);
 	registerGetCourse(router, courseService);
-	registerPutCourse(router, courseService);
-	registerDeleteCourse(router, courseService);
+	registerPutCourse(router, courseService, onChanged);
+	registerDeleteCourse(router, courseService, onChanged);
 
 	return router;
 }

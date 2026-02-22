@@ -4,7 +4,7 @@ import crypto from "crypto";
 import type { CourseService } from "./CourseService";
 import type { SectionService } from "./SectionService";
 import type { DiskStore } from "../storage/DiskStore";
-import type { CourseOfferingRow } from "../storage/schema";
+import type { CourseOfferingRow, StoredCourse, StoredSectionsByCourse } from "../storage/schema";
 import { emptyCourseOfferingsStats, type DatasetKind, type UploadJob } from "../storage/schema";
 import { validateZipAndRootCoursesDir, type ZipReader } from "../domain/datasets/validate";
 
@@ -21,6 +21,7 @@ const ID_RANDOM_BYTES = 6;
 const MESSAGE_ACCEPTED = "Dataset accepted for processing" as const;
 const MESSAGE_PROCESSING = "Processing in progress" as const;
 const MESSAGE_COMPLETE = "Dataset processing complete" as const;
+const MESSAGE_FAILED_ZIP = "Data is not in a valid zip format" as const;
 
 const YEAR_OVERALL = 1900;
 
@@ -31,7 +32,8 @@ type Offering = {
 	professor: string;
 	subject: string;
 	section: string;
-	year: number;
+	sectionYear: number;
+	sourceYear: number;
 	avg: number;
 	pass: number;
 	fail: number;
@@ -52,12 +54,7 @@ function readFiniteNumber(x: unknown): number | null {
 	return typeof x === "number" && Number.isFinite(x) ? x : null;
 }
 
-function readFiniteInteger(x: unknown): number | null {
-	return typeof x === "number" && Number.isFinite(x) && Number.isInteger(x) ? x : null;
-}
-
-function parseYear(yearStr: string, section: string): number | null {
-	if (section === "overall") return YEAR_OVERALL;
+function parseYearAsInteger(yearStr: string): number | null {
 	const n = Number(yearStr);
 	if (!Number.isFinite(n) || !Number.isInteger(n)) return null;
 	return n;
@@ -95,17 +92,19 @@ function tryExtractOffering(x: unknown): Offering | null {
 	const yearStr = readString(x.Year);
 
 	const avg = readFiniteNumber(x.Avg);
-	const pass = readFiniteInteger(x.Pass);
-	const fail = readFiniteInteger(x.Fail);
-	const audit = readFiniteInteger(x.Audit);
+	const pass = readFiniteNumber(x.Pass);
+	const fail = readFiniteNumber(x.Fail);
+	const audit = readFiniteNumber(x.Audit);
 
-	if (!offeringId || !course || !title || professor === null || !subject || !section || !yearStr) return null;
+	if (offeringId === null || course === null || title === null || professor === null) return null;
+	if (subject === null || section === null || yearStr === null) return null;
 	if (avg === null || pass === null || fail === null || audit === null) return null;
 
-	const year = parseYear(yearStr, section);
-	if (year === null) return null;
+	const sourceYear = parseYearAsInteger(yearStr);
+	if (sourceYear === null) return null;
 
-	return { offeringId, course, title, professor, subject, section, year, avg, pass, fail, audit };
+	const sectionYear = section === "overall" ? YEAR_OVERALL : sourceYear;
+	return { offeringId, course, title, professor, subject, section, sectionYear, sourceYear, avg, pass, fail, audit };
 }
 
 function parseCourseFile(zip: ZipReader, entryName: string): ParsedCourseFile {
@@ -154,11 +153,7 @@ export class DatasetService {
 
 		await this.store.putUpload(job);
 
-		setImmediate(() => {
-			void this.processUpload(job, archive).catch(() => {
-				// swallow
-			});
-		});
+		void this.processUpload(job, archive);
 
 		return { id, status: "processing", kind, message: MESSAGE_ACCEPTED };
 	}
@@ -168,14 +163,18 @@ export class DatasetService {
 	}
 
 	private async processUpload(job: UploadJob, archive: Buffer): Promise<void> {
-		const checked = validateZipAndRootCoursesDir(archive);
-		if (!checked.ok) {
-			await this.markFailed(job, checked.message);
-			return;
-		}
+		try {
+			const checked = validateZipAndRootCoursesDir(archive);
+			if (!checked.ok) {
+				await this.markFailed(job, checked.message);
+				return;
+			}
 
-		const stats = await this.processZipAndLoadResources(checked.zip);
-		await this.markCompleted(job, stats);
+			const stats = await this.processZipAndLoadResources(checked.zip);
+			await this.markCompleted(job, stats);
+		} catch {
+			await this.markFailed(job, MESSAGE_FAILED_ZIP);
+		}
 	}
 
 	private async processZipAndLoadResources(zip: ZipReader): Promise<UploadJob["stats"]> {
@@ -184,13 +183,15 @@ export class DatasetService {
 		stats.files_total = files.length;
 
 		const allOfferings = this.collectOfferingsFromFiles(zip, files, stats);
+		if (allOfferings.length === 0) {
+			return stats;
+		}
 		const courseIdToTitle = this.computeMostRecentTitlePerCourse(allOfferings);
 
 		await this.upsertCourses(allOfferings, courseIdToTitle, stats);
 		await this.upsertSections(allOfferings, stats);
 
-		const offerings = await this.rebuildOfferingsFromServices();
-		await this.store.replaceAllOfferings(offerings);
+		await this.persistResourcesAndOfferings();
 
 		return stats;
 	}
@@ -214,8 +215,8 @@ export class DatasetService {
 		for (const o of offerings) {
 			const cid = courseIdOf(o);
 			const current = courseToLatest.get(cid);
-			if (!current || o.year > current.year) {
-				courseToLatest.set(cid, { title: o.title, year: o.year });
+			if (!current || o.sourceYear > current.year) {
+				courseToLatest.set(cid, { title: o.title, year: o.sourceYear });
 			}
 		}
 		const out = new Map<string, string>();
@@ -237,17 +238,16 @@ export class DatasetService {
 			const title = courseIdToTitle.get(cid) ?? o.title;
 			const payload = { code: o.course, title, dept: o.subject };
 			tasks.push(async () => {
+				stats.courses_seen += 1;
 				const existing = await this.courseService.getCourse(cid);
 				const { created } = await this.courseService.upsertCourse(cid, payload);
 				if (created) {
-					stats.courses_seen += 1;
 					stats.courses_added += 1;
 				} else {
 					const codeChanged = existing?.code !== payload.code;
 					const titleChanged = existing?.title !== payload.title;
 					const deptChanged = existing?.dept !== payload.dept;
 					if (codeChanged || titleChanged || deptChanged) {
-						stats.courses_seen += 1;
 						stats.courses_modified += 1;
 					}
 				}
@@ -273,44 +273,57 @@ export class DatasetService {
 		const cid = courseIdOf(o);
 		const payload = {
 			instructor: o.professor,
-			year: o.year,
+			year: o.sectionYear,
 			avg: o.avg,
 			pass: o.pass,
 			fail: o.fail,
 			audit: o.audit,
 		};
+		stats.sections_seen += 1;
 		const existing = await this.sectionService.getSection(cid, o.offeringId);
 		const { created } = await this.sectionService.upsertSection(cid, o.offeringId, payload);
 		if (created) {
-			stats.sections_seen += 1;
 			stats.sections_added += 1;
 		} else {
 			const modified =
 				existing?.instructor !== payload.instructor ||
-				existing.year !== payload.year ||
-				existing.avg !== payload.avg ||
-				existing.pass !== payload.pass ||
-				existing.fail !== payload.fail ||
-				existing.audit !== payload.audit;
+				existing?.year !== payload.year ||
+				existing?.avg !== payload.avg ||
+				existing?.pass !== payload.pass ||
+				existing?.fail !== payload.fail ||
+				existing?.audit !== payload.audit;
 			if (modified) {
-				stats.sections_seen += 1;
 				stats.sections_modified += 1;
 			}
 		}
 	}
 
-	private async rebuildOfferingsFromServices(): Promise<CourseOfferingRow[]> {
-		const { items: courses } = await this.courseService.listCourses(Number.MAX_SAFE_INTEGER, 0);
-		const sectionPromises = courses.map(async (course) =>
-			this.sectionService.listSections(course.id, Number.MAX_SAFE_INTEGER, 0)
-		);
-		const sectionResults = await Promise.all(sectionPromises);
+	private async persistResourcesAndOfferings(): Promise<void> {
+		const { courses, sectionsByCourse, offerings } = await this.collectCurrentResources();
+		await this.store.replaceAllCourses(courses);
+		await this.store.replaceAllSectionsByCourse(sectionsByCourse);
+		await this.store.replaceAllOfferings(offerings);
+	}
 
-		const rows: CourseOfferingRow[] = [];
+	private async collectCurrentResources(): Promise<{
+		courses: StoredCourse[];
+		sectionsByCourse: StoredSectionsByCourse;
+		offerings: CourseOfferingRow[];
+	}> {
+		const { items: courses } = await this.courseService.listCourses(Number.MAX_SAFE_INTEGER, 0);
+
+		const sectionsByCourse: StoredSectionsByCourse = {};
+		const offerings: CourseOfferingRow[] = [];
+		const sectionResults = await Promise.all(
+			courses.map(async (course) => this.sectionService.listSections(course.id, Number.MAX_SAFE_INTEGER, 0))
+		);
 		for (let i = 0; i < courses.length; i++) {
 			const course = courses[i];
-			for (const section of sectionResults[i].items) {
-				rows.push({
+			const sections = sectionResults[i].items;
+			sectionsByCourse[course.id] = sections.map((s) => ({ ...s }));
+
+			for (const section of sections) {
+				offerings.push({
 					dept: course.dept,
 					code: course.code,
 					title: course.title,
@@ -323,7 +336,8 @@ export class DatasetService {
 				});
 			}
 		}
-		return rows;
+
+		return { courses: courses.map((c) => ({ ...c })), sectionsByCourse, offerings };
 	}
 
 	private async markFailed(job: UploadJob, message: UploadJob["message"]): Promise<void> {

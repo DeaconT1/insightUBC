@@ -53,3 +53,22 @@ export type CourseOfferingRow = {
 	fail: number;
 	audit: number;
 };
+
+export type StoredCourse = {
+	id: string;
+	title: string;
+	dept: string;
+	code: string;
+};
+
+export type StoredSection = {
+	id: string;
+	instructor: string;
+	year: number;
+	avg: number;
+	pass: number;
+	fail: number;
+	audit: number;
+};
+
+export type StoredSectionsByCourse = Record<string, StoredSection[]>;
