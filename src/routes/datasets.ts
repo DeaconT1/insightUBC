@@ -51,16 +51,13 @@ function validateUpload(kind: string | undefined, file: Express.Multer.File | un
 function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: NextFunction) => void {
 	return (req: Request, res: Response, next: NextFunction): void => {
 		void upload.single("archive")(req, res, (err: unknown) => {
-			if (!err) {
-				next();
-				return;
-			}
-			if (err instanceof multer.MulterError) {
-				const fields: Record<string, string> = { archive: "expected non-empty file" };
+			if (err) {
+				const fields: Record<string, string> = {};
 				const kind = readKind(req);
 				if (kind !== "course_offerings") {
 					fields.kind = "expected to be course_offerings";
 				}
+				fields.archive = "expected non-empty file";
 				next(
 					new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, {
 						error: "Validation failed",
@@ -69,12 +66,7 @@ function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: Next
 				);
 				return;
 			}
-			next(
-				new HttpError(StatusCodes.BAD_REQUEST, {
-					error: "Bad Request",
-					message: "Malformed multipart payload",
-				})
-			);
+			next();
 		});
 	};
 }
