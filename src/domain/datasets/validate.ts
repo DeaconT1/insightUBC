@@ -28,7 +28,7 @@ export async function validateZipAndRootCoursesDir(archive: Buffer): Promise<Zip
 		}
 
 		return { ok: true, zip };
-	} catch (error) {
+	} catch {
 		return { ok: false, message: "Data is not in a valid zip format" };
 	}
 }
