@@ -107,11 +107,7 @@ function registerGetDataset(router: express.Router, datasetService: DatasetServi
 			}
 			const { id: jobId, status, kind, message, stats } = job;
 
-			if (status === "completed") {
-				res.status(StatusCodes.OK).json({ id: jobId, status, kind, message, stats });
-			} else {
-				res.status(StatusCodes.OK).json({ id: jobId, status, kind, message });
-			}
+			res.status(StatusCodes.OK).json({ id: jobId, status, kind, message, stats });
 		})
 	);
 }
