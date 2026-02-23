@@ -105,8 +105,13 @@ function registerGetDataset(router: express.Router, datasetService: DatasetServi
 					message: `no dataset with id '${id}'`,
 				});
 			}
+			const { id: jobId, status, kind, message, stats } = job;
 
-			res.status(StatusCodes.OK).json(job);
+			if (status === "completed") {
+				res.status(StatusCodes.OK).json({ id: jobId, status, kind, message, stats });
+			} else {
+				res.status(StatusCodes.OK).json({ id: jobId, status, kind, message });
+			}
 		})
 	);
 }
