@@ -105,9 +105,9 @@ function registerGetDataset(router: express.Router, datasetService: DatasetServi
 					message: `no dataset with id '${id}'`,
 				});
 			}
-			const { id: jobId, status, kind, message } = job;
+			const { id: jobId, status, kind, message, stats } = job;
 
-			res.status(StatusCodes.OK).json({ id: jobId, status, kind, message });
+			res.status(StatusCodes.OK).json({ id: jobId, status, kind, message, stats });
 		})
 	);
 }
