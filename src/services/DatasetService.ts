@@ -6,8 +6,8 @@ import type { SectionService } from "./SectionService";
 import type { DiskStore } from "../storage/DiskStore";
 import type { CourseOfferingRow, StoredCourse, StoredSectionsByCourse } from "../storage/schema";
 import { emptyCourseOfferingsStats, type DatasetKind, type UploadJob } from "../storage/schema";
-import { validateZipAndRootCoursesDir, type ZipReader } from "../domain/datasets/validate";
-
+import JSZip from "jszip";
+import { validateZipAndRootCoursesDir } from "../domain/datasets/validate";
 // POST /datasets 的 202 返回体（message 必须按 spec）
 export interface CreateUploadResponse {
 	id: string;
@@ -60,16 +60,9 @@ function parseYearAsInteger(yearStr: string): number | null {
 	return n;
 }
 
-function listCourseFiles(zip: ZipReader): string[] {
-	return zip.listEntryNames().filter((n) => n.startsWith("courses/") && !n.endsWith("/"));
-}
-
-function tryReadUtf8(zip: ZipReader, entryName: string): string | null {
-	try {
-		return zip.readFile(entryName).toString("utf8");
-	} catch {
-		return null;
-	}
+function listCourseFiles(zip: JSZip): string[] {
+	// 过滤出在 courses/ 目录下且不是文件夹的真实文件
+	return Object.keys(zip.files).filter((n) => n.startsWith("courses/") && !zip.files[n].dir);
 }
 
 function tryParseJson(text: string): unknown | null {
@@ -107,23 +100,30 @@ function tryExtractOffering(x: unknown): Offering | null {
 	return { offeringId, course, title, professor, subject, section, sectionYear, sourceYear, avg, pass, fail, audit };
 }
 
-function parseCourseFile(zip: ZipReader, entryName: string): ParsedCourseFile {
-	const text = tryReadUtf8(zip, entryName);
-	if (text === null) return { ok: false };
+async function parseCourseFile(zip: JSZip, entryName: string): Promise<ParsedCourseFile> {
+	const file = zip.file(entryName);
+	if (!file) return { ok: false };
 
-	const parsed = tryParseJson(text);
-	if (parsed === null || !isPlainObject(parsed)) return { ok: false };
+	try {
+		// 使用 JSZip 异步读取文件内容，安全不卡死
+		const text = await file.async("string");
+		const parsed = tryParseJson(text);
 
-	const result = (parsed as Record<string, unknown>).result;
-	if (!Array.isArray(result)) return { ok: false };
+		if (parsed === null || !isPlainObject(parsed)) return { ok: false };
 
-	const offerings: Offering[] = [];
-	for (const raw of result) {
-		const o = tryExtractOffering(raw);
-		if (o) offerings.push(o);
+		const result = (parsed as Record<string, unknown>).result;
+		if (!Array.isArray(result)) return { ok: false };
+
+		const offerings: Offering[] = [];
+		for (const raw of result) {
+			const o = tryExtractOffering(raw);
+			if (o) offerings.push(o);
+		}
+
+		return { ok: true, offerings };
+	} catch {
+		return { ok: false };
 	}
-
-	return { ok: true, offerings };
 }
 
 function courseIdOf(o: Offering): string {
@@ -164,7 +164,8 @@ export class DatasetService {
 
 	private async processUpload(job: UploadJob, archive: Buffer): Promise<void> {
 		try {
-			const checked = validateZipAndRootCoursesDir(archive);
+			// 这里加上了 await！
+			const checked = await validateZipAndRootCoursesDir(archive);
 			if (!checked.ok) {
 				await this.markFailed(job, checked.message);
 				return;
@@ -177,12 +178,14 @@ export class DatasetService {
 		}
 	}
 
-	private async processZipAndLoadResources(zip: ZipReader): Promise<UploadJob["stats"]> {
+	private async processZipAndLoadResources(zip: JSZip): Promise<UploadJob["stats"]> {
 		const files = listCourseFiles(zip);
 		const stats = emptyCourseOfferingsStats();
 		stats.files_total = files.length;
 
-		const allOfferings = this.collectOfferingsFromFiles(zip, files, stats);
+		// 这里加上了 await！
+		const allOfferings = await this.collectOfferingsFromFiles(zip, files, stats);
+
 		if (allOfferings.length === 0) {
 			return stats;
 		}
@@ -195,11 +198,17 @@ export class DatasetService {
 
 		return stats;
 	}
-
-	private collectOfferingsFromFiles(zip: ZipReader, files: string[], stats: UploadJob["stats"]): Offering[] {
+	private async collectOfferingsFromFiles(zip: JSZip, files: string[], stats: UploadJob["stats"]): Promise<Offering[]> {
 		const allOfferings: Offering[] = [];
-		for (const name of files) {
-			const parsed = parseCourseFile(zip, name);
+
+		// 第一步：把所有的文件名，转换成一个个“解析任务 (Promise)”，但先不等待它们
+		const parsingTasks = files.map(async (name) => parseCourseFile(zip, name));
+
+		// 第二步：使用 Promise.all 让所有任务【同时开工】，并在这里等待它们【全部完成】
+		const results = await Promise.all(parsingTasks);
+
+		// 第三步：拿到所有结果后，再用普通的 for 循环去统计数量和合并数据 (这里全是内存操作，不需要 await)
+		for (const parsed of results) {
 			if (!parsed.ok) {
 				stats.files_skipped += 1;
 				continue;
@@ -207,6 +216,7 @@ export class DatasetService {
 			stats.files_processed += 1;
 			allOfferings.push(...parsed.offerings);
 		}
+
 		return allOfferings;
 	}
 

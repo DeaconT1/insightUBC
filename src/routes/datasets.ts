@@ -69,7 +69,12 @@ function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: Next
 				);
 				return;
 			}
-			next(err);
+			next(
+				new HttpError(StatusCodes.BAD_REQUEST, {
+					error: "Bad Request",
+					message: "Malformed multipart payload",
+				})
+			);
 		});
 	};
 }
