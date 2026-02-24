@@ -30,16 +30,20 @@ function readKind(req: Request): string | undefined {
  * - kind: expected to be course_offerings (缺失也按这个报错，跟 spec 示例一致)
  * - archive: expected non-empty file
  */
+/**
+ * 422 Validation failed:
+ * 严格区分 "required but missing" 和 "expected to be..."
+ */
 function validateUpload(kind: string | undefined, file: Express.Multer.File | undefined): void {
 	const fields: Record<string, string> = {};
-
-	// spec: 只有一种合法值；缺失也按 expected 报错（不要用 required but missing）
-	if (kind !== "course_offerings") {
+	if (kind === undefined) {
+		fields.kind = "required but missing";
+	} else if (kind !== "course_offerings") {
 		fields.kind = "expected to be course_offerings";
 	}
-
-	// spec: archive 必须存在且非空
-	if (!file?.buffer || file.buffer.length === 0) {
+	if (!file) {
+		fields.archive = "required but missing";
+	} else if (!file.buffer || file.buffer.length === 0) {
 		fields.archive = "expected non-empty file";
 	}
 
@@ -54,10 +58,15 @@ function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: Next
 			if (err) {
 				const fields: Record<string, string> = {};
 				const kind = readKind(req);
-				if (kind !== "course_offerings") {
+				if (kind === undefined) {
+					fields.kind = "required but missing";
+				} else if (kind !== "course_offerings") {
 					fields.kind = "expected to be course_offerings";
 				}
-				fields.archive = "expected non-empty file";
+
+				// 如果 multer 解析崩溃，说明包裹坏了或没传，统一按没传处理
+				fields.archive = "required but missing";
+
 				next(
 					new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, {
 						error: "Validation failed",
@@ -70,7 +79,6 @@ function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: Next
 		});
 	};
 }
-
 function registerPostDataset(
 	router: express.Router,
 	datasetService: DatasetService,
