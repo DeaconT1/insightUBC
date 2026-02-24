@@ -48,6 +48,8 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 
 function readString(x: unknown): string | null {
 	return typeof x === "string" ? x : null;
+	if (typeof x === "number") return String(x);
+	return null;
 }
 
 function readFiniteNumber(x: unknown): number | null {
@@ -56,21 +58,12 @@ function readFiniteNumber(x: unknown): number | null {
 
 function parseYearAsInteger(yearStr: string): number | null {
 	const n = Number(yearStr);
-	if (!Number.isFinite(n) || !Number.isInteger(n)) return null;
-	return n;
+	return !Number.isFinite(n) || !Number.isInteger(n) ? null : n;
 }
 
 function listCourseFiles(zip: JSZip): string[] {
 	// 过滤出在 courses/ 目录下且不是文件夹的真实文件
 	return Object.keys(zip.files).filter((n) => n.startsWith("courses/") && !zip.files[n].dir);
-}
-
-function tryParseJson(text: string): unknown | null {
-	try {
-		return JSON.parse(text);
-	} catch {
-		return null;
-	}
 }
 
 function tryExtractOffering(x: unknown): Offering | null {
@@ -92,11 +85,19 @@ function tryExtractOffering(x: unknown): Offering | null {
 	if (offeringId === null || course === null || title === null || professor === null) return null;
 	if (subject === null || section === null || yearStr === null) return null;
 	if (avg === null || pass === null || fail === null || audit === null) return null;
+	let sourceYear = 0;
+	let sectionYear = 0;
 
-	const sourceYear = parseYearAsInteger(yearStr);
-	if (sourceYear === null) return null;
+	if (section === "overall") {
+		sectionYear = YEAR_OVERALL;
+		sourceYear = YEAR_OVERALL;
+	} else {
+		const parsedYear = parseYearAsInteger(yearStr);
+		if (parsedYear === null) return null;
+		sourceYear = parsedYear;
+		sectionYear = parsedYear;
+	}
 
-	const sectionYear = section === "overall" ? YEAR_OVERALL : sourceYear;
 	return { offeringId, course, title, professor, subject, section, sectionYear, sourceYear, avg, pass, fail, audit };
 }
 
@@ -106,14 +107,10 @@ async function parseCourseFile(zip: JSZip, entryName: string): Promise<ParsedCou
 
 	try {
 		// 使用 JSZip 异步读取文件内容，安全不卡死
-		const text = await file.async("string");
-		const parsed = tryParseJson(text);
-
+		const parsed = JSON.parse(await file.async("string"));
 		if (parsed === null || !isPlainObject(parsed)) return { ok: false };
-
 		const result = (parsed as Record<string, unknown>).result;
 		if (!Array.isArray(result)) return { ok: false };
-
 		const offerings: Offering[] = [];
 		for (const raw of result) {
 			const o = tryExtractOffering(raw);
@@ -200,14 +197,8 @@ export class DatasetService {
 	}
 	private async collectOfferingsFromFiles(zip: JSZip, files: string[], stats: UploadJob["stats"]): Promise<Offering[]> {
 		const allOfferings: Offering[] = [];
-
-		// 第一步：把所有的文件名，转换成一个个“解析任务 (Promise)”，但先不等待它们
 		const parsingTasks = files.map(async (name) => parseCourseFile(zip, name));
-
-		// 第二步：使用 Promise.all 让所有任务【同时开工】，并在这里等待它们【全部完成】
 		const results = await Promise.all(parsingTasks);
-
-		// 第三步：拿到所有结果后，再用普通的 for 循环去统计数量和合并数据 (这里全是内存操作，不需要 await)
 		for (const parsed of results) {
 			if (!parsed.ok) {
 				stats.files_skipped += 1;
