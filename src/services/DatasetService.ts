@@ -47,7 +47,7 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 }
 
 function readString(x: unknown): string | null {
-	return typeof x === "string" ? x : null;
+	if (typeof x === "string") return x;
 	if (typeof x === "number") return String(x);
 	return null;
 }
@@ -56,14 +56,10 @@ function readFiniteNumber(x: unknown): number | null {
 	return typeof x === "number" && Number.isFinite(x) ? x : null;
 }
 
-function parseYearAsInteger(yearStr: string): number | null {
-	const n = Number(yearStr);
-	return !Number.isFinite(n) || !Number.isInteger(n) ? null : n;
-}
-
 function listCourseFiles(zip: JSZip): string[] {
-	// 过滤出在 courses/ 目录下且不是文件夹的真实文件
-	return Object.keys(zip.files).filter((n) => n.startsWith("courses/") && !zip.files[n].dir);
+	return Object.keys(zip.files).filter(
+		(n) => n.startsWith("courses/") && !zip.files[n].dir && n.split("/").length === 2
+	);
 }
 
 function tryExtractOffering(x: unknown): Offering | null {
@@ -92,8 +88,8 @@ function tryExtractOffering(x: unknown): Offering | null {
 		sectionYear = YEAR_OVERALL;
 		sourceYear = YEAR_OVERALL;
 	} else {
-		const parsedYear = parseYearAsInteger(yearStr);
-		if (parsedYear === null) return null;
+		const parsedYear = Number(yearStr);
+		if (!Number.isFinite(parsedYear) || !Number.isInteger(parsedYear)) return null;
 		sourceYear = parsedYear;
 		sectionYear = parsedYear;
 	}

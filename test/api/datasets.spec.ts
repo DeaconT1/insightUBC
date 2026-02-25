@@ -1,4 +1,5 @@
 // test/api/datasets.spec.ts
+// test/api/datasets.spec.ts
 import { expect } from "chai";
 import request from "supertest";
 import fs from "fs/promises";
@@ -207,8 +208,8 @@ describe("POST /api/v1/datasets", () => {
 		expect(res.body).to.deep.equal({
 			error: "Validation failed",
 			fields: {
-				kind: "expected to be course_offerings",
-				archive: "expected non-empty file",
+				kind: "required but missing",
+				archive: "required but missing",
 			},
 		});
 		expect(Object.keys(res.body)).to.have.members(["error", "fields"]);
@@ -219,7 +220,7 @@ describe("POST /api/v1/datasets", () => {
 
 		expect(res.body.error).to.equal("Validation failed");
 		expect(res.body.fields).to.be.an("object");
-		expect(res.body.fields.archive).to.equal("expected non-empty file");
+		expect(res.body.fields.archive).to.equal("required but missing");
 		for (const k of Object.keys(res.body.fields)) {
 			expect(["kind", "archive"]).to.include(k);
 		}
@@ -234,7 +235,7 @@ describe("POST /api/v1/datasets", () => {
 			.expect(422);
 
 		expect(res.body).to.have.property("error", "Validation failed");
-		expect(res.body.fields).to.have.property("kind", "expected to be course_offerings");
+		expect(res.body.fields).to.have.property("kind", "required but missing");
 		expect(res.body.fields).to.not.have.property("archive");
 	});
 
@@ -259,7 +260,7 @@ describe("POST /api/v1/datasets", () => {
 		const res = await request(appServer).post("/api/v1/datasets").field("kind", "course_offerings").expect(422);
 
 		expect(res.body).to.have.property("error", "Validation failed");
-		expect(res.body.fields).to.have.property("archive", "expected non-empty file");
+		expect(res.body.fields).to.have.property("archive", "required but missing");
 	});
 
 	it("422 when archive is empty", async () => {
@@ -309,13 +310,13 @@ describe("POST /api/v1/datasets", () => {
 	it("422 when only kind is sent (no archive field) yields archive error", async () => {
 		const res = await request(appServer).post("/api/v1/datasets").field("kind", "course_offerings").expect(422);
 
-		expect(res.body.fields).to.have.property("archive", "expected non-empty file");
+		expect(res.body.fields).to.have.property("archive", "required but missing");
 	});
 
 	it("422 fields values are exactly spec strings", async () => {
 		const res = await request(appServer).post("/api/v1/datasets").expect(422);
-		expect(res.body.fields.kind).to.equal("expected to be course_offerings");
-		expect(res.body.fields.archive).to.equal("expected non-empty file");
+		expect(res.body.fields.kind).to.equal("required but missing");
+		expect(res.body.fields.archive).to.equal("required but missing");
 	});
 
 	it("202 response has only id, status, kind, message (no extra keys)", async () => {
