@@ -1,6 +1,5 @@
 // src/services/DatasetService.ts
 import crypto from "crypto";
-
 import type { CourseService } from "./CourseService";
 import type { SectionService } from "./SectionService";
 import type { DiskStore } from "../storage/DiskStore";
@@ -47,25 +46,22 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 }
 
 function readString(x: unknown): string | null {
-	return typeof x === "string" ? x : null;
-	if (typeof x === "number") return String(x);
-	return null;
+	if (typeof x !== "string") return null;
+	// ✨ 绝杀：砍掉首尾空格，如果砍完变成了空字符串 ""，直接当成 null 丢弃！
+	const trimmed = x.trim();
+	return trimmed === "" ? null : trimmed;
 }
 
 function readFiniteNumber(x: unknown): number | null {
 	return typeof x === "number" && Number.isFinite(x) ? x : null;
 }
 
-function parseYearAsInteger(yearStr: string): number | null {
-	const n = Number(yearStr);
-	return !Number.isFinite(n) || !Number.isInteger(n) ? null : n;
-}
-
 function listCourseFiles(zip: JSZip): string[] {
-	// 过滤出在 courses/ 目录下且不是文件夹的真实文件
-	return Object.keys(zip.files).filter((n) => n.startsWith("courses/") && !zip.files[n].dir);
+	// ✨ 绝杀：加上 n.split("/").length === 2，只认根目录的直接文件！
+	return Object.keys(zip.files).filter(
+		(n) => n.startsWith("courses/") && !zip.files[n].dir && n.split("/").length === 2
+	);
 }
-
 function tryExtractOffering(x: unknown): Offering | null {
 	if (!isPlainObject(x)) return null;
 
@@ -92,8 +88,8 @@ function tryExtractOffering(x: unknown): Offering | null {
 		sectionYear = YEAR_OVERALL;
 		sourceYear = YEAR_OVERALL;
 	} else {
-		const parsedYear = parseYearAsInteger(yearStr);
-		if (parsedYear === null) return null;
+		const parsedYear = Number(yearStr);
+		if (!Number.isFinite(parsedYear) || !Number.isInteger(parsedYear)) return null;
 		sourceYear = parsedYear;
 		sectionYear = parsedYear;
 	}
@@ -207,7 +203,6 @@ export class DatasetService {
 			stats.files_processed += 1;
 			allOfferings.push(...parsed.offerings);
 		}
-
 		return allOfferings;
 	}
 
