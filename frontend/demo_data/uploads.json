@@ -1,0 +1,21 @@
+{
+  "upload_8c5c029f3896": {
+    "id": "upload_8c5c029f3896",
+    "status": "completed",
+    "kind": "course_offerings",
+    "stats": {
+      "files_total": 462,
+      "files_processed": 461,
+      "files_skipped": 1,
+      "courses_seen": 346,
+      "courses_added": 346,
+      "courses_modified": 0,
+      "sections_seen": 4987,
+      "sections_added": 4987,
+      "sections_modified": 0
+    },
+    "message": "Dataset processing complete",
+    "createdAt": 1772158065378,
+    "updatedAt": 1772158065489
+  }
+}

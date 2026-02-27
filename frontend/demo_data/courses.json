@@ -1,0 +1,2078 @@
+[
+  {
+    "id": "apsc100",
+    "title": "intro to eng i",
+    "dept": "apsc",
+    "code": "100"
+  },
+  {
+    "id": "apsc101",
+    "title": "intro to eng ii",
+    "dept": "apsc",
+    "code": "101"
+  },
+  {
+    "id": "apsc172",
+    "title": "eng analysis i",
+    "dept": "apsc",
+    "code": "172"
+  },
+  {
+    "id": "apsc173",
+    "title": "eng analysis ii",
+    "dept": "apsc",
+    "code": "173"
+  },
+  {
+    "id": "apsc178",
+    "title": "elec magnet wave",
+    "dept": "apsc",
+    "code": "178"
+  },
+  {
+    "id": "apsc182",
+    "title": "matter&enrgy i",
+    "dept": "apsc",
+    "code": "182"
+  },
+  {
+    "id": "apsc183",
+    "title": "matter&enrgy ii",
+    "dept": "apsc",
+    "code": "183"
+  },
+  {
+    "id": "apsc261",
+    "title": "technlgy&soc i",
+    "dept": "apsc",
+    "code": "261"
+  },
+  {
+    "id": "apsc262",
+    "title": "technlgy&soc ii",
+    "dept": "apsc",
+    "code": "262"
+  },
+  {
+    "id": "apsc377",
+    "title": "weap & arms cntl",
+    "dept": "apsc",
+    "code": "377"
+  },
+  {
+    "id": "apsc440",
+    "title": "mgmt fund tech",
+    "dept": "apsc",
+    "code": "440"
+  },
+  {
+    "id": "apsc486",
+    "title": "new ven design",
+    "dept": "apsc",
+    "code": "486"
+  },
+  {
+    "id": "apsc541",
+    "title": "tech ent engin",
+    "dept": "apsc",
+    "code": "541"
+  },
+  {
+    "id": "biol203",
+    "title": "eukaryot microbi",
+    "dept": "biol",
+    "code": "203"
+  },
+  {
+    "id": "biol205",
+    "title": "comp invertbrat",
+    "dept": "biol",
+    "code": "205"
+  },
+  {
+    "id": "biol209",
+    "title": "bio alg,fung&bry",
+    "dept": "biol",
+    "code": "209"
+  },
+  {
+    "id": "biol210",
+    "title": "vascular plants",
+    "dept": "biol",
+    "code": "210"
+  },
+  {
+    "id": "biol233",
+    "title": "genetics life",
+    "dept": "biol",
+    "code": "233"
+  },
+  {
+    "id": "biol260",
+    "title": "fund physiology",
+    "dept": "biol",
+    "code": "260"
+  },
+  {
+    "id": "biol301",
+    "title": "biomathematics",
+    "dept": "biol",
+    "code": "301"
+  },
+  {
+    "id": "biol310",
+    "title": "animal behaviour",
+    "dept": "biol",
+    "code": "310"
+  },
+  {
+    "id": "biol317",
+    "title": "weed science",
+    "dept": "biol",
+    "code": "317"
+  },
+  {
+    "id": "biol320",
+    "title": "survey of algae",
+    "dept": "biol",
+    "code": "320"
+  },
+  {
+    "id": "biol321",
+    "title": "bryophytes",
+    "dept": "biol",
+    "code": "321"
+  },
+  {
+    "id": "biol323",
+    "title": "struc&repr fungi",
+    "dept": "biol",
+    "code": "323"
+  },
+  {
+    "id": "biol324",
+    "title": "intro seed plnts",
+    "dept": "biol",
+    "code": "324"
+  },
+  {
+    "id": "biol325",
+    "title": "intro anml mech",
+    "dept": "biol",
+    "code": "325"
+  },
+  {
+    "id": "biol326",
+    "title": "exp bio invertbr",
+    "dept": "biol",
+    "code": "326"
+  },
+  {
+    "id": "biol327",
+    "title": "intro entomology",
+    "dept": "biol",
+    "code": "327"
+  },
+  {
+    "id": "biol328",
+    "title": "int parasitology",
+    "dept": "biol",
+    "code": "328"
+  },
+  {
+    "id": "biol331",
+    "title": "developmtal biol",
+    "dept": "biol",
+    "code": "331"
+  },
+  {
+    "id": "biol340",
+    "title": "int cell bio lab",
+    "dept": "biol",
+    "code": "340"
+  },
+  {
+    "id": "biol341",
+    "title": "int mole bio lab",
+    "dept": "biol",
+    "code": "341"
+  },
+  {
+    "id": "biol342",
+    "title": "intgrt'd bio lab",
+    "dept": "biol",
+    "code": "342"
+  },
+  {
+    "id": "biol344",
+    "title": "human hrdty evol",
+    "dept": "biol",
+    "code": "344"
+  },
+  {
+    "id": "biol345",
+    "title": "human ecology",
+    "dept": "biol",
+    "code": "345"
+  },
+  {
+    "id": "biol346",
+    "title": "microbes & socty",
+    "dept": "biol",
+    "code": "346"
+  },
+  {
+    "id": "biol347",
+    "title": "prin&meth rsch i",
+    "dept": "biol",
+    "code": "347"
+  },
+  {
+    "id": "biol351",
+    "title": "plnt phyl 1:nutr",
+    "dept": "biol",
+    "code": "351"
+  },
+  {
+    "id": "biol352",
+    "title": "plnt phyl 2:devt",
+    "dept": "biol",
+    "code": "352"
+  },
+  {
+    "id": "biol362",
+    "title": "cellular physio",
+    "dept": "biol",
+    "code": "362"
+  },
+  {
+    "id": "biol404",
+    "title": "ecol methodology",
+    "dept": "biol",
+    "code": "404"
+  },
+  {
+    "id": "biol406",
+    "title": "plant ecology i",
+    "dept": "biol",
+    "code": "406"
+  },
+  {
+    "id": "biol411",
+    "title": "insect ecology",
+    "dept": "biol",
+    "code": "411"
+  },
+  {
+    "id": "biol412",
+    "title": "phytogeography",
+    "dept": "biol",
+    "code": "412"
+  },
+  {
+    "id": "biol413",
+    "title": "zoogeography",
+    "dept": "biol",
+    "code": "413"
+  },
+  {
+    "id": "biol415",
+    "title": "evol procss plnt",
+    "dept": "biol",
+    "code": "415"
+  },
+  {
+    "id": "biol416",
+    "title": "pr conservt biol",
+    "dept": "biol",
+    "code": "416"
+  },
+  {
+    "id": "biol417",
+    "title": "phylogenetic bio",
+    "dept": "biol",
+    "code": "417"
+  },
+  {
+    "id": "biol418",
+    "title": "evolutionary eco",
+    "dept": "biol",
+    "code": "418"
+  },
+  {
+    "id": "biol420",
+    "title": "ocean cons&sustn",
+    "dept": "biol",
+    "code": "420"
+  },
+  {
+    "id": "biol421",
+    "title": "plnt-micr inter",
+    "dept": "biol",
+    "code": "421"
+  },
+  {
+    "id": "biol425",
+    "title": "biomechanics",
+    "dept": "biol",
+    "code": "425"
+  },
+  {
+    "id": "biol427",
+    "title": "ornith&herpetlgy",
+    "dept": "biol",
+    "code": "427"
+  },
+  {
+    "id": "biol428",
+    "title": "evl mor mar invr",
+    "dept": "biol",
+    "code": "428"
+  },
+  {
+    "id": "biol430",
+    "title": "evolut genetics",
+    "dept": "biol",
+    "code": "430"
+  },
+  {
+    "id": "biol431",
+    "title": "evo cell biology",
+    "dept": "biol",
+    "code": "431"
+  },
+  {
+    "id": "biol432",
+    "title": "strat&techn cell",
+    "dept": "biol",
+    "code": "432"
+  },
+  {
+    "id": "biol433",
+    "title": "plant genetics",
+    "dept": "biol",
+    "code": "433"
+  },
+  {
+    "id": "biol434",
+    "title": "populatn genetcs",
+    "dept": "biol",
+    "code": "434"
+  },
+  {
+    "id": "biol436",
+    "title": "integ func genom",
+    "dept": "biol",
+    "code": "436"
+  },
+  {
+    "id": "biol437",
+    "title": "anim cell molec",
+    "dept": "biol",
+    "code": "437"
+  },
+  {
+    "id": "biol438",
+    "title": "zoologic physics",
+    "dept": "biol",
+    "code": "438"
+  },
+  {
+    "id": "biol440",
+    "title": "plant genomics",
+    "dept": "biol",
+    "code": "440"
+  },
+  {
+    "id": "biol441",
+    "title": "cell biol intrfk",
+    "dept": "biol",
+    "code": "441"
+  },
+  {
+    "id": "biol445",
+    "title": "darwin's fishes",
+    "dept": "biol",
+    "code": "445"
+  },
+  {
+    "id": "biol446",
+    "title": "hist&phil biol",
+    "dept": "biol",
+    "code": "446"
+  },
+  {
+    "id": "biol447",
+    "title": "meth bio rsch ii",
+    "dept": "biol",
+    "code": "447"
+  },
+  {
+    "id": "biol449",
+    "title": "biology research",
+    "dept": "biol",
+    "code": "449"
+  },
+  {
+    "id": "biol450",
+    "title": "molec adap animl",
+    "dept": "biol",
+    "code": "450"
+  },
+  {
+    "id": "biol454",
+    "title": "compar physiolgy",
+    "dept": "biol",
+    "code": "454"
+  },
+  {
+    "id": "biol455",
+    "title": "comp neurobiolgy",
+    "dept": "biol",
+    "code": "455"
+  },
+  {
+    "id": "biol456",
+    "title": "compar endocrin",
+    "dept": "biol",
+    "code": "456"
+  },
+  {
+    "id": "biol457",
+    "title": "comp env physiol",
+    "dept": "biol",
+    "code": "457"
+  },
+  {
+    "id": "biol459",
+    "title": "neurobi sens&mot",
+    "dept": "biol",
+    "code": "459"
+  },
+  {
+    "id": "biol462",
+    "title": "ecolg plant bioc",
+    "dept": "biol",
+    "code": "462"
+  },
+  {
+    "id": "biol463",
+    "title": "gene regl devl",
+    "dept": "biol",
+    "code": "463"
+  },
+  {
+    "id": "biol464",
+    "title": "animal dvl gntcs",
+    "dept": "biol",
+    "code": "464"
+  },
+  {
+    "id": "biol465",
+    "title": "div evol fishes",
+    "dept": "biol",
+    "code": "465"
+  },
+  {
+    "id": "biol501",
+    "title": "q mth ecol&evol",
+    "dept": "biol",
+    "code": "501"
+  },
+  {
+    "id": "biol509",
+    "title": "pop & quant gene",
+    "dept": "biol",
+    "code": "509"
+  },
+  {
+    "id": "biol530",
+    "title": "biol of the cell",
+    "dept": "biol",
+    "code": "530"
+  },
+  {
+    "id": "biol535",
+    "title": "teach life sci",
+    "dept": "biol",
+    "code": "535"
+  },
+  {
+    "id": "cpsc110",
+    "title": "comptn, progrmng",
+    "dept": "cpsc",
+    "code": "110"
+  },
+  {
+    "id": "cpsc210",
+    "title": "sftwr constructn",
+    "dept": "cpsc",
+    "code": "210"
+  },
+  {
+    "id": "cpsc213",
+    "title": "intro comp sys",
+    "dept": "cpsc",
+    "code": "213"
+  },
+  {
+    "id": "cpsc221",
+    "title": "basic alg&data",
+    "dept": "cpsc",
+    "code": "221"
+  },
+  {
+    "id": "cpsc259",
+    "title": "dta&alg elec eng",
+    "dept": "cpsc",
+    "code": "259"
+  },
+  {
+    "id": "cpsc261",
+    "title": "basics comp syst",
+    "dept": "cpsc",
+    "code": "261"
+  },
+  {
+    "id": "cpsc301",
+    "title": "comptng life sci",
+    "dept": "cpsc",
+    "code": "301"
+  },
+  {
+    "id": "cpsc302",
+    "title": "num comp alg prb",
+    "dept": "cpsc",
+    "code": "302"
+  },
+  {
+    "id": "cpsc303",
+    "title": "num approx/discr",
+    "dept": "cpsc",
+    "code": "303"
+  },
+  {
+    "id": "cpsc304",
+    "title": "intr rel databse",
+    "dept": "cpsc",
+    "code": "304"
+  },
+  {
+    "id": "cpsc310",
+    "title": "intr sftwr eng",
+    "dept": "cpsc",
+    "code": "310"
+  },
+  {
+    "id": "cpsc311",
+    "title": "programmng langs",
+    "dept": "cpsc",
+    "code": "311"
+  },
+  {
+    "id": "cpsc312",
+    "title": "func & logic prg",
+    "dept": "cpsc",
+    "code": "312"
+  },
+  {
+    "id": "cpsc319",
+    "title": "softwr eng proj",
+    "dept": "cpsc",
+    "code": "319"
+  },
+  {
+    "id": "cpsc340",
+    "title": "machine lrn mine",
+    "dept": "cpsc",
+    "code": "340"
+  },
+  {
+    "id": "cpsc344",
+    "title": "hum-com interact",
+    "dept": "cpsc",
+    "code": "344"
+  },
+  {
+    "id": "cpsc410",
+    "title": "adv software eng",
+    "dept": "cpsc",
+    "code": "410"
+  },
+  {
+    "id": "cpsc411",
+    "title": "compiler constrc",
+    "dept": "cpsc",
+    "code": "411"
+  },
+  {
+    "id": "cpsc415",
+    "title": "adv opertng sysm",
+    "dept": "cpsc",
+    "code": "415"
+  },
+  {
+    "id": "cpsc416",
+    "title": "distrbt'd systms",
+    "dept": "cpsc",
+    "code": "416"
+  },
+  {
+    "id": "cpsc418",
+    "title": "parallel comput",
+    "dept": "cpsc",
+    "code": "418"
+  },
+  {
+    "id": "cpsc420",
+    "title": "adv alg dsgn&anl",
+    "dept": "cpsc",
+    "code": "420"
+  },
+  {
+    "id": "cpsc421",
+    "title": "theory comptg",
+    "dept": "cpsc",
+    "code": "421"
+  },
+  {
+    "id": "cpsc422",
+    "title": "intel systems",
+    "dept": "cpsc",
+    "code": "422"
+  },
+  {
+    "id": "cpsc425",
+    "title": "computer vision",
+    "dept": "cpsc",
+    "code": "425"
+  },
+  {
+    "id": "cpsc430",
+    "title": "comptr & society",
+    "dept": "cpsc",
+    "code": "430"
+  },
+  {
+    "id": "cpsc444",
+    "title": "hmn-cp interactn",
+    "dept": "cpsc",
+    "code": "444"
+  },
+  {
+    "id": "cpsc445",
+    "title": "alg in bioin",
+    "dept": "cpsc",
+    "code": "445"
+  },
+  {
+    "id": "cpsc449",
+    "title": "honours thesis",
+    "dept": "cpsc",
+    "code": "449"
+  },
+  {
+    "id": "cpsc490",
+    "title": "student seminar",
+    "dept": "cpsc",
+    "code": "490"
+  },
+  {
+    "id": "cpsc500",
+    "title": "fund alg dsgn&an",
+    "dept": "cpsc",
+    "code": "500"
+  },
+  {
+    "id": "cpsc501",
+    "title": "thry of automata",
+    "dept": "cpsc",
+    "code": "501"
+  },
+  {
+    "id": "cpsc502",
+    "title": "artif intell 1",
+    "dept": "cpsc",
+    "code": "502"
+  },
+  {
+    "id": "cpsc503",
+    "title": "computl ling 1",
+    "dept": "cpsc",
+    "code": "503"
+  },
+  {
+    "id": "cpsc507",
+    "title": "software eng",
+    "dept": "cpsc",
+    "code": "507"
+  },
+  {
+    "id": "cpsc509",
+    "title": "prog lang princ",
+    "dept": "cpsc",
+    "code": "509"
+  },
+  {
+    "id": "cpsc513",
+    "title": "intgrt sys desgn",
+    "dept": "cpsc",
+    "code": "513"
+  },
+  {
+    "id": "cpsc515",
+    "title": "comput robotics",
+    "dept": "cpsc",
+    "code": "515"
+  },
+  {
+    "id": "cpsc521",
+    "title": "para algs & arch",
+    "dept": "cpsc",
+    "code": "521"
+  },
+  {
+    "id": "cpsc522",
+    "title": "artif intell 2",
+    "dept": "cpsc",
+    "code": "522"
+  },
+  {
+    "id": "cpsc527",
+    "title": "comp comm protcl",
+    "dept": "cpsc",
+    "code": "527"
+  },
+  {
+    "id": "cpsc540",
+    "title": "machine learn i",
+    "dept": "cpsc",
+    "code": "540"
+  },
+  {
+    "id": "cpsc543",
+    "title": "phy user intfc",
+    "dept": "cpsc",
+    "code": "543"
+  },
+  {
+    "id": "cpsc544",
+    "title": "hmn-cmpt intract",
+    "dept": "cpsc",
+    "code": "544"
+  },
+  {
+    "id": "cpsc547",
+    "title": "info visualizatn",
+    "dept": "cpsc",
+    "code": "547"
+  },
+  {
+    "id": "cpsc589",
+    "title": "m.sc major essay",
+    "dept": "cpsc",
+    "code": "589"
+  },
+  {
+    "id": "dhyg106",
+    "title": "oral microbiolog",
+    "dept": "dhyg",
+    "code": "106"
+  },
+  {
+    "id": "dhyg108",
+    "title": "orl health sci i",
+    "dept": "dhyg",
+    "code": "108"
+  },
+  {
+    "id": "dhyg110",
+    "title": "dnt hyg try & pr",
+    "dept": "dhyg",
+    "code": "110"
+  },
+  {
+    "id": "dhyg206",
+    "title": "head & neck anat",
+    "dept": "dhyg",
+    "code": "206"
+  },
+  {
+    "id": "dhyg208",
+    "title": "oral hlth sci ii",
+    "dept": "dhyg",
+    "code": "208"
+  },
+  {
+    "id": "dhyg210",
+    "title": "dt hy th & pr ii",
+    "dept": "dhyg",
+    "code": "210"
+  },
+  {
+    "id": "dhyg310",
+    "title": "d hg th & pr iii",
+    "dept": "dhyg",
+    "code": "310"
+  },
+  {
+    "id": "dhyg325",
+    "title": "appld pharmacolg",
+    "dept": "dhyg",
+    "code": "325"
+  },
+  {
+    "id": "dhyg400",
+    "title": "curr iss oral hl",
+    "dept": "dhyg",
+    "code": "400"
+  },
+  {
+    "id": "dhyg402",
+    "title": "dentalhyg prac i",
+    "dept": "dhyg",
+    "code": "402"
+  },
+  {
+    "id": "dhyg410",
+    "title": "dt hg th & pr iv",
+    "dept": "dhyg",
+    "code": "410"
+  },
+  {
+    "id": "dhyg412",
+    "title": "trends & topics",
+    "dept": "dhyg",
+    "code": "412"
+  },
+  {
+    "id": "dhyg433",
+    "title": "adv periodont",
+    "dept": "dhyg",
+    "code": "433"
+  },
+  {
+    "id": "econ210",
+    "title": "microecon policy",
+    "dept": "econ",
+    "code": "210"
+  },
+  {
+    "id": "econ211",
+    "title": "macroecon policy",
+    "dept": "econ",
+    "code": "211"
+  },
+  {
+    "id": "econ226",
+    "title": "econ data",
+    "dept": "econ",
+    "code": "226"
+  },
+  {
+    "id": "econ255",
+    "title": "under glob",
+    "dept": "econ",
+    "code": "255"
+  },
+  {
+    "id": "econ304",
+    "title": "hons i-med micro",
+    "dept": "econ",
+    "code": "304"
+  },
+  {
+    "id": "econ305",
+    "title": "hons i-med macro",
+    "dept": "econ",
+    "code": "305"
+  },
+  {
+    "id": "econ306",
+    "title": "int microecon ii",
+    "dept": "econ",
+    "code": "306"
+  },
+  {
+    "id": "econ307",
+    "title": "macroecon anl ii",
+    "dept": "econ",
+    "code": "307"
+  },
+  {
+    "id": "econ308",
+    "title": "intrmd microecon",
+    "dept": "econ",
+    "code": "308"
+  },
+  {
+    "id": "econ309",
+    "title": "opn econ macroec",
+    "dept": "econ",
+    "code": "309"
+  },
+  {
+    "id": "econ310",
+    "title": "microeconomics",
+    "dept": "econ",
+    "code": "310"
+  },
+  {
+    "id": "econ311",
+    "title": "macroeconomics",
+    "dept": "econ",
+    "code": "311"
+  },
+  {
+    "id": "econ317",
+    "title": "poverty&ineqalty",
+    "dept": "econ",
+    "code": "317"
+  },
+  {
+    "id": "econ318",
+    "title": "hist& phil econ",
+    "dept": "econ",
+    "code": "318"
+  },
+  {
+    "id": "econ319",
+    "title": "hist & phil econ",
+    "dept": "econ",
+    "code": "319"
+  },
+  {
+    "id": "econ327",
+    "title": "intr empir mthds",
+    "dept": "econ",
+    "code": "327"
+  },
+  {
+    "id": "econ328",
+    "title": "mthds empir rsrc",
+    "dept": "econ",
+    "code": "328"
+  },
+  {
+    "id": "econ335",
+    "title": "fer/fam/hum mig",
+    "dept": "econ",
+    "code": "335"
+  },
+  {
+    "id": "econ337",
+    "title": "econ hist us",
+    "dept": "econ",
+    "code": "337"
+  },
+  {
+    "id": "econ339",
+    "title": "econ tech chnges",
+    "dept": "econ",
+    "code": "339"
+  },
+  {
+    "id": "econ350",
+    "title": "tops public fin",
+    "dept": "econ",
+    "code": "350"
+  },
+  {
+    "id": "econ367",
+    "title": "econ anly of law",
+    "dept": "econ",
+    "code": "367"
+  },
+  {
+    "id": "econ374",
+    "title": "land economics",
+    "dept": "econ",
+    "code": "374"
+  },
+  {
+    "id": "econ390",
+    "title": "int econ resrch",
+    "dept": "econ",
+    "code": "390"
+  },
+  {
+    "id": "econ406",
+    "title": "topcs microecon",
+    "dept": "econ",
+    "code": "406"
+  },
+  {
+    "id": "econ407",
+    "title": "topcs macroecon",
+    "dept": "econ",
+    "code": "407"
+  },
+  {
+    "id": "econ421",
+    "title": "intr game thr ap",
+    "dept": "econ",
+    "code": "421"
+  },
+  {
+    "id": "econ425",
+    "title": "econometrics",
+    "dept": "econ",
+    "code": "425"
+  },
+  {
+    "id": "econ441",
+    "title": "process econ dev",
+    "dept": "econ",
+    "code": "441"
+  },
+  {
+    "id": "econ442",
+    "title": "adv  microec ana",
+    "dept": "econ",
+    "code": "442"
+  },
+  {
+    "id": "econ447",
+    "title": "monetary theory",
+    "dept": "econ",
+    "code": "447"
+  },
+  {
+    "id": "econ451",
+    "title": "public expendtrs",
+    "dept": "econ",
+    "code": "451"
+  },
+  {
+    "id": "econ455",
+    "title": "internatl trade",
+    "dept": "econ",
+    "code": "455"
+  },
+  {
+    "id": "econ457",
+    "title": "internatl relatn",
+    "dept": "econ",
+    "code": "457"
+  },
+  {
+    "id": "econ460",
+    "title": "labour markets",
+    "dept": "econ",
+    "code": "460"
+  },
+  {
+    "id": "econ465",
+    "title": "market structure",
+    "dept": "econ",
+    "code": "465"
+  },
+  {
+    "id": "econ466",
+    "title": "econ gov reg bus",
+    "dept": "econ",
+    "code": "466"
+  },
+  {
+    "id": "econ472",
+    "title": "renew resrces",
+    "dept": "econ",
+    "code": "472"
+  },
+  {
+    "id": "econ482",
+    "title": "conseq of relig",
+    "dept": "econ",
+    "code": "482"
+  },
+  {
+    "id": "econ495",
+    "title": "honours seminar",
+    "dept": "econ",
+    "code": "495"
+  },
+  {
+    "id": "econ499",
+    "title": "honours essay",
+    "dept": "econ",
+    "code": "499"
+  },
+  {
+    "id": "econ500",
+    "title": "microeconomics",
+    "dept": "econ",
+    "code": "500"
+  },
+  {
+    "id": "econ502",
+    "title": "macro economics",
+    "dept": "econ",
+    "code": "502"
+  },
+  {
+    "id": "econ514",
+    "title": "info & incentves",
+    "dept": "econ",
+    "code": "514"
+  },
+  {
+    "id": "econ516",
+    "title": "spc tpcs macroec",
+    "dept": "econ",
+    "code": "516"
+  },
+  {
+    "id": "econ523",
+    "title": "behav economics",
+    "dept": "econ",
+    "code": "523"
+  },
+  {
+    "id": "econ526",
+    "title": "math for econmic",
+    "dept": "econ",
+    "code": "526"
+  },
+  {
+    "id": "econ527",
+    "title": "econometric meth",
+    "dept": "econ",
+    "code": "527"
+  },
+  {
+    "id": "econ531",
+    "title": "hist mod europe",
+    "dept": "econ",
+    "code": "531"
+  },
+  {
+    "id": "econ541",
+    "title": "economic devel 1",
+    "dept": "econ",
+    "code": "541"
+  },
+  {
+    "id": "econ544",
+    "title": "pol econ&bsns",
+    "dept": "econ",
+    "code": "544"
+  },
+  {
+    "id": "econ546",
+    "title": "montry thry pol",
+    "dept": "econ",
+    "code": "546"
+  },
+  {
+    "id": "econ550",
+    "title": "govt expenditres",
+    "dept": "econ",
+    "code": "550"
+  },
+  {
+    "id": "econ556",
+    "title": "internatl financ",
+    "dept": "econ",
+    "code": "556"
+  },
+  {
+    "id": "econ557",
+    "title": "emp tpc intl ecn",
+    "dept": "econ",
+    "code": "557"
+  },
+  {
+    "id": "econ561",
+    "title": "industrial relat",
+    "dept": "econ",
+    "code": "561"
+  },
+  {
+    "id": "econ562",
+    "title": "res des&polcy ev",
+    "dept": "econ",
+    "code": "562"
+  },
+  {
+    "id": "econ565",
+    "title": "market structure",
+    "dept": "econ",
+    "code": "565"
+  },
+  {
+    "id": "econ566",
+    "title": "busines perform",
+    "dept": "econ",
+    "code": "566"
+  },
+  {
+    "id": "econ567",
+    "title": "org thry&non all",
+    "dept": "econ",
+    "code": "567"
+  },
+  {
+    "id": "econ573",
+    "title": "envr econ",
+    "dept": "econ",
+    "code": "573"
+  },
+  {
+    "id": "econ580",
+    "title": "soc & econ measu",
+    "dept": "econ",
+    "code": "580"
+  },
+  {
+    "id": "econ600",
+    "title": "microecon i",
+    "dept": "econ",
+    "code": "600"
+  },
+  {
+    "id": "econ602",
+    "title": "macroecon i",
+    "dept": "econ",
+    "code": "602"
+  },
+  {
+    "id": "econ603",
+    "title": "macroecon ii",
+    "dept": "econ",
+    "code": "603"
+  },
+  {
+    "id": "econ626",
+    "title": "econ thry i",
+    "dept": "econ",
+    "code": "626"
+  },
+  {
+    "id": "econ627",
+    "title": "econ thry ii",
+    "dept": "econ",
+    "code": "627"
+  },
+  {
+    "id": "econ628",
+    "title": "tpcs app econ i",
+    "dept": "econ",
+    "code": "628"
+  },
+  {
+    "id": "fmst238",
+    "title": "fam resrc mngmt",
+    "dept": "fmst",
+    "code": "238"
+  },
+  {
+    "id": "fmst312",
+    "title": "parent-child rel",
+    "dept": "fmst",
+    "code": "312"
+  },
+  {
+    "id": "fmst440",
+    "title": "fam econ issues",
+    "dept": "fmst",
+    "code": "440"
+  },
+  {
+    "id": "gsat501",
+    "title": "intsv lab course",
+    "dept": "gsat",
+    "code": "501"
+  },
+  {
+    "id": "gsat502",
+    "title": "adv gsat concept",
+    "dept": "gsat",
+    "code": "502"
+  },
+  {
+    "id": "gsat540",
+    "title": "stat hi dim biol",
+    "dept": "gsat",
+    "code": "540"
+  },
+  {
+    "id": "hebr101",
+    "title": "elem bib hebr i",
+    "dept": "hebr",
+    "code": "101"
+  },
+  {
+    "id": "hebr102",
+    "title": "elem bib hebr ii",
+    "dept": "hebr",
+    "code": "102"
+  },
+  {
+    "id": "hebr201",
+    "title": "intmd bib hebr 1",
+    "dept": "hebr",
+    "code": "201"
+  },
+  {
+    "id": "hebr202",
+    "title": "intmd bib hebr 2",
+    "dept": "hebr",
+    "code": "202"
+  },
+  {
+    "id": "igen201",
+    "title": "int tech commun",
+    "dept": "igen",
+    "code": "201"
+  },
+  {
+    "id": "igen230",
+    "title": "intr eng design",
+    "dept": "igen",
+    "code": "230"
+  },
+  {
+    "id": "igen330",
+    "title": "intrmdt eng desn",
+    "dept": "igen",
+    "code": "330"
+  },
+  {
+    "id": "igen340",
+    "title": "tech entreprenr",
+    "dept": "igen",
+    "code": "340"
+  },
+  {
+    "id": "igen430",
+    "title": "adv eng design",
+    "dept": "igen",
+    "code": "430"
+  },
+  {
+    "id": "igen450",
+    "title": "pipeline eng",
+    "dept": "igen",
+    "code": "450"
+  },
+  {
+    "id": "igen451",
+    "title": "pipeline systs",
+    "dept": "igen",
+    "code": "451"
+  },
+  {
+    "id": "igen452",
+    "title": "pipeline design",
+    "dept": "igen",
+    "code": "452"
+  },
+  {
+    "id": "japn311",
+    "title": "class japn i (a)",
+    "dept": "japn",
+    "code": "311"
+  },
+  {
+    "id": "japn312",
+    "title": "class japn i (b)",
+    "dept": "japn",
+    "code": "312"
+  },
+  {
+    "id": "japn314",
+    "title": "japn prof life i",
+    "dept": "japn",
+    "code": "314"
+  },
+  {
+    "id": "japn315",
+    "title": "japn prof lif ii",
+    "dept": "japn",
+    "code": "315"
+  },
+  {
+    "id": "japn406",
+    "title": "rdgs mod japn es",
+    "dept": "japn",
+    "code": "406"
+  },
+  {
+    "id": "japn408",
+    "title": "rdgs mod japn lt",
+    "dept": "japn",
+    "code": "408"
+  },
+  {
+    "id": "japn410",
+    "title": "adv oral comm",
+    "dept": "japn",
+    "code": "410"
+  },
+  {
+    "id": "japn416",
+    "title": "newspaper japn",
+    "dept": "japn",
+    "code": "416"
+  },
+  {
+    "id": "korn101",
+    "title": "basic korean 2",
+    "dept": "korn",
+    "code": "101"
+  },
+  {
+    "id": "korn301",
+    "title": "read:korn tpcs 1",
+    "dept": "korn",
+    "code": "301"
+  },
+  {
+    "id": "korn302",
+    "title": "read korn tpcs 2",
+    "dept": "korn",
+    "code": "302"
+  },
+  {
+    "id": "ling140",
+    "title": "challg lang myth",
+    "dept": "ling",
+    "code": "140"
+  },
+  {
+    "id": "ling209",
+    "title": "tpc sp,lang,hrng",
+    "dept": "ling",
+    "code": "209"
+  },
+  {
+    "id": "ling222",
+    "title": "lang acquisition",
+    "dept": "ling",
+    "code": "222"
+  },
+  {
+    "id": "ling313",
+    "title": "intr speech scie",
+    "dept": "ling",
+    "code": "313"
+  },
+  {
+    "id": "ling314",
+    "title": "instr phonetics",
+    "dept": "ling",
+    "code": "314"
+  },
+  {
+    "id": "ling319",
+    "title": "comp & hist ling",
+    "dept": "ling",
+    "code": "319"
+  },
+  {
+    "id": "ling327",
+    "title": "intro semantics",
+    "dept": "ling",
+    "code": "327"
+  },
+  {
+    "id": "ling333",
+    "title": "rsrch mthds ling",
+    "dept": "ling",
+    "code": "333"
+  },
+  {
+    "id": "ling345",
+    "title": "pragmatics",
+    "dept": "ling",
+    "code": "345"
+  },
+  {
+    "id": "ling405",
+    "title": "morphology",
+    "dept": "ling",
+    "code": "405"
+  },
+  {
+    "id": "ling431",
+    "title": "field methods i",
+    "dept": "ling",
+    "code": "431"
+  },
+  {
+    "id": "ling432",
+    "title": "field methods ii",
+    "dept": "ling",
+    "code": "432"
+  },
+  {
+    "id": "ling433",
+    "title": "natv lang  amers",
+    "dept": "ling",
+    "code": "433"
+  },
+  {
+    "id": "ling445",
+    "title": "sociolinguistics",
+    "dept": "ling",
+    "code": "445"
+  },
+  {
+    "id": "ling449",
+    "title": "honours essay",
+    "dept": "ling",
+    "code": "449"
+  },
+  {
+    "id": "ling451",
+    "title": "acq phonology",
+    "dept": "ling",
+    "code": "451"
+  },
+  {
+    "id": "ling452",
+    "title": "acq syntax",
+    "dept": "ling",
+    "code": "452"
+  },
+  {
+    "id": "ling508",
+    "title": "phonetic theory",
+    "dept": "ling",
+    "code": "508"
+  },
+  {
+    "id": "ling510",
+    "title": "phon thry&anl",
+    "dept": "ling",
+    "code": "510"
+  },
+  {
+    "id": "ling518",
+    "title": "adv rsch seminar",
+    "dept": "ling",
+    "code": "518"
+  },
+  {
+    "id": "ling520",
+    "title": "syn theor analys",
+    "dept": "ling",
+    "code": "520"
+  },
+  {
+    "id": "ling525",
+    "title": "sem theor",
+    "dept": "ling",
+    "code": "525"
+  },
+  {
+    "id": "ling531",
+    "title": "fld mthd ling i",
+    "dept": "ling",
+    "code": "531"
+  },
+  {
+    "id": "ling532",
+    "title": "fld mthd ling ii",
+    "dept": "ling",
+    "code": "532"
+  },
+  {
+    "id": "medi501",
+    "title": "mole & cell biol",
+    "dept": "medi",
+    "code": "501"
+  },
+  {
+    "id": "medi502",
+    "title": "exptl med method",
+    "dept": "medi",
+    "code": "502"
+  },
+  {
+    "id": "medi530",
+    "title": "gastroenterology",
+    "dept": "medi",
+    "code": "530"
+  },
+  {
+    "id": "medi535",
+    "title": "research seminar",
+    "dept": "medi",
+    "code": "535"
+  },
+  {
+    "id": "medi560",
+    "title": "pulmonry pthphyl",
+    "dept": "medi",
+    "code": "560"
+  },
+  {
+    "id": "medi570",
+    "title": "cardiovas path",
+    "dept": "medi",
+    "code": "570"
+  },
+  {
+    "id": "medi590",
+    "title": "mol reg cell gro",
+    "dept": "medi",
+    "code": "590"
+  },
+  {
+    "id": "nest301",
+    "title": "ancient nr east",
+    "dept": "nest",
+    "code": "301"
+  },
+  {
+    "id": "nest303",
+    "title": "hist anc egypt",
+    "dept": "nest",
+    "code": "303"
+  },
+  {
+    "id": "nest304",
+    "title": "art&archae eygpt",
+    "dept": "nest",
+    "code": "304"
+  },
+  {
+    "id": "nest318",
+    "title": "egyptomania",
+    "dept": "nest",
+    "code": "318"
+  },
+  {
+    "id": "nest401",
+    "title": "ancnt egpt lit",
+    "dept": "nest",
+    "code": "401"
+  },
+  {
+    "id": "nest505",
+    "title": "ancent egypt lit",
+    "dept": "nest",
+    "code": "505"
+  },
+  {
+    "id": "russ101",
+    "title": "basic russian i",
+    "dept": "russ",
+    "code": "101"
+  },
+  {
+    "id": "russ102",
+    "title": "basic russian ii",
+    "dept": "russ",
+    "code": "102"
+  },
+  {
+    "id": "russ200",
+    "title": "2nd year russian",
+    "dept": "russ",
+    "code": "200"
+  },
+  {
+    "id": "russ206",
+    "title": "19th c russ writ",
+    "dept": "russ",
+    "code": "206"
+  },
+  {
+    "id": "russ207",
+    "title": "20th c russ writ",
+    "dept": "russ",
+    "code": "207"
+  },
+  {
+    "id": "russ300",
+    "title": "third-year russ",
+    "dept": "russ",
+    "code": "300"
+  },
+  {
+    "id": "russ316",
+    "title": "russ throug film",
+    "dept": "russ",
+    "code": "316"
+  },
+  {
+    "id": "russ400",
+    "title": "fourth-year russ",
+    "dept": "russ",
+    "code": "400"
+  },
+  {
+    "id": "russ412",
+    "title": "dostoevsky trnsl",
+    "dept": "russ",
+    "code": "412"
+  },
+  {
+    "id": "sans100",
+    "title": "intro sanskrit 1",
+    "dept": "sans",
+    "code": "100"
+  },
+  {
+    "id": "sans102",
+    "title": "intro sanskrit",
+    "dept": "sans",
+    "code": "102"
+  },
+  {
+    "id": "sans200",
+    "title": "intermd sanskrit",
+    "dept": "sans",
+    "code": "200"
+  },
+  {
+    "id": "scan333",
+    "title": "major scan lit",
+    "dept": "scan",
+    "code": "333"
+  },
+  {
+    "id": "scan335",
+    "title": "vikings & myth",
+    "dept": "scan",
+    "code": "335"
+  },
+  {
+    "id": "scan336",
+    "title": "crime fiction",
+    "dept": "scan",
+    "code": "336"
+  },
+  {
+    "id": "scan414",
+    "title": "top dan & n euro",
+    "dept": "scan",
+    "code": "414"
+  },
+  {
+    "id": "test100",
+    "title": "",
+    "dept": "test",
+    "code": "100"
+  },
+  {
+    "id": "urst200",
+    "title": "cities",
+    "dept": "urst",
+    "code": "200"
+  },
+  {
+    "id": "urst400",
+    "title": "sem urban studes",
+    "dept": "urst",
+    "code": "400"
+  },
+  {
+    "id": "visa241",
+    "title": "int digital phot",
+    "dept": "visa",
+    "code": "241"
+  },
+  {
+    "id": "visa310",
+    "title": "digital arts i",
+    "dept": "visa",
+    "code": "310"
+  },
+  {
+    "id": "visa311",
+    "title": "digital arts ii",
+    "dept": "visa",
+    "code": "311"
+  },
+  {
+    "id": "visa320",
+    "title": "intrmd drawng i",
+    "dept": "visa",
+    "code": "320"
+  },
+  {
+    "id": "visa321",
+    "title": "intrmd drawng ii",
+    "dept": "visa",
+    "code": "321"
+  },
+  {
+    "id": "visa330",
+    "title": "intrmd paint i",
+    "dept": "visa",
+    "code": "330"
+  },
+  {
+    "id": "visa331",
+    "title": "intrmd paint ii",
+    "dept": "visa",
+    "code": "331"
+  },
+  {
+    "id": "visa340",
+    "title": "int photo i",
+    "dept": "visa",
+    "code": "340"
+  },
+  {
+    "id": "visa341",
+    "title": "int photo ii",
+    "dept": "visa",
+    "code": "341"
+  },
+  {
+    "id": "visa351",
+    "title": "intermd print ii",
+    "dept": "visa",
+    "code": "351"
+  },
+  {
+    "id": "visa352",
+    "title": "int prnt media 3",
+    "dept": "visa",
+    "code": "352"
+  },
+  {
+    "id": "visa360",
+    "title": "int sculpture i",
+    "dept": "visa",
+    "code": "360"
+  },
+  {
+    "id": "visa370",
+    "title": "special study i",
+    "dept": "visa",
+    "code": "370"
+  },
+  {
+    "id": "visa380",
+    "title": "studio theory i",
+    "dept": "visa",
+    "code": "380"
+  },
+  {
+    "id": "visa381",
+    "title": "studio theory ii",
+    "dept": "visa",
+    "code": "381"
+  },
+  {
+    "id": "visa480",
+    "title": "adv seminar i",
+    "dept": "visa",
+    "code": "480"
+  },
+  {
+    "id": "visa481",
+    "title": "adv seminar ii",
+    "dept": "visa",
+    "code": "481"
+  },
+  {
+    "id": "visa581",
+    "title": "mfa studio v",
+    "dept": "visa",
+    "code": "581"
+  },
+  {
+    "id": "visa582",
+    "title": "mfa studio vi",
+    "dept": "visa",
+    "code": "582"
+  },
+  {
+    "id": "wood120",
+    "title": "intr wd pr&trade",
+    "dept": "wood",
+    "code": "120"
+  },
+  {
+    "id": "wood225",
+    "title": "communictn strat",
+    "dept": "wood",
+    "code": "225"
+  },
+  {
+    "id": "wood241",
+    "title": "prog wd prod app",
+    "dept": "wood",
+    "code": "241"
+  },
+  {
+    "id": "wood244",
+    "title": "quant meth wood",
+    "dept": "wood",
+    "code": "244"
+  },
+  {
+    "id": "wood249",
+    "title": "contemp tpcs",
+    "dept": "wood",
+    "code": "249"
+  },
+  {
+    "id": "wood276",
+    "title": "mechncs wood prd",
+    "dept": "wood",
+    "code": "276"
+  },
+  {
+    "id": "wood280",
+    "title": "wood anat & id",
+    "dept": "wood",
+    "code": "280"
+  },
+  {
+    "id": "wood282",
+    "title": "wood-phy mechncs",
+    "dept": "wood",
+    "code": "282"
+  },
+  {
+    "id": "wood290",
+    "title": "sec wood prd man",
+    "dept": "wood",
+    "code": "290"
+  },
+  {
+    "id": "wood292",
+    "title": "2-&solid c grphc",
+    "dept": "wood",
+    "code": "292"
+  },
+  {
+    "id": "wood330",
+    "title": "industrial eng",
+    "dept": "wood",
+    "code": "330"
+  },
+  {
+    "id": "wood356",
+    "title": "machine componen",
+    "dept": "wood",
+    "code": "356"
+  },
+  {
+    "id": "wood373",
+    "title": "wood adhsv&coatg",
+    "dept": "wood",
+    "code": "373"
+  },
+  {
+    "id": "wood384",
+    "title": "wood sawmill dry",
+    "dept": "wood",
+    "code": "384"
+  },
+  {
+    "id": "wood386",
+    "title": "appl mech matrls",
+    "dept": "wood",
+    "code": "386"
+  },
+  {
+    "id": "wood440",
+    "title": "engineering econ",
+    "dept": "wood",
+    "code": "440"
+  },
+  {
+    "id": "wood461",
+    "title": "globlzn&sustainb",
+    "dept": "wood",
+    "code": "461"
+  },
+  {
+    "id": "wood464",
+    "title": "wd finish prtctn",
+    "dept": "wood",
+    "code": "464"
+  },
+  {
+    "id": "wood465",
+    "title": "wood ind manag",
+    "dept": "wood",
+    "code": "465"
+  },
+  {
+    "id": "wood474",
+    "title": "wd prp&prd manu",
+    "dept": "wood",
+    "code": "474"
+  },
+  {
+    "id": "wood475",
+    "title": "prpty,ident&uses",
+    "dept": "wood",
+    "code": "475"
+  },
+  {
+    "id": "wood476",
+    "title": "wood strctr dsgn",
+    "dept": "wood",
+    "code": "476"
+  },
+  {
+    "id": "wood482",
+    "title": "cad/cam",
+    "dept": "wood",
+    "code": "482"
+  },
+  {
+    "id": "wood485",
+    "title": "furniture constr",
+    "dept": "wood",
+    "code": "485"
+  },
+  {
+    "id": "wood487",
+    "title": "wood composites",
+    "dept": "wood",
+    "code": "487"
+  },
+  {
+    "id": "wood491",
+    "title": "enviro facl dsgn",
+    "dept": "wood",
+    "code": "491"
+  },
+  {
+    "id": "wood492",
+    "title": "mdl decision sup",
+    "dept": "wood",
+    "code": "492"
+  },
+  {
+    "id": "wood493",
+    "title": "proj prog major",
+    "dept": "wood",
+    "code": "493"
+  },
+  {
+    "id": "wood494",
+    "title": "prnc wood cut&tl",
+    "dept": "wood",
+    "code": "494"
+  },
+  {
+    "id": "wood499",
+    "title": "wood prod capstn",
+    "dept": "wood",
+    "code": "499"
+  },
+  {
+    "id": "zool503",
+    "title": "comp animal phyl",
+    "dept": "zool",
+    "code": "503"
+  },
+  {
+    "id": "zool549",
+    "title": "masters thesis",
+    "dept": "zool",
+    "code": "549"
+  }
+]
