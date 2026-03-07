@@ -6,6 +6,7 @@ import { StatusCodes } from "http-status-codes";
 import { asyncHandler } from "../util/async";
 import { HttpError } from "../util/errors";
 import { DatasetService } from "../services/DatasetService";
+import type { DatasetKind } from "../storage/schema";
 
 const KB = 1024;
 const MB = KB * KB;
@@ -19,27 +20,29 @@ const upload = multer({
 });
 
 type DatasetUploadBody = { kind?: unknown };
+type DatasetsRouterOptions = { allowedKinds: DatasetKind[] };
 
 function readKind(req: Request): string | undefined {
 	const v = (req.body as DatasetUploadBody | undefined)?.kind;
 	return typeof v === "string" ? v : undefined;
 }
 
-/**
- * 422 Validation failed:
- * - kind: expected to be course_offerings (缺失也按这个报错，跟 spec 示例一致)
- * - archive: expected non-empty file
- */
-/**
- * 422 Validation failed:
- * 严格区分 "required but missing" 和 "expected to be..."
- */
-function validateUpload(kind: string | undefined, file: Express.Multer.File | undefined): void {
+function formatKindExpectation(allowedKinds: DatasetKind[]): string {
+	return allowedKinds.length === 1
+		? `expected to be ${allowedKinds[0]}`
+		: `expected to be ${allowedKinds.slice(0, -1).join(", ")} or ${allowedKinds[allowedKinds.length - 1]}`;
+}
+
+function validateUpload(
+	kind: string | undefined,
+	file: Express.Multer.File | undefined,
+	allowedKinds: DatasetKind[]
+): void {
 	const fields: Record<string, string> = {};
 	if (kind === undefined) {
 		fields.kind = "required but missing";
-	} else if (kind !== "course_offerings") {
-		fields.kind = "expected to be course_offerings";
+	} else if (!allowedKinds.includes(kind as DatasetKind)) {
+		fields.kind = formatKindExpectation(allowedKinds);
 	}
 	if (!file) {
 		fields.archive = "required but missing";
@@ -52,7 +55,9 @@ function validateUpload(kind: string | undefined, file: Express.Multer.File | un
 	}
 }
 
-function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: NextFunction) => void {
+function makeUploadArchiveMiddleware(
+	allowedKinds: DatasetKind[]
+): (req: Request, res: Response, next: NextFunction) => void {
 	return (req: Request, res: Response, next: NextFunction): void => {
 		void upload.single("archive")(req, res, (err: unknown) => {
 			if (err) {
@@ -60,8 +65,8 @@ function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: Next
 				const kind = readKind(req);
 				if (kind === undefined) {
 					fields.kind = "required but missing";
-				} else if (kind !== "course_offerings") {
-					fields.kind = "expected to be course_offerings";
+				} else if (!allowedKinds.includes(kind as DatasetKind)) {
+					fields.kind = formatKindExpectation(allowedKinds);
 				}
 
 				// 如果 multer 解析崩溃，说明包裹坏了或没传，统一按没传处理
@@ -82,7 +87,8 @@ function makeUploadArchiveMiddleware(): (req: Request, res: Response, next: Next
 function registerPostDataset(
 	router: express.Router,
 	datasetService: DatasetService,
-	uploadArchive: (req: Request, res: Response, next: NextFunction) => void
+	uploadArchive: (req: Request, res: Response, next: NextFunction) => void,
+	options: DatasetsRouterOptions
 ): void {
 	router.post(
 		"/",
@@ -91,10 +97,9 @@ function registerPostDataset(
 			const kind = readKind(req);
 			const file = req.file;
 
-			validateUpload(kind, file);
+			validateUpload(kind, file, options.allowedKinds);
 
-			// 到这里 kind 必然是 course_offerings
-			const created = await datasetService.createUpload("course_offerings", file!.buffer);
+			const created = await datasetService.createUpload(kind as DatasetKind, file!.buffer);
 			res.status(StatusCodes.ACCEPTED).json(created);
 		})
 	);
@@ -120,10 +125,10 @@ function registerGetDataset(router: express.Router, datasetService: DatasetServi
 	);
 }
 
-export function datasetsRouter(datasetService: DatasetService): express.Router {
+export function datasetsRouter(datasetService: DatasetService, options: DatasetsRouterOptions): express.Router {
 	const router = express.Router();
-	const uploadArchive = makeUploadArchiveMiddleware();
-	registerPostDataset(router, datasetService, uploadArchive);
+	const uploadArchive = makeUploadArchiveMiddleware(options.allowedKinds);
+	registerPostDataset(router, datasetService, uploadArchive, options);
 	registerGetDataset(router, datasetService);
 
 	return router;

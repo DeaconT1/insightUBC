@@ -14,10 +14,38 @@ import { SearchService } from "./services/SearchService";
 
 import { EmptyCourseService, type Course, type CourseService } from "./services/CourseService";
 import { coursesRouter } from "./routes/courses";
+import { buildingsRouter } from "./routes/buildings";
+import { EmptyBuildingService, type BuildingService } from "./services/BuildingService";
 
 import { EmptySectionService, type SectionService } from "./services/SectionService";
 import { sectionsRouter } from "./routes/sections";
 import type { CourseOfferingRow, StoredSectionsByCourse } from "./storage/schema";
+
+function collectFacilitiesRows(store: DiskStore): Array<Record<string, unknown>> {
+	const buildings = new Map(store.getAllBuildings().map((building) => [building.id, building]));
+	const rows: Array<Record<string, unknown>> = [];
+
+	for (const rooms of Object.values(store.getAllRoomsByBuilding())) {
+		for (const room of rooms) {
+			const building = buildings.get(room.building);
+			if (!building) continue;
+			rows.push({
+				lat: building.lat,
+				lon: building.lon,
+				seats: room.seats,
+				name: building.name,
+				building: building.id,
+				address: building.address,
+				number: room.number,
+				type: room.type,
+				furniture: room.furniture,
+				href: room.href,
+			});
+		}
+	}
+
+	return rows;
+}
 
 export type Application = ReturnType<typeof express>;
 
@@ -29,7 +57,9 @@ type Runtime = {
 	store: DiskStore;
 	courseService: CourseService;
 	sectionService: SectionService;
+	buildingService: BuildingService;
 	syncStoreAndOfferings: () => Promise<void>;
+	syncBuildingsAndRooms: () => Promise<void>;
 };
 
 async function collectResources(
@@ -117,16 +147,22 @@ function registerErrorMiddleware(app: Application): void {
 }
 
 function wireRoutes(app: Application, runtime: Runtime): void {
-	const { store, courseService, sectionService, syncStoreAndOfferings } = runtime;
+	const { store, courseService, sectionService, buildingService, syncStoreAndOfferings, syncBuildingsAndRooms } =
+		runtime;
 
 	const datasetService = new DatasetService(store, courseService, sectionService);
-	app.use("/api/v1/datasets", datasetsRouter(datasetService));
+	app.use("/api/v1/datasets", datasetsRouter(datasetService, { allowedKinds: ["course_offerings"] }));
+	app.use("/api/v2/datasets", datasetsRouter(datasetService, { allowedKinds: ["course_offerings", "facilities"] }));
 
-	const searchService = new SearchService(() => store.getAllOfferings());
-	app.use("/api/v1/search", searchRouter(searchService));
+	const searchService = new SearchService((kind) =>
+		kind === "course_offerings" ? store.getAllOfferings() : collectFacilitiesRows(store)
+	);
+	app.use("/api/v1/search", searchRouter(searchService, { allowedKinds: ["course_offerings"] }));
+	app.use("/api/v2/search", searchRouter(searchService, { allowedKinds: ["course_offerings", "facilities"] }));
 
 	app.use("/api/v1/courses", coursesRouter(courseService, syncStoreAndOfferings));
 	app.use("/api/v1/courses/:course/sections", sectionsRouter(courseService, sectionService, syncStoreAndOfferings));
+	app.use("/api/v2/buildings", buildingsRouter(buildingService, syncBuildingsAndRooms));
 }
 
 async function buildRuntime(datadir: string): Promise<Runtime> {
@@ -135,6 +171,7 @@ async function buildRuntime(datadir: string): Promise<Runtime> {
 
 	const sectionService = new EmptySectionService();
 	const courseService = new EmptyCourseService(sectionService);
+	const buildingService = new EmptyBuildingService(store.getAllBuildings(), store.getAllRoomsByBuilding());
 	await hydrateResources(courseService, sectionService, store.getAllCourses(), store.getAllSectionsByCourse());
 
 	let syncChain: Promise<void> = Promise.resolve();
@@ -152,8 +189,22 @@ async function buildRuntime(datadir: string): Promise<Runtime> {
 		await syncChain;
 	};
 
+	let facilitiesSyncChain: Promise<void> = Promise.resolve();
+	const syncBuildingsAndRooms = async (): Promise<void> => {
+		facilitiesSyncChain = facilitiesSyncChain
+			.catch(() => {
+				// Keep the chain alive after a failed persistence attempt.
+			})
+			.then(async () => {
+				await store.replaceAllBuildings(await buildingService.getAllBuildings());
+				await store.replaceAllRoomsByBuilding(await buildingService.getAllRoomsByBuilding());
+			});
+		await facilitiesSyncChain;
+	};
+
 	await syncStoreAndOfferings();
-	return { store, courseService, sectionService, syncStoreAndOfferings };
+	await syncBuildingsAndRooms();
+	return { store, courseService, sectionService, buildingService, syncStoreAndOfferings, syncBuildingsAndRooms };
 }
 
 export async function createApp(config: AppConfig): Promise<Application> {

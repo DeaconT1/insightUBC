@@ -1,7 +1,14 @@
 // src/storage/DiskStore.ts
 import * as fs from "fs/promises";
 import path from "path";
-import type { CourseOfferingRow, StoredCourse, StoredSectionsByCourse, UploadJob } from "./schema";
+import type {
+	CourseOfferingRow,
+	StoredBuilding,
+	StoredCourse,
+	StoredRoomsByBuilding,
+	StoredSectionsByCourse,
+	UploadJob,
+} from "./schema";
 
 type UploadDb = Record<string, UploadJob>;
 
@@ -10,11 +17,15 @@ export class DiskStore {
 	private readonly offeringsPath: string;
 	private readonly coursesPath: string;
 	private readonly sectionsPath: string;
+	private readonly buildingsPath: string;
+	private readonly roomsPath: string;
 
 	private db: UploadDb = {};
 	private offerings: CourseOfferingRow[] = [];
 	private courses: StoredCourse[] = [];
 	private sectionsByCourse: StoredSectionsByCourse = {};
+	private buildings: StoredBuilding[] = [];
+	private roomsByBuilding: StoredRoomsByBuilding = {};
 	private initialized = false;
 
 	public constructor(private readonly datadir: string) {
@@ -22,6 +33,8 @@ export class DiskStore {
 		this.offeringsPath = path.join(datadir, "offerings.json");
 		this.coursesPath = path.join(datadir, "courses.json");
 		this.sectionsPath = path.join(datadir, "sections.json");
+		this.buildingsPath = path.join(datadir, "buildings.json");
+		this.roomsPath = path.join(datadir, "rooms.json");
 	}
 
 	public async init(): Promise<void> {
@@ -33,6 +46,8 @@ export class DiskStore {
 		this.offerings = await this.tryReadJsonFile<CourseOfferingRow[]>(this.offeringsPath, []);
 		this.courses = await this.tryReadJsonFile<StoredCourse[]>(this.coursesPath, []);
 		this.sectionsByCourse = await this.tryReadJsonFile<StoredSectionsByCourse>(this.sectionsPath, {});
+		this.buildings = await this.tryReadJsonFile<StoredBuilding[]>(this.buildingsPath, []);
+		this.roomsByBuilding = await this.tryReadJsonFile<StoredRoomsByBuilding>(this.roomsPath, {});
 
 		this.initialized = true;
 	}
@@ -110,10 +125,44 @@ export class DiskStore {
 		await fs.writeFile(this.sectionsPath, JSON.stringify(this.sectionsByCourse, null, 2), "utf8");
 	}
 
+	public getAllBuildings(): StoredBuilding[] {
+		this.ensureInitialized();
+		return this.buildings.map((building) => ({ ...building }));
+	}
+
+	public async replaceAllBuildings(buildings: StoredBuilding[]): Promise<void> {
+		this.ensureInitialized();
+		const nextBuildings = buildings.map((building) => ({ ...building }));
+		if (JSON.stringify(this.buildings) === JSON.stringify(nextBuildings)) return;
+		this.buildings = nextBuildings;
+		await fs.writeFile(this.buildingsPath, JSON.stringify(this.buildings, null, 2), "utf8");
+	}
+
+	public getAllRoomsByBuilding(): StoredRoomsByBuilding {
+		this.ensureInitialized();
+		return this.cloneRoomsByBuilding(this.roomsByBuilding);
+	}
+
+	public async replaceAllRoomsByBuilding(roomsByBuilding: StoredRoomsByBuilding): Promise<void> {
+		this.ensureInitialized();
+		const nextRooms = this.cloneRoomsByBuilding(roomsByBuilding);
+		if (JSON.stringify(this.roomsByBuilding) === JSON.stringify(nextRooms)) return;
+		this.roomsByBuilding = nextRooms;
+		await fs.writeFile(this.roomsPath, JSON.stringify(this.roomsByBuilding, null, 2), "utf8");
+	}
+
 	private cloneSectionsByCourse(input: StoredSectionsByCourse): StoredSectionsByCourse {
 		const out: StoredSectionsByCourse = {};
 		for (const [courseId, sections] of Object.entries(input)) {
 			out[courseId] = sections.map((s) => ({ ...s }));
+		}
+		return out;
+	}
+
+	private cloneRoomsByBuilding(input: StoredRoomsByBuilding): StoredRoomsByBuilding {
+		const out: StoredRoomsByBuilding = {};
+		for (const [buildingId, rooms] of Object.entries(input)) {
+			out[buildingId] = rooms.map((room) => ({ ...room }));
 		}
 		return out;
 	}

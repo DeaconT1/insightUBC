@@ -15,11 +15,11 @@ function readNonEmptyString(fields: Record<string, string>, obj: Record<string, 
 		fields[key] = "required but missing";
 		return null;
 	}
-	if (typeof v !== "string" || v.trim().length === 0) {
+	if (typeof v !== "string") {
 		fields[key] = "expected a string";
 		return null;
 	}
-	return v.trim();
+	return v;
 }
 
 export function validateCoursePayload(body: unknown): ValidationResult<CoursePayload> {

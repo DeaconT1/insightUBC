@@ -1,5 +1,5 @@
 // src/storage/schema.ts
-export type DatasetKind = "course_offerings";
+export type DatasetKind = "course_offerings" | "facilities";
 export type UploadStatus = "processing" | "completed" | "failed";
 
 export interface CourseOfferingsUploadStats {
@@ -28,11 +28,33 @@ export function emptyCourseOfferingsStats(): CourseOfferingsUploadStats {
 	};
 }
 
+export interface FacilitiesUploadStats {
+	buildings_seen: number;
+	buildings_added: number;
+	buildings_modified: number;
+	rooms_seen: number;
+	rooms_added: number;
+	rooms_modified: number;
+}
+
+export function emptyFacilitiesStats(): FacilitiesUploadStats {
+	return {
+		buildings_seen: 0,
+		buildings_added: 0,
+		buildings_modified: 0,
+		rooms_seen: 0,
+		rooms_added: 0,
+		rooms_modified: 0,
+	};
+}
+
+export type UploadStats = CourseOfferingsUploadStats | FacilitiesUploadStats;
+
 export interface UploadJob {
 	id: string;
 	status: UploadStatus;
 	kind: DatasetKind;
-	stats: CourseOfferingsUploadStats;
+	stats: UploadStats;
 	message: string;
 	createdAt: number;
 	updatedAt: number;
@@ -72,3 +94,23 @@ export type StoredSection = {
 };
 
 export type StoredSectionsByCourse = Record<string, StoredSection[]>;
+
+export type StoredBuilding = {
+	id: string;
+	name: string;
+	address: string;
+	lat: number;
+	lon: number;
+};
+
+export type StoredRoom = {
+	id: string;
+	building: string;
+	number: string;
+	seats: number;
+	type: string;
+	furniture: string;
+	href: string;
+};
+
+export type StoredRoomsByBuilding = Record<string, StoredRoom[]>;
