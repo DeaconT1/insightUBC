@@ -17,5 +17,62 @@
     "message": "Dataset processing complete",
     "createdAt": 1772158065378,
     "updatedAt": 1772158065489
+  },
+  "upload_2100d9edfeb0": {
+    "id": "upload_2100d9edfeb0",
+    "status": "completed",
+    "kind": "course_offerings",
+    "stats": {
+      "files_total": 5944,
+      "files_processed": 5944,
+      "files_skipped": 0,
+      "courses_seen": 3589,
+      "courses_added": 3243,
+      "courses_modified": 0,
+      "sections_seen": 64612,
+      "sections_added": 59625,
+      "sections_modified": 0
+    },
+    "message": "Dataset processing complete",
+    "createdAt": 1772575212062,
+    "updatedAt": 1772575212918
+  },
+  "upload_1066d4b774b9": {
+    "id": "upload_1066d4b774b9",
+    "status": "failed",
+    "kind": "course_offerings",
+    "stats": {
+      "files_total": 0,
+      "files_processed": 0,
+      "files_skipped": 0,
+      "courses_seen": 0,
+      "courses_added": 0,
+      "courses_modified": 0,
+      "sections_seen": 0,
+      "sections_added": 0,
+      "sections_modified": 0
+    },
+    "message": "Missing root courses directory",
+    "createdAt": 1772575242098,
+    "updatedAt": 1772575242104
+  },
+  "upload_317984e0b39b": {
+    "id": "upload_317984e0b39b",
+    "status": "completed",
+    "kind": "course_offerings",
+    "stats": {
+      "files_total": 462,
+      "files_processed": 461,
+      "files_skipped": 1,
+      "courses_seen": 346,
+      "courses_added": 0,
+      "courses_modified": 0,
+      "sections_seen": 4987,
+      "sections_added": 0,
+      "sections_modified": 0
+    },
+    "message": "Dataset processing complete",
+    "createdAt": 1772575288582,
+    "updatedAt": 1772575288797
   }
 }
