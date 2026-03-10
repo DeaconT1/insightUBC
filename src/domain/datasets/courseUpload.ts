@@ -24,7 +24,9 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 }
 
 function readString(x: unknown): string | null {
-	return typeof x === "string" ? x : null;
+	if (typeof x === "string") return x;
+	if (typeof x === "number") return String(x);
+	return null;
 }
 
 function readFiniteNumber(x: unknown): number | null {
@@ -67,7 +69,8 @@ function tryExtractOffering(x: unknown): Offering | null {
 	let sectionYear = 0;
 	if (section === "overall") {
 		sectionYear = YEAR_OVERALL;
-		sourceYear = YEAR_OVERALL;
+		const parsedYear = parseIntegerString(yearStr);
+		sourceYear = parsedYear === null ? YEAR_OVERALL : parsedYear;
 	} else {
 		const parsedYear = parseIntegerString(yearStr);
 		if (parsedYear === null) return null;
