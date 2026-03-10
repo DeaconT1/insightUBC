@@ -186,7 +186,7 @@ export class DatasetService {
 			const roomMap = nextRoomsByBuilding.get(buildingRecord.id) ?? new Map<string, StoredRoom>();
 
 			// 如果这栋楼抽不出任何合法房间，直接跳过！
-			if (this.processBuildingRooms(processed, buildingRecord.id, roomMap, stats) === 0) continue;
+			this.processBuildingRooms(processed, buildingRecord.id, roomMap, stats);
 
 			stats.buildings_seen++;
 			const existingBuilding = existingBuildings.get(buildingRecord.id);
