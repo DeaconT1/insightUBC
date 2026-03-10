@@ -7,7 +7,6 @@ import type { CourseService } from "./CourseService";
 import type { SectionService } from "./SectionService";
 import {
 	type BuildingSeed,
-	type ProcessedBuilding,
 	extractBuildingsFromTable,
 	findViewsTable,
 	parseHtmlDocument,
@@ -147,27 +146,6 @@ export class DatasetService {
 			nextRoomsByBuilding.set(buildingId, new Map(rooms.map((room) => [room.id, room])));
 		}
 		return nextRoomsByBuilding;
-	}
-
-	private processBuildingRooms(
-		processed: ProcessedBuilding,
-		buildingId: string,
-		roomMap: Map<string, StoredRoom>,
-		stats: FacilitiesUploadStats
-	): number {
-		let validCount = 0;
-		for (const roomSeed of processed.rooms) {
-			const roomRecord = toRoomRecord(buildingId, roomSeed);
-			if (roomRecord) {
-				validCount++;
-				stats.rooms_seen++;
-				const existingRoom = roomMap.get(roomRecord.id);
-				if (!existingRoom) stats.rooms_added++;
-				else if (!sameRoom(existingRoom, roomRecord)) stats.rooms_modified++;
-				roomMap.set(roomRecord.id, roomRecord);
-			}
-		}
-		return validCount;
 	}
 
 	private async upsertFacilities(zip: JSZip, buildings: BuildingSeed[]): Promise<FacilitiesUploadStats> {
