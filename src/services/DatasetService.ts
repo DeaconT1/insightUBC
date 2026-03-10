@@ -7,7 +7,6 @@ import type { CourseService } from "./CourseService";
 import type { SectionService } from "./SectionService";
 import {
 	type BuildingSeed,
-	type ProcessedBuilding,
 	extractBuildingsFromTable,
 	findViewsTable,
 	parseHtmlDocument,
@@ -149,27 +148,6 @@ export class DatasetService {
 		return nextRoomsByBuilding;
 	}
 
-	private processBuildingRooms(
-		processed: ProcessedBuilding,
-		buildingId: string,
-		roomMap: Map<string, StoredRoom>,
-		stats: FacilitiesUploadStats
-	): number {
-		let validCount = 0;
-		for (const roomSeed of processed.rooms) {
-			const roomRecord = toRoomRecord(buildingId, roomSeed);
-			if (roomRecord) {
-				validCount++;
-				stats.rooms_seen++;
-				const existingRoom = roomMap.get(roomRecord.id);
-				if (!existingRoom) stats.rooms_added++;
-				else if (!sameRoom(existingRoom, roomRecord)) stats.rooms_modified++;
-				roomMap.set(roomRecord.id, roomRecord);
-			}
-		}
-		return validCount;
-	}
-
 	private async upsertFacilities(zip: JSZip, buildings: BuildingSeed[]): Promise<FacilitiesUploadStats> {
 		const stats = emptyFacilitiesStats();
 		const existingBuildings = new Map(this.store.getAllBuildings().map((b) => [b.id, b]));
@@ -185,8 +163,20 @@ export class DatasetService {
 
 			const roomMap = nextRoomsByBuilding.get(buildingRecord.id) ?? new Map<string, StoredRoom>();
 
-			// 如果这栋楼抽不出任何合法房间，直接跳过！
-			this.processBuildingRooms(processed, buildingRecord.id, roomMap, stats);
+			let validCount = 0;
+			for (const roomSeed of processed.rooms) {
+				const roomRecord = toRoomRecord(buildingRecord.id, roomSeed);
+				if (roomRecord) {
+					validCount++;
+					stats.rooms_seen++;
+					const existingRoom = roomMap.get(roomRecord.id);
+					if (!existingRoom) stats.rooms_added++;
+					else if (!sameRoom(existingRoom, roomRecord)) stats.rooms_modified++;
+					roomMap.set(roomRecord.id, roomRecord);
+				}
+			}
+
+			if (validCount === 0) continue;
 
 			stats.buildings_seen++;
 			const existingBuilding = existingBuildings.get(buildingRecord.id);

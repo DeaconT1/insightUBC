@@ -133,18 +133,17 @@ export function extractBuildingsFromTable(table: unknown): BuildingSeed[] {
 		if (!titleCell || !codeCell || !addressCell) continue;
 
 		const anchor = findAnchor(titleCell);
-		// 🔪 毒点 1 修复：没有 <a> 标签直接杀掉整行，绝不将就！
+		// 🔪 严格按照 Spec：必须有 <a> 标签，否则这行直接当垃圾扔掉！
 		if (!anchor) continue;
 
 		const fullname = normalizeText(getTextContent(anchor));
 		const shortname = normalizeText(getTextContent(codeCell));
 		const address = normalizeText(getTextContent(addressCell));
 		const link = normalizeText(getAttr(anchor, "href") ?? "");
-		if (!fullname || !shortname || !address || !link) continue;
 
+		if (!fullname || !shortname || !address || !link) continue;
 		buildings.push({ fullname, shortname, address, link });
 	}
-
 	return buildings;
 }
 
@@ -169,11 +168,13 @@ export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise
 		const furnitureCell = findCellByClass(row, "views-field-field-room-furniture");
 		const typeCell = findCellByClass(row, "views-field-field-room-type");
 		const hrefCell = findCellByClass(row, "views-field-nothing");
+
+		// 只要缺一个格子，立刻跳过
 		if (!numberCell || !seatsCell || !furnitureCell || !typeCell || !hrefCell) continue;
 
 		const numberAnchor = findAnchor(numberCell);
 		const hrefAnchor = findAnchor(hrefCell);
-		// 🔪 毒点 1 修复：房间号和链接没有 <a> 标签也直接杀掉整行！
+		// 🔪 严格按照 Spec：房间号和链接必须被 <a> 标签包裹，否则全当垃圾扔掉！
 		if (!numberAnchor || !hrefAnchor) continue;
 
 		const number = normalizeText(getTextContent(numberAnchor));
@@ -182,11 +183,9 @@ export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise
 		const type = normalizeText(getTextContent(typeCell));
 		const href = normalizeText(getAttr(hrefAnchor, "href") ?? "");
 
-		if (!number) continue;
-
+		if (!number || !href) continue;
 		rooms.push({ number, seats, furniture, type, href });
 	}
-
 	return rooms;
 }
 
@@ -251,10 +250,8 @@ export async function geolocateAddress(address: string): Promise<{ lat: number; 
 export async function processBuildingSeeds(zip: JSZip, buildings: BuildingSeed[]): Promise<ProcessedBuilding[]> {
 	return Promise.all(
 		buildings.map(async (building) => {
-			const [rooms, geolocation] = await Promise.all([
-				extractRoomsForBuilding(zip, building.link),
-				geolocateAddress(building.address),
-			]);
+			const rooms = await extractRoomsForBuilding(zip, building.link);
+			const geolocation = await geolocateAddress(building.address);
 			return { building, rooms, geolocation };
 		})
 	);
