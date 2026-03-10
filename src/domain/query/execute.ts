@@ -98,8 +98,11 @@ function applyRule(rows: Row[], rule: ApplyRule): unknown {
 			return Number(average.toFixed(2));
 		}
 		case "SUM": {
-			const total = (values as number[]).reduce((sum, value) => sum + value, 0);
-			return Number(total.toFixed(2));
+			let total = new Decimal(0);
+			for (const value of values as number[]) {
+				total = total.add(new Decimal(value));
+			}
+			return Number(total.toNumber().toFixed(2));
 		}
 		case "COUNT":
 			return new Set(values.map((value) => JSON.stringify(value))).size;

@@ -33,7 +33,7 @@ const MSG_INVALID_APPLYTOKEN = "Invalid APPLYTOKEN (must be MAX, MIN, AVG, COUNT
 const MSG_APPLYTOKEN_MFIELD = "MAX/MIN/AVG/SUM can only be applied to mfields" as const;
 const MSG_INVALID_APPLYRULE_KEY = "APPLYRULE must apply aggregation to a valid KEY" as const;
 const MSG_DUPLICATE_APPLYKEY = "Duplicate applykey in APPLY" as const;
-const MSG_APPLYKEY_UNDERSCORE = "applykey cannot contain underscore" as const;
+const MSG_APPLYKEY_INVALID = "applykey cannot be empty or contain underscore" as const;
 
 const COURSE_M_FIELDS = ["avg", "pass", "fail", "audit", "year"] as const;
 const COURSE_S_FIELDS = ["title", "dept", "code", "instructor"] as const;
@@ -167,15 +167,19 @@ function parseColumnsRaw(columnsRaw: unknown): string[] {
 	return columnsRaw as string[];
 }
 
-function parseOptions(kind: DatasetKind, optionsRaw: unknown): { columns: string[]; order?: SortSpec } {
+function parseOptionsShape(optionsRaw: unknown): { columns: string[]; orderRaw: unknown } {
 	if (!isPlainObject(optionsRaw)) invalid(MSG_OPTIONS_SHAPE);
 	for (const key of getKeys(optionsRaw)) {
 		if (key !== "COLUMNS" && key !== "ORDER") invalid(MSG_OPTIONS_SHAPE);
 	}
 
 	if (optionsRaw.COLUMNS === undefined) invalid(MSG_MISSING_COLUMNS);
-	const columns = parseColumnsRaw(optionsRaw.COLUMNS);
-	const order = optionsRaw.ORDER === undefined ? undefined : parseOrder(optionsRaw.ORDER, columns, false);
+	return { columns: parseColumnsRaw(optionsRaw.COLUMNS), orderRaw: optionsRaw.ORDER };
+}
+
+function parseOptions(kind: DatasetKind, optionsRaw: unknown): { columns: string[]; order?: SortSpec } {
+	const { columns, orderRaw } = parseOptionsShape(optionsRaw);
+	const order = orderRaw === undefined ? undefined : parseOrder(orderRaw, columns);
 
 	for (const column of columns) {
 		parseKeyForKind(kind, column, MSG_UNKNOWN_KEY_IN_COLUMNS);
@@ -184,13 +188,17 @@ function parseOptions(kind: DatasetKind, optionsRaw: unknown): { columns: string
 	return { columns, order };
 }
 
-function parseOrder(orderRaw: unknown, columns: string[], hasTransformations: boolean): SortSpec {
+function parseOrder(orderRaw: unknown, columns: string[]): SortSpec {
 	if (isString(orderRaw)) {
 		if (!columns.includes(orderRaw)) invalid(MSG_ORDER_NOT_IN_COLUMNS);
 		return { kind: "single", key: orderRaw };
 	}
 
 	if (!isPlainObject(orderRaw)) invalid(MSG_ORDER_NOT_IN_COLUMNS);
+	const orderKeys = getKeys(orderRaw);
+	if (orderKeys.length !== 2 || !orderKeys.includes("dir") || !orderKeys.includes("keys")) {
+		invalid(MSG_ALL_ORDER_KEYS_IN_COLUMNS);
+	}
 	if (orderRaw.dir !== "UP" && orderRaw.dir !== "DOWN") invalid(MSG_INVALID_SORT_DIRECTION);
 	if (!Array.isArray(orderRaw.keys) || orderRaw.keys.length === 0 || orderRaw.keys.some((key) => !isString(key))) {
 		invalid(MSG_ALL_ORDER_KEYS_IN_COLUMNS);
@@ -198,7 +206,7 @@ function parseOrder(orderRaw: unknown, columns: string[], hasTransformations: bo
 
 	const keys = orderRaw.keys as string[];
 	if (keys.some((key) => !columns.includes(key))) {
-		invalid(hasTransformations ? MSG_ALL_ORDER_KEYS_IN_COLUMNS : MSG_ALL_ORDER_KEYS_IN_COLUMNS);
+		invalid(MSG_ALL_ORDER_KEYS_IN_COLUMNS);
 	}
 
 	return { kind: "multi", dir: orderRaw.dir, keys };
@@ -223,7 +231,7 @@ function parseApply(kind: DatasetKind, applyRaw: unknown): ApplyRule[] {
 	const seenApplyKeys = new Set<string>();
 	for (const ruleRaw of applyRaw) {
 		const { key: applyKey, value } = requireObjectExactlyOneKey(ruleRaw, MSG_INVALID_APPLYRULE_KEY);
-		if (applyKey.includes("_")) invalid(MSG_APPLYKEY_UNDERSCORE);
+		if (applyKey.length === 0 || applyKey.includes("_")) invalid(MSG_APPLYKEY_INVALID);
 		if (seenApplyKeys.has(applyKey)) invalid(MSG_DUPLICATE_APPLYKEY);
 		seenApplyKeys.add(applyKey);
 
@@ -261,7 +269,7 @@ function parseTransformations(
 		if (!applyKeys.has(column) && !groupKeys.has(column as Key)) invalid(MSG_COLUMNS_GROUP_APPLY);
 	}
 
-	const order = orderRaw === undefined ? undefined : parseOrder(orderRaw, columns, true);
+	const order = orderRaw === undefined ? undefined : parseOrder(orderRaw, columns);
 	return { group, apply, order };
 }
 
@@ -274,14 +282,11 @@ export function validateQuery(kind: DatasetKind, raw: unknown): ValidatedQuery {
 
 	const where = parseWhere(kind, query.WHERE);
 	const optionsRaw = query.OPTIONS;
-	if (!isPlainObject(optionsRaw)) invalid(MSG_OPTIONS_SHAPE);
-	if (optionsRaw.COLUMNS === undefined) invalid(MSG_MISSING_COLUMNS);
-
-	const columns = parseColumnsRaw(optionsRaw.COLUMNS);
+	const { columns, orderRaw } = parseOptionsShape(optionsRaw);
 	const transformations =
 		query.TRANSFORMATIONS === undefined
 			? undefined
-			: parseTransformations(kind, query.TRANSFORMATIONS, columns, optionsRaw.ORDER);
+			: parseTransformations(kind, query.TRANSFORMATIONS, columns, orderRaw);
 
 	let order: SortSpec | undefined;
 	if (transformations) {

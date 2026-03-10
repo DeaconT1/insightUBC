@@ -17,6 +17,20 @@ type HtmlNode = {
 	childNodes?: HtmlNode[];
 };
 
+const BUILDING_CELL_CLASSES = [
+	"views-field-title",
+	"views-field-field-building-code",
+	"views-field-field-building-address",
+] as const;
+
+const ROOM_CELL_CLASSES = [
+	"views-field-field-room-number",
+	"views-field-field-room-capacity",
+	"views-field-field-room-furniture",
+	"views-field-field-room-type",
+	"views-field-nothing",
+] as const;
+
 export type BuildingSeed = {
 	fullname: string;
 	shortname: string;
@@ -92,12 +106,28 @@ function findFirstElement(root: HtmlNode, predicate: (node: HtmlNode) => boolean
 	return undefined;
 }
 
-export function findViewsTable(root: unknown): HtmlNode | undefined {
-	return findFirstElement(root as HtmlNode, (node) => isElement(node, "table") && hasClass(node, "views-table"));
+function findCellByClass(row: HtmlNode, className: string): HtmlNode | undefined {
+	return findFirstElement(row, (node) => (isElement(node, "td") || isElement(node, "th")) && hasClass(node, className));
 }
 
-function findCellByClass(row: HtmlNode, className: string): HtmlNode | undefined {
-	return findFirstElement(row, (node) => isElement(node, "td") && hasClass(node, className));
+function rowHasAllClasses(row: HtmlNode, classes: readonly string[]): boolean {
+	return classes.every((className) => findCellByClass(row, className) !== undefined);
+}
+
+function tableContainsRowFor(table: HtmlNode, classes: readonly string[]): boolean {
+	const rows = findElements(table, (node) => isElement(node, "tr"));
+	return rows.some((row) => rowHasAllClasses(row, classes));
+}
+
+export function findViewsTable(root: unknown): HtmlNode | undefined {
+	const tables = findElements(root as HtmlNode, (node) => isElement(node, "table") && hasClass(node, "views-table"));
+	return (
+		tables.find((table) => {
+			const hasBuildingRows = tableContainsRowFor(table, BUILDING_CELL_CLASSES);
+			const hasRoomRows = tableContainsRowFor(table, ROOM_CELL_CLASSES);
+			return hasBuildingRows || hasRoomRows;
+		}) ?? tables[0]
+	);
 }
 
 function findAnchor(node: HtmlNode): HtmlNode | undefined {
@@ -130,7 +160,6 @@ export function extractBuildingsFromTable(table: unknown): BuildingSeed[] {
 		if (!titleCell || !codeCell || !addressCell) continue;
 
 		const anchor = findAnchor(titleCell);
-		// 🔪 严格按照 Spec：必须有 <a> 标签，否则这行直接当垃圾扔掉！
 		if (!anchor) continue;
 
 		const fullname = normalizeText(getTextContent(anchor));
@@ -166,12 +195,10 @@ export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise
 		const typeCell = findCellByClass(row, "views-field-field-room-type");
 		const hrefCell = findCellByClass(row, "views-field-nothing");
 
-		// 只要缺一个格子，立刻跳过
 		if (!numberCell || !seatsCell || !furnitureCell || !typeCell || !hrefCell) continue;
 
 		const numberAnchor = findAnchor(numberCell);
 		const hrefAnchor = findAnchor(hrefCell);
-		// 🔪 严格按照 Spec：房间号和链接必须被 <a> 标签包裹，否则全当垃圾扔掉！
 		if (!numberAnchor || !hrefAnchor) continue;
 
 		const number = normalizeText(getTextContent(numberAnchor));

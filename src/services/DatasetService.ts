@@ -163,11 +163,9 @@ export class DatasetService {
 
 			const roomMap = nextRoomsByBuilding.get(buildingRecord.id) ?? new Map<string, StoredRoom>();
 
-			let validCount = 0;
 			for (const roomSeed of processed.rooms) {
 				const roomRecord = toRoomRecord(buildingRecord.id, roomSeed);
 				if (roomRecord) {
-					validCount++;
 					stats.rooms_seen++;
 					const existingRoom = roomMap.get(roomRecord.id);
 					if (!existingRoom) stats.rooms_added++;
@@ -175,8 +173,6 @@ export class DatasetService {
 					roomMap.set(roomRecord.id, roomRecord);
 				}
 			}
-
-			if (validCount === 0) continue;
 
 			stats.buildings_seen++;
 			const existingBuilding = existingBuildings.get(buildingRecord.id);
