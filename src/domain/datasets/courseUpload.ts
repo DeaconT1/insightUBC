@@ -24,13 +24,18 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 }
 
 function readString(x: unknown): string | null {
-	if (typeof x === "string") return x;
-	if (typeof x === "number") return String(x);
-	return null;
+	return typeof x === "string" ? x : null;
 }
 
 function readFiniteNumber(x: unknown): number | null {
 	return typeof x === "number" && Number.isFinite(x) ? x : null;
+}
+
+function parseIntegerString(raw: string): number | null {
+	const trimmed = raw.trim();
+	if (!/^-?\d+$/.test(trimmed)) return null;
+	const value = Number(trimmed);
+	return Number.isFinite(value) && Number.isInteger(value) ? value : null;
 }
 
 export function listCourseFiles(zip: JSZip): string[] {
@@ -61,11 +66,11 @@ function tryExtractOffering(x: unknown): Offering | null {
 	let sourceYear = 0;
 	let sectionYear = 0;
 	if (section === "overall") {
-		sourceYear = YEAR_OVERALL;
 		sectionYear = YEAR_OVERALL;
+		sourceYear = YEAR_OVERALL;
 	} else {
-		const parsedYear = Number(yearStr);
-		if (!Number.isFinite(parsedYear) || !Number.isInteger(parsedYear)) return null;
+		const parsedYear = parseIntegerString(yearStr);
+		if (parsedYear === null) return null;
 		sourceYear = parsedYear;
 		sectionYear = parsedYear;
 	}
