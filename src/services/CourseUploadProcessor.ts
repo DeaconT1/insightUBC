@@ -58,7 +58,7 @@ export class CourseUploadProcessor {
 		for (const offering of offerings) {
 			const courseId = courseIdOf(offering);
 			const current = courseToLatest.get(courseId);
-			if (!current || offering.sourceYear > current.year) {
+			if (!current || offering.sourceYear >= current.year) {
 				courseToLatest.set(courseId, { title: offering.title, year: offering.sourceYear });
 			}
 		}

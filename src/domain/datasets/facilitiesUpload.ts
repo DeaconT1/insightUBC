@@ -56,6 +56,13 @@ function readFiniteNumber(x: unknown): number | null {
 	return typeof x === "number" && Number.isFinite(x) ? x : null;
 }
 
+function parseIntegerText(raw: string): number | null {
+	const trimmed = raw.trim();
+	if (!/^-?\d+$/.test(trimmed)) return null;
+	const value = Number(trimmed);
+	return Number.isInteger(value) ? value : null;
+}
+
 function getChildNodes(node: HtmlNode): HtmlNode[] {
 	return Array.isArray(node.childNodes) ? node.childNodes : [];
 }
@@ -145,8 +152,7 @@ export function parseHtmlDocument(html: string): HtmlNode | null {
 function resolveZipPath(href: string): string {
 	const [withoutHash] = href.split("#", 1);
 	const [withoutQuery] = withoutHash.split("?", 1);
-	const normalized = path.posix.normalize(withoutQuery.replace(/^\.\/+/, "").replace(/^\/+/, ""));
-	return normalized.startsWith("../") ? normalized.replace(/^(\.\.\/)+/, "") : normalized;
+	return path.posix.normalize(withoutQuery.replace(/^\/+/, ""));
 }
 
 export function extractBuildingsFromTable(table: unknown): BuildingSeed[] {
@@ -167,7 +173,7 @@ export function extractBuildingsFromTable(table: unknown): BuildingSeed[] {
 		const address = normalizeText(getTextContent(addressCell));
 		const link = normalizeText(getAttr(anchor, "href") ?? "");
 
-		if (!fullname || !shortname || !address || !link) continue;
+		if (!shortname) continue;
 		buildings.push({ fullname, shortname, address, link });
 	}
 	return buildings;
@@ -207,7 +213,6 @@ export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise
 		const type = normalizeText(getTextContent(typeCell));
 		const href = normalizeText(getAttr(hrefAnchor, "href") ?? "");
 
-		if (!number || !href) continue;
 		rooms.push({ number, seats, furniture, type, href });
 	}
 	return rooms;
@@ -217,7 +222,7 @@ export function toBuildingRecord(seed: BuildingSeed, lat: number, lon: number): 
 	const name = normalizeText(seed.fullname);
 	const address = normalizeText(seed.address);
 	const id = normalizeText(seed.shortname);
-	if (!id || !name || !address || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+	if (!id || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
 	return { id, name, address, lat, lon };
 }
 
@@ -226,9 +231,10 @@ export function toRoomRecord(buildingId: string, seed: RoomSeed): StoredRoom | n
 	const type = normalizeText(seed.type);
 	const furniture = normalizeText(seed.furniture);
 	const href = normalizeText(seed.href);
-	const seats = Number(seed.seats);
+	const seats = parseIntegerText(seed.seats);
 
-	if (!buildingId || !number || !Number.isFinite(seats)) return null;
+	if (!buildingId) return null;
+	if (seats === null || seats < 0) return null;
 	return { id: `${buildingId}_${number}`, building: buildingId, number, seats, type, furniture, href };
 }
 
@@ -254,45 +260,47 @@ export function sameRoom(left: StoredRoom | undefined, right: StoredRoom): boole
 	);
 }
 
+function parseGeolocationPayload(rawData: string): { lat: number; lon: number } | null {
+	try {
+		const payload = JSON.parse(rawData);
+		if (typeof payload === "object" && payload !== null && "error" in payload) return null;
+		const lat = readFiniteNumber((payload as { lat?: unknown }).lat);
+		const lon = readFiniteNumber((payload as { lon?: unknown }).lon);
+		return lat === null || lon === null ? null : { lat, lon };
+	} catch {
+		return null;
+	}
+}
+
+async function requestGeolocation(url: string): Promise<string | null> {
+	const HTTP_OK = 200;
+	const GEO_TIMEOUT_MS = 8000;
+	return await new Promise((resolve) => {
+		const req = http.get(url, (res) => {
+			if (res.statusCode !== HTTP_OK) {
+				resolve(null);
+				return;
+			}
+
+			res.setEncoding("utf8");
+			let rawData = "";
+			res.on("data", (chunk) => {
+				rawData += chunk;
+			});
+			res.on("end", () => resolve(rawData));
+		});
+		req.setTimeout(GEO_TIMEOUT_MS, () => {
+			req.destroy();
+			resolve(null);
+		});
+		req.on("error", () => resolve(null));
+	});
+}
+
 export async function geolocateAddress(address: string): Promise<{ lat: number; lon: number } | null> {
 	const url = `${GEOLOCATION_BASE_URL}/project_team${TEAM_NUMBER}/${encodeURIComponent(address)}`;
-
-	const HTTP_OK = 200;
-
-	return new Promise((resolve) => {
-		http
-			.get(url, (res) => {
-				if (res.statusCode !== HTTP_OK) {
-					resolve(null);
-					return;
-				}
-
-				res.setEncoding("utf8");
-				let rawData = "";
-
-				res.on("data", (chunk) => {
-					rawData += chunk;
-				});
-
-				res.on("end", () => {
-					try {
-						const payload = JSON.parse(rawData);
-						if (typeof payload === "object" && payload !== null && "error" in payload) {
-							resolve(null);
-						} else {
-							const lat = readFiniteNumber((payload as any).lat);
-							const lon = readFiniteNumber((payload as any).lon);
-							resolve(lat === null || lon === null ? null : { lat, lon });
-						}
-					} catch {
-						resolve(null);
-					}
-				});
-			})
-			.on("error", () => {
-				resolve(null);
-			});
-	});
+	const rawData = await requestGeolocation(url);
+	return rawData === null ? null : parseGeolocationPayload(rawData);
 }
 
 export async function processBuildingSeeds(zip: JSZip, buildings: BuildingSeed[]): Promise<ProcessedBuilding[]> {
