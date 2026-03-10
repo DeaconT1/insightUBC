@@ -185,8 +185,20 @@ export class DatasetService {
 
 			const roomMap = nextRoomsByBuilding.get(buildingRecord.id) ?? new Map<string, StoredRoom>();
 
-			// 如果这栋楼抽不出任何合法房间，直接跳过！
-			this.processBuildingRooms(processed, buildingRecord.id, roomMap, stats);
+			let validCount = 0;
+			for (const roomSeed of processed.rooms) {
+				const roomRecord = toRoomRecord(buildingRecord.id, roomSeed);
+				if (roomRecord) {
+					validCount++;
+					stats.rooms_seen++;
+					const existingRoom = roomMap.get(roomRecord.id);
+					if (!existingRoom) stats.rooms_added++;
+					else if (!sameRoom(existingRoom, roomRecord)) stats.rooms_modified++;
+					roomMap.set(roomRecord.id, roomRecord);
+				}
+			}
+
+			if (validCount === 0) continue;
 
 			stats.buildings_seen++;
 			const existingBuilding = existingBuildings.get(buildingRecord.id);
