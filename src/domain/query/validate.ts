@@ -28,13 +28,12 @@ const MSG_MISSING_GROUP = "Missing GROUP in TRANSFORMATIONS" as const;
 const MSG_MISSING_APPLY = "Missing APPLY in TRANSFORMATIONS" as const;
 const MSG_GROUP_NON_EMPTY = "GROUP must be a non-empty array" as const;
 const MSG_APPLY_ARRAY = "APPLY must be an array" as const;
-const MSG_GROUP_KEYS_IN_COLUMNS = "All GROUP keys must be in COLUMNS" as const;
 const MSG_COLUMNS_GROUP_APPLY = "When TRANSFORMATIONS is present, all COLUMNS must be in GROUP or APPLY" as const;
 const MSG_INVALID_APPLYTOKEN = "Invalid APPLYTOKEN (must be MAX, MIN, AVG, COUNT, or SUM)" as const;
 const MSG_APPLYTOKEN_MFIELD = "MAX/MIN/AVG/SUM can only be applied to mfields" as const;
 const MSG_INVALID_APPLYRULE_KEY = "APPLYRULE must apply aggregation to a valid KEY" as const;
 const MSG_DUPLICATE_APPLYKEY = "Duplicate applykey in APPLY" as const;
-const MSG_APPLYKEY_UNDERSCORE = "applykey cannot contain underscore" as const;
+const MSG_APPLYKEY_INVALID = "applykey cannot be empty or contain underscore" as const;
 
 const COURSE_M_FIELDS = ["avg", "pass", "fail", "audit", "year"] as const;
 const COURSE_S_FIELDS = ["title", "dept", "code", "instructor"] as const;
@@ -232,8 +231,7 @@ function parseApply(kind: DatasetKind, applyRaw: unknown): ApplyRule[] {
 	const seenApplyKeys = new Set<string>();
 	for (const ruleRaw of applyRaw) {
 		const { key: applyKey, value } = requireObjectExactlyOneKey(ruleRaw, MSG_INVALID_APPLYRULE_KEY);
-		if (applyKey.length === 0) invalid(MSG_INVALID_APPLYRULE_KEY);
-		if (applyKey.includes("_")) invalid(MSG_APPLYKEY_UNDERSCORE);
+		if (applyKey.length === 0 || applyKey.includes("_")) invalid(MSG_APPLYKEY_INVALID);
 		if (seenApplyKeys.has(applyKey)) invalid(MSG_DUPLICATE_APPLYKEY);
 		seenApplyKeys.add(applyKey);
 
@@ -269,9 +267,6 @@ function parseTransformations(
 
 	for (const column of columns) {
 		if (!applyKeys.has(column) && !groupKeys.has(column as Key)) invalid(MSG_COLUMNS_GROUP_APPLY);
-	}
-	for (const key of group) {
-		if (!columns.includes(key)) invalid(MSG_GROUP_KEYS_IN_COLUMNS);
 	}
 
 	const order = orderRaw === undefined ? undefined : parseOrder(orderRaw, columns);

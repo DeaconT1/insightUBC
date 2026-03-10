@@ -121,8 +121,12 @@ function tableContainsRowFor(table: HtmlNode, classes: readonly string[]): boole
 
 export function findViewsTable(root: unknown): HtmlNode | undefined {
 	const tables = findElements(root as HtmlNode, (node) => isElement(node, "table") && hasClass(node, "views-table"));
-	return tables.find(
-		(table) => tableContainsRowFor(table, BUILDING_CELL_CLASSES) || tableContainsRowFor(table, ROOM_CELL_CLASSES)
+	return (
+		tables.find((table) => {
+			const hasBuildingRows = tableContainsRowFor(table, BUILDING_CELL_CLASSES);
+			const hasRoomRows = tableContainsRowFor(table, ROOM_CELL_CLASSES);
+			return hasBuildingRows || hasRoomRows;
+		}) ?? tables[0]
 	);
 }
 
