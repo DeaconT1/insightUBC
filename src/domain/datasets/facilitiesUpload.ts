@@ -133,10 +133,13 @@ export function extractBuildingsFromTable(table: unknown): BuildingSeed[] {
 		if (!titleCell || !codeCell || !addressCell) continue;
 
 		const anchor = findAnchor(titleCell);
-		const fullname = normalizeText(anchor ? getTextContent(anchor) : getTextContent(titleCell));
+		// 🔪 毒点 1 修复：没有 <a> 标签直接杀掉整行，绝不将就！
+		if (!anchor) continue;
+
+		const fullname = normalizeText(getTextContent(anchor));
 		const shortname = normalizeText(getTextContent(codeCell));
 		const address = normalizeText(getTextContent(addressCell));
-		const link = normalizeText(getAttr(anchor ?? titleCell, "href") ?? "");
+		const link = normalizeText(getAttr(anchor, "href") ?? "");
 		if (!fullname || !shortname || !address || !link) continue;
 
 		buildings.push({ fullname, shortname, address, link });
@@ -170,11 +173,14 @@ export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise
 
 		const numberAnchor = findAnchor(numberCell);
 		const hrefAnchor = findAnchor(hrefCell);
-		const number = normalizeText(numberAnchor ? getTextContent(numberAnchor) : getTextContent(numberCell));
+		// 🔪 毒点 1 修复：房间号和链接没有 <a> 标签也直接杀掉整行！
+		if (!numberAnchor || !hrefAnchor) continue;
+
+		const number = normalizeText(getTextContent(numberAnchor));
 		const seats = normalizeText(getTextContent(seatsCell));
 		const furniture = normalizeText(getTextContent(furnitureCell));
 		const type = normalizeText(getTextContent(typeCell));
-		const href = normalizeText(getAttr(hrefAnchor ?? hrefCell, "href") ?? "");
+		const href = normalizeText(getAttr(hrefAnchor, "href") ?? "");
 
 		if (!number) continue;
 
