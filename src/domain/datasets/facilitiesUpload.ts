@@ -1,4 +1,5 @@
 import path from "path";
+import http from "http";
 
 import JSZip from "jszip";
 import * as parse5 from "parse5";
@@ -36,10 +37,6 @@ export type ProcessedBuilding = {
 	rooms: RoomSeed[];
 	geolocation: { lat: number; lon: number } | null;
 };
-
-function isPlainObject(x: unknown): x is Record<string, unknown> {
-	return typeof x === "object" && x !== null && !Array.isArray(x);
-}
 
 function readFiniteNumber(x: unknown): number | null {
 	return typeof x === "number" && Number.isFinite(x) ? x : null;
@@ -232,19 +229,43 @@ export function sameRoom(left: StoredRoom | undefined, right: StoredRoom): boole
 
 export async function geolocateAddress(address: string): Promise<{ lat: number; lon: number } | null> {
 	const url = `${GEOLOCATION_BASE_URL}/project_team${TEAM_NUMBER}/${encodeURIComponent(address)}`;
-	try {
-		const response = await fetch(url);
-		if (!response.ok) return null;
 
-		const payload = (await response.json()) as unknown;
-		if (!isPlainObject(payload) || typeof payload.error === "string") return null;
+	const HTTP_OK = 200;
 
-		const lat = readFiniteNumber(payload.lat);
-		const lon = readFiniteNumber(payload.lon);
-		return lat === null || lon === null ? null : { lat, lon };
-	} catch {
-		return null;
-	}
+	return new Promise((resolve) => {
+		http
+			.get(url, (res) => {
+				if (res.statusCode !== HTTP_OK) {
+					resolve(null);
+					return;
+				}
+
+				res.setEncoding("utf8");
+				let rawData = "";
+
+				res.on("data", (chunk) => {
+					rawData += chunk;
+				});
+
+				res.on("end", () => {
+					try {
+						const payload = JSON.parse(rawData);
+						if (typeof payload === "object" && payload !== null && "error" in payload) {
+							resolve(null);
+						} else {
+							const lat = readFiniteNumber((payload as any).lat);
+							const lon = readFiniteNumber((payload as any).lon);
+							resolve(lat === null || lon === null ? null : { lat, lon });
+						}
+					} catch {
+						resolve(null);
+					}
+				});
+			})
+			.on("error", () => {
+				resolve(null);
+			});
+	});
 }
 
 export async function processBuildingSeeds(zip: JSZip, buildings: BuildingSeed[]): Promise<ProcessedBuilding[]> {
