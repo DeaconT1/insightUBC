@@ -45,7 +45,7 @@ describe("DatasetService v2 uploads", () => {
 	it("fails facilities upload when index.htm has no building table", async () => {
 		const datasetService = await makeDatasetService();
 		const zip = new JSZip();
-		zip.file("index.htm", "<html><body><p>no table</p></body></html>");
+		zip.file("index.htm", '<html lang="en"><body><p>no table</p></body></html>');
 
 		const archive = await zip.generateAsync({ type: "nodebuffer" });
 		const created = await datasetService.createUpload("facilities", archive);
@@ -62,6 +62,50 @@ describe("DatasetService v2 uploads", () => {
 			kind: "facilities",
 			message: "Dataset accepted for processing",
 		});
+		expect(job.status).to.equal("failed");
+		expect(job.kind).to.equal("facilities");
+		expect(job.message).to.equal("No building table found in index.htm");
+		expect(job.stats).to.deep.equal({
+			buildings_seen: 0,
+			buildings_added: 0,
+			buildings_modified: 0,
+			rooms_seen: 0,
+			rooms_added: 0,
+			rooms_modified: 0,
+		});
+	});
+
+	it("fails facilities upload when index.htm only has room-like tables", async () => {
+		const datasetService = await makeDatasetService();
+		const zip = new JSZip();
+		zip.file(
+			"index.htm",
+			`
+				<html lang="en">
+				<body>
+					<table class="views-table">
+						<tr>
+							<td class="views-field-field-room-number"><a href="/rooms/101">101</a></td>
+							<td class="views-field-field-room-capacity">120</td>
+							<td class="views-field-field-room-furniture">Fixed Tables/Fixed Chairs</td>
+							<td class="views-field-field-room-type">Tiered Large Group</td>
+							<td class="views-field-nothing"><a href="http://example.com/room">More info</a></td>
+						</tr>
+					</table>
+				</body>
+			</html>
+			`
+		);
+
+		const archive = await zip.generateAsync({ type: "nodebuffer" });
+		const created = await datasetService.createUpload("facilities", archive);
+		const job = (await waitForJob(datasetService, created.id)) as {
+			status: string;
+			kind: string;
+			message: string;
+			stats: Record<string, number>;
+		};
+
 		expect(job.status).to.equal("failed");
 		expect(job.kind).to.equal("facilities");
 		expect(job.message).to.equal("No building table found in index.htm");

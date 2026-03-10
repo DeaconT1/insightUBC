@@ -24,9 +24,7 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 }
 
 function readString(x: unknown): string | null {
-	if (typeof x === "string") return x;
-	if (typeof x === "number") return String(x);
-	return null;
+	return typeof x === "string" ? x : null;
 }
 
 function readFiniteNumber(x: unknown): number | null {
@@ -41,9 +39,7 @@ function parseIntegerString(raw: string): number | null {
 }
 
 export function listCourseFiles(zip: JSZip): string[] {
-	return Object.keys(zip.files).filter(
-		(entryName) => entryName.startsWith("courses/") && !zip.files[entryName].dir && entryName.split("/").length === 2
-	);
+	return Object.keys(zip.files).filter((entryName) => entryName.startsWith("courses/") && !zip.files[entryName].dir);
 }
 
 function tryExtractOffering(x: unknown): Offering | null {
