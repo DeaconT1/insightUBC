@@ -99,7 +99,6 @@ export function findViewsTable(root: unknown): HtmlNode | undefined {
 	return findFirstElement(root as HtmlNode, (node) => isElement(node, "table") && hasClass(node, "views-table"));
 }
 
-// 🔪 修复 1：严格限制只找 td，防止错误解析 th (表头) 导致读取脏数据
 function findCellByClass(row: HtmlNode, className: string): HtmlNode | undefined {
 	return findFirstElement(row, (node) => isElement(node, "td") && hasClass(node, className));
 }
@@ -177,9 +176,6 @@ export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise
 		const type = normalizeText(getTextContent(typeCell));
 		const href = normalizeText(getAttr(hrefAnchor ?? hrefCell, "href") ?? "");
 
-		// 🔪 修复 2：绝对不能用 !seats 或者 !furniture 过滤！
-		// 很多真实的教室没有列出家具，或者容量解析为 "" (之后变 0)，这些都是合法数据！
-		// 只要有房间号 number，我们就当它是有效房间记录。
 		if (!number) continue;
 
 		rooms.push({ number, seats, furniture, type, href });
@@ -203,7 +199,6 @@ export function toRoomRecord(buildingId: string, seed: RoomSeed): StoredRoom | n
 	const href = normalizeText(seed.href);
 	const seats = Number(seed.seats);
 
-	// 🔪 修复 3：放宽要求，允许 type, furniture, href 为空字符串，允许 seats 为 0！
 	if (!buildingId || !number || !Number.isFinite(seats)) return null;
 	return { id: `${buildingId}_${number}`, building: buildingId, number, seats, type, furniture, href };
 }

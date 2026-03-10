@@ -7,6 +7,7 @@ import type { CourseService } from "./CourseService";
 import type { SectionService } from "./SectionService";
 import {
 	type BuildingSeed,
+	type ProcessedBuilding,
 	extractBuildingsFromTable,
 	findViewsTable,
 	parseHtmlDocument,
@@ -24,7 +25,6 @@ import {
 	type CourseOfferingsUploadStats,
 	type DatasetKind,
 	type FacilitiesUploadStats,
-	type StoredBuilding,
 	type StoredRoom,
 	type StoredRoomsByBuilding,
 	type UploadJob,
@@ -149,67 +149,52 @@ export class DatasetService {
 		return nextRoomsByBuilding;
 	}
 
-	private updateBuildingStats(
-		stats: FacilitiesUploadStats,
-		existingBuildings: Map<string, StoredBuilding>,
-		buildingRecord: StoredBuilding
-	): void {
-		stats.buildings_seen += 1;
-		const existingBuilding = existingBuildings.get(buildingRecord.id);
-		if (!existingBuilding) {
-			stats.buildings_added += 1;
-		} else if (!sameBuilding(existingBuilding, buildingRecord)) {
-			stats.buildings_modified += 1;
-		}
-		existingBuildings.set(buildingRecord.id, buildingRecord);
-	}
-
-	private updateRoomStats(
-		stats: FacilitiesUploadStats,
+	private processBuildingRooms(
+		processed: ProcessedBuilding,
+		buildingId: string,
 		roomMap: Map<string, StoredRoom>,
-		roomRecord: StoredRoom
-	): void {
-		stats.rooms_seen += 1;
-		const existingRoom = roomMap.get(roomRecord.id);
-		if (!existingRoom) {
-			stats.rooms_added += 1;
-		} else if (!sameRoom(existingRoom, roomRecord)) {
-			stats.rooms_modified += 1;
-		}
-		roomMap.set(roomRecord.id, roomRecord);
-	}
-
-	private mergeProcessedBuilding(
-		stats: FacilitiesUploadStats,
-		existingBuildings: Map<string, StoredBuilding>,
-		nextRoomsByBuilding: Map<string, Map<string, StoredRoom>>,
-		processed: Awaited<ReturnType<typeof processBuildingSeeds>>[number]
-	): void {
-		if (!processed.geolocation) return;
-		const { lat, lon } = processed.geolocation;
-
-		const buildingRecord = toBuildingRecord(processed.building, lat, lon);
-		if (!buildingRecord) return;
-
-		this.updateBuildingStats(stats, existingBuildings, buildingRecord);
-
-		const roomMap = nextRoomsByBuilding.get(buildingRecord.id) ?? new Map<string, StoredRoom>();
-		nextRoomsByBuilding.set(buildingRecord.id, roomMap);
-
+		stats: FacilitiesUploadStats
+	): number {
+		let validCount = 0;
 		for (const roomSeed of processed.rooms) {
-			const roomRecord = toRoomRecord(buildingRecord.id, roomSeed);
-			if (roomRecord) this.updateRoomStats(stats, roomMap, roomRecord);
+			const roomRecord = toRoomRecord(buildingId, roomSeed);
+			if (roomRecord) {
+				validCount++;
+				stats.rooms_seen++;
+				const existingRoom = roomMap.get(roomRecord.id);
+				if (!existingRoom) stats.rooms_added++;
+				else if (!sameRoom(existingRoom, roomRecord)) stats.rooms_modified++;
+				roomMap.set(roomRecord.id, roomRecord);
+			}
 		}
+		return validCount;
 	}
 
 	private async upsertFacilities(zip: JSZip, buildings: BuildingSeed[]): Promise<FacilitiesUploadStats> {
 		const stats = emptyFacilitiesStats();
-		const existingBuildings = new Map(this.store.getAllBuildings().map((building) => [building.id, building]));
+		const existingBuildings = new Map(this.store.getAllBuildings().map((b) => [b.id, b]));
 		const nextRoomsByBuilding = this.makeRoomsMapByBuilding(this.store.getAllRoomsByBuilding());
 		const processedBuildings = await processBuildingSeeds(zip, buildings);
 
 		for (const processed of processedBuildings) {
-			this.mergeProcessedBuilding(stats, existingBuildings, nextRoomsByBuilding, processed);
+			if (!processed.geolocation) continue;
+
+			const { lat, lon } = processed.geolocation;
+			const buildingRecord = toBuildingRecord(processed.building, lat, lon);
+			if (!buildingRecord) continue;
+
+			const roomMap = nextRoomsByBuilding.get(buildingRecord.id) ?? new Map<string, StoredRoom>();
+
+			// 如果这栋楼抽不出任何合法房间，直接跳过！
+			if (this.processBuildingRooms(processed, buildingRecord.id, roomMap, stats) === 0) continue;
+
+			stats.buildings_seen++;
+			const existingBuilding = existingBuildings.get(buildingRecord.id);
+			if (!existingBuilding) stats.buildings_added++;
+			else if (!sameBuilding(existingBuilding, buildingRecord)) stats.buildings_modified++;
+
+			existingBuildings.set(buildingRecord.id, buildingRecord);
+			nextRoomsByBuilding.set(buildingRecord.id, roomMap);
 		}
 
 		await this.store.replaceAllBuildings([...existingBuildings.values()]);
