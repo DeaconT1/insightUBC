@@ -8,6 +8,7 @@ import type { StoredBuilding, StoredRoom } from "../../storage/schema";
 
 const GEOLOCATION_BASE_URL = "http://cs310.students.cs.ubc.ca:11316/api/v1";
 const TEAM_NUMBER = process.cwd().match(/project_team(\d+)/)?.[1] ?? "060";
+const GEOLOCATION_CONCURRENCY = 8;
 
 type HtmlNode = {
 	nodeName?: string;
@@ -310,12 +311,31 @@ export async function geolocateAddress(address: string): Promise<{ lat: number; 
 	return rawData === null ? null : parseGeolocationPayload(rawData);
 }
 
+async function mapWithConcurrency<T, R>(
+	items: T[],
+	concurrency: number,
+	worker: (item: T) => Promise<R>
+): Promise<R[]> {
+	const results: R[] = new Array(items.length);
+	let nextIndex = 0;
+
+	const runWorker = async (): Promise<void> => {
+		const currentIndex = nextIndex;
+		nextIndex += 1;
+		if (currentIndex >= items.length) return;
+		results[currentIndex] = await worker(items[currentIndex]);
+		await runWorker();
+	};
+
+	const workerCount = Math.min(Math.max(concurrency, 1), items.length);
+	await Promise.all(Array.from({ length: workerCount }, async () => runWorker()));
+	return results;
+}
+
 export async function processBuildingSeeds(zip: JSZip, buildings: BuildingSeed[]): Promise<ProcessedBuilding[]> {
-	return Promise.all(
-		buildings.map(async (building) => {
-			const rooms = await extractRoomsForBuilding(zip, building.link);
-			const geolocation = await geolocateAddress(building.address);
-			return { building, rooms, geolocation };
-		})
-	);
+	return mapWithConcurrency(buildings, GEOLOCATION_CONCURRENCY, async (building) => {
+		const rooms = await extractRoomsForBuilding(zip, building.link);
+		const geolocation = await geolocateAddress(building.address);
+		return { building, rooms, geolocation };
+	});
 }

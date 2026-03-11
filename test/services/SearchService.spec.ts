@@ -129,4 +129,20 @@ describe("SearchService v2 queries", () => {
 			"When TRANSFORMATIONS is present, all COLUMNS must be in GROUP or APPLY"
 		);
 	});
+
+	it("rejects GROUP keys that are not included in COLUMNS", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["maxSeats"] },
+					TRANSFORMATIONS: {
+						GROUP: ["name"],
+						APPLY: [{ maxSeats: { MAX: "seats" } }],
+					},
+				}),
+			"All GROUP keys must be in COLUMNS"
+		);
+	});
 });
