@@ -8,7 +8,9 @@ import type { StoredBuilding, StoredRoom } from "../../storage/schema";
 
 const GEOLOCATION_BASE_URL = "http://cs310.students.cs.ubc.ca:11316/api/v1";
 const TEAM_NUMBER = process.cwd().match(/project_team(\d+)/)?.[1] ?? "060";
-const GEOLOCATION_CONCURRENCY = 8;
+const GEOLOCATION_CONCURRENCY = 4;
+const GEOLOCATION_TIMEOUT_MS = 15000;
+const GEOLOCATION_MAX_TRANSPORT_RETRIES = 2;
 
 type HtmlNode = {
 	nodeName?: string;
@@ -18,18 +20,18 @@ type HtmlNode = {
 	childNodes?: HtmlNode[];
 };
 
-const BUILDING_CELL_CLASSES = [
-	"views-field-title",
-	"views-field-field-building-code",
-	"views-field-field-building-address",
-] as const;
-
 const ROOM_CELL_CLASSES = [
 	"views-field-field-room-number",
 	"views-field-field-room-capacity",
 	"views-field-field-room-furniture",
 	"views-field-field-room-type",
 	"views-field-nothing",
+] as const;
+
+const BUILDING_CELL_CLASSES = [
+	"views-field-title",
+	"views-field-field-building-code",
+	"views-field-field-building-address",
 ] as const;
 
 export type BuildingSeed = {
@@ -133,16 +135,12 @@ function findViewsTables(root: HtmlNode): HtmlNode[] {
 
 export function findBuildingTable(root: unknown): HtmlNode | undefined {
 	const tables = findViewsTables(root as HtmlNode);
-	return tables.find((table) => tableContainsRowFor(table, BUILDING_CELL_CLASSES));
+	return tables.find((table) => tableContainsRowFor(table, BUILDING_CELL_CLASSES)) ?? tables[0];
 }
 
 export function findRoomTable(root: unknown): HtmlNode | undefined {
 	const tables = findViewsTables(root as HtmlNode);
 	return tables.find((table) => tableContainsRowFor(table, ROOM_CELL_CLASSES));
-}
-
-export function findViewsTable(root: unknown): HtmlNode | undefined {
-	return findBuildingTable(root) ?? findRoomTable(root);
 }
 
 function findAnchor(node: HtmlNode): HtmlNode | undefined {
@@ -280,13 +278,17 @@ function parseGeolocationPayload(rawData: string): { lat: number; lon: number } 
 	}
 }
 
-async function requestGeolocation(url: string): Promise<string | null> {
+type GeolocationRequestResult =
+	| { kind: "ok"; rawData: string }
+	| { kind: "http_failure" }
+	| { kind: "transport_failure" };
+
+async function requestGeolocation(url: string): Promise<GeolocationRequestResult> {
 	const HTTP_OK = 200;
-	const GEO_TIMEOUT_MS = 8000;
 	return await new Promise((resolve) => {
 		const req = http.get(url, (res) => {
 			if (res.statusCode !== HTTP_OK) {
-				resolve(null);
+				resolve({ kind: "http_failure" });
 				return;
 			}
 
@@ -295,20 +297,30 @@ async function requestGeolocation(url: string): Promise<string | null> {
 			res.on("data", (chunk) => {
 				rawData += chunk;
 			});
-			res.on("end", () => resolve(rawData));
+			res.on("end", () => resolve({ kind: "ok", rawData }));
 		});
-		req.setTimeout(GEO_TIMEOUT_MS, () => {
+		req.setTimeout(GEOLOCATION_TIMEOUT_MS, () => {
 			req.destroy();
-			resolve(null);
+			resolve({ kind: "transport_failure" });
 		});
-		req.on("error", () => resolve(null));
+		req.on("error", () => resolve({ kind: "transport_failure" }));
 	});
 }
 
 export async function geolocateAddress(address: string): Promise<{ lat: number; lon: number } | null> {
 	const url = `${GEOLOCATION_BASE_URL}/project_team${TEAM_NUMBER}/${encodeURIComponent(address)}`;
-	const rawData = await requestGeolocation(url);
-	return rawData === null ? null : parseGeolocationPayload(rawData);
+	const attemptRequest = async (attempt: number): Promise<{ lat: number; lon: number } | null> => {
+		const result = await requestGeolocation(url);
+		if (result.kind === "ok") {
+			return parseGeolocationPayload(result.rawData);
+		}
+		if (result.kind === "http_failure") {
+			return null;
+		}
+		return attempt >= GEOLOCATION_MAX_TRANSPORT_RETRIES ? null : attemptRequest(attempt + 1);
+	};
+
+	return attemptRequest(0);
 }
 
 async function mapWithConcurrency<T, R>(
