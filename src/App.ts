@@ -150,7 +150,7 @@ function wireRoutes(app: Application, runtime: Runtime): void {
 	const { store, courseService, sectionService, buildingService, syncStoreAndOfferings, syncBuildingsAndRooms } =
 		runtime;
 
-	const datasetService = new DatasetService(store, courseService, sectionService, buildingService);
+	const datasetService = new DatasetService(store, courseService, sectionService);
 	app.use("/api/v1/datasets", datasetsRouter(datasetService, { allowedKinds: ["course_offerings"] }));
 	app.use("/api/v2/datasets", datasetsRouter(datasetService, { allowedKinds: ["course_offerings", "facilities"] }));
 

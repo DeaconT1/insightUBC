@@ -268,6 +268,7 @@ function parseTransformations(
 	for (const column of columns) {
 		if (!applyKeys.has(column) && !groupKeys.has(column as Key)) invalid(MSG_COLUMNS_GROUP_APPLY);
 	}
+
 	const order = orderRaw === undefined ? undefined : parseOrder(orderRaw, columns);
 	return { group, apply, order };
 }

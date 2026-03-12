@@ -109,7 +109,15 @@ export class CourseUploadProcessor {
 	}
 
 	private async upsertSections(offerings: Offering[], stats: CourseOfferingsUploadStats): Promise<void> {
-		const tasks = offerings.map(async (offering) => this.upsertOneSection(offering, stats));
+		const seen = new Set<string>();
+		const tasks = offerings
+			.filter((offering) => {
+				const key = `${courseIdOf(offering)}:${offering.offeringId}`;
+				if (seen.has(key)) return false;
+				seen.add(key);
+				return true;
+			})
+			.map(async (offering) => this.upsertOneSection(offering, stats));
 		await Promise.all(tasks);
 	}
 

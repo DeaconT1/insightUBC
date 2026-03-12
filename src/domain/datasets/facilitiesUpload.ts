@@ -1,12 +1,13 @@
 import path from "path";
+import http from "http";
 
 import JSZip from "jszip";
 import * as parse5 from "parse5";
 
 import type { StoredBuilding, StoredRoom } from "../../storage/schema";
-import { geolocateAddress, mapWithConcurrency } from "./geolocation";
 
-const GEOLOCATION_CONCURRENCY = 4;
+const GEOLOCATION_BASE_URL = "http://cs310.students.cs.ubc.ca:11316/api/v1";
+const TEAM_NUMBER = process.cwd().match(/project_team(\d+)/)?.[1] ?? "060";
 
 type HtmlNode = {
 	nodeName?: string;
@@ -16,18 +17,18 @@ type HtmlNode = {
 	childNodes?: HtmlNode[];
 };
 
+const BUILDING_CELL_CLASSES = [
+	"views-field-title",
+	"views-field-field-building-code",
+	"views-field-field-building-address",
+] as const;
+
 const ROOM_CELL_CLASSES = [
 	"views-field-field-room-number",
 	"views-field-field-room-capacity",
 	"views-field-field-room-furniture",
 	"views-field-field-room-type",
 	"views-field-nothing",
-] as const;
-
-const BUILDING_CELL_CLASSES = [
-	"views-field-title",
-	"views-field-field-building-code",
-	"views-field-field-building-address",
 ] as const;
 
 export type BuildingSeed = {
@@ -50,6 +51,10 @@ export type ProcessedBuilding = {
 	rooms: RoomSeed[];
 	geolocation: { lat: number; lon: number } | null;
 };
+
+function readFiniteNumber(x: unknown): number | null {
+	return typeof x === "number" && Number.isFinite(x) ? x : null;
+}
 
 function parseIntegerText(raw: string): number | null {
 	const trimmed = raw.trim();
@@ -121,18 +126,15 @@ function tableContainsRowFor(table: HtmlNode, classes: readonly string[]): boole
 	return rows.some((row) => rowHasAllClasses(row, classes));
 }
 
-function findViewsTables(root: HtmlNode): HtmlNode[] {
-	return findElements(root, (node) => isElement(node, "table") && hasClass(node, "views-table"));
-}
-
-export function findBuildingTable(root: unknown): HtmlNode | undefined {
-	const tables = findViewsTables(root as HtmlNode);
-	return tables.find((table) => tableContainsRowFor(table, BUILDING_CELL_CLASSES)) ?? tables[0];
-}
-
-export function findRoomTable(root: unknown): HtmlNode | undefined {
-	const tables = findViewsTables(root as HtmlNode);
-	return tables.find((table) => tableContainsRowFor(table, ROOM_CELL_CLASSES));
+export function findViewsTable(root: unknown): HtmlNode | undefined {
+	const tables = findElements(root as HtmlNode, (node) => isElement(node, "table") && hasClass(node, "views-table"));
+	return (
+		tables.find((table) => {
+			const hasBuildingRows = tableContainsRowFor(table, BUILDING_CELL_CLASSES);
+			const hasRoomRows = tableContainsRowFor(table, ROOM_CELL_CLASSES);
+			return hasBuildingRows || hasRoomRows;
+		}) ?? tables[0]
+	);
 }
 
 function findAnchor(node: HtmlNode): HtmlNode | undefined {
@@ -141,14 +143,7 @@ function findAnchor(node: HtmlNode): HtmlNode | undefined {
 
 export function parseHtmlDocument(html: string): HtmlNode | null {
 	try {
-		const parseErrors: string[] = [];
-		const document = parse5.parse(html, {
-			onParseError: (error) => {
-				parseErrors.push(error.code);
-			},
-		}) as HtmlNode;
-		const meaningfulErrors = parseErrors.filter((code) => code !== "missing-doctype");
-		return meaningfulErrors.length === 0 ? document : null;
+		return parse5.parse(html) as HtmlNode;
 	} catch {
 		return null;
 	}
@@ -194,7 +189,7 @@ export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise
 	const document = parseHtmlDocument(html);
 	if (!document) return [];
 
-	const roomTable = findRoomTable(document);
+	const roomTable = findViewsTable(document);
 	if (!roomTable) return [];
 
 	const rows = findElements(roomTable, (node) => isElement(node, "tr"));
@@ -265,10 +260,55 @@ export function sameRoom(left: StoredRoom | undefined, right: StoredRoom): boole
 	);
 }
 
-export async function processBuildingSeeds(zip: JSZip, buildings: BuildingSeed[]): Promise<ProcessedBuilding[]> {
-	return mapWithConcurrency(buildings, GEOLOCATION_CONCURRENCY, async (building) => {
-		const rooms = await extractRoomsForBuilding(zip, building.link);
-		const geolocation = await geolocateAddress(building.address);
-		return { building, rooms, geolocation };
+function parseGeolocationPayload(rawData: string): { lat: number; lon: number } | null {
+	try {
+		const payload = JSON.parse(rawData);
+		if (typeof payload === "object" && payload !== null && "error" in payload) return null;
+		const lat = readFiniteNumber((payload as { lat?: unknown }).lat);
+		const lon = readFiniteNumber((payload as { lon?: unknown }).lon);
+		return lat === null || lon === null ? null : { lat, lon };
+	} catch {
+		return null;
+	}
+}
+
+async function requestGeolocation(url: string): Promise<string | null> {
+	const HTTP_OK = 200;
+	const GEO_TIMEOUT_MS = 8000;
+	return await new Promise((resolve) => {
+		const req = http.get(url, (res) => {
+			if (res.statusCode !== HTTP_OK) {
+				resolve(null);
+				return;
+			}
+
+			res.setEncoding("utf8");
+			let rawData = "";
+			res.on("data", (chunk) => {
+				rawData += chunk;
+			});
+			res.on("end", () => resolve(rawData));
+		});
+		req.setTimeout(GEO_TIMEOUT_MS, () => {
+			req.destroy();
+			resolve(null);
+		});
+		req.on("error", () => resolve(null));
 	});
+}
+
+export async function geolocateAddress(address: string): Promise<{ lat: number; lon: number } | null> {
+	const url = `${GEOLOCATION_BASE_URL}/project_team${TEAM_NUMBER}/${encodeURIComponent(address)}`;
+	const rawData = await requestGeolocation(url);
+	return rawData === null ? null : parseGeolocationPayload(rawData);
+}
+
+export async function processBuildingSeeds(zip: JSZip, buildings: BuildingSeed[]): Promise<ProcessedBuilding[]> {
+	return Promise.all(
+		buildings.map(async (building) => {
+			const rooms = await extractRoomsForBuilding(zip, building.link);
+			const geolocation = await geolocateAddress(building.address);
+			return { building, rooms, geolocation };
+		})
+	);
 }
