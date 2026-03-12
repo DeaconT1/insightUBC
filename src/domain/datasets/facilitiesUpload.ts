@@ -1,16 +1,12 @@
 import path from "path";
-import http from "http";
 
 import JSZip from "jszip";
 import * as parse5 from "parse5";
 
 import type { StoredBuilding, StoredRoom } from "../../storage/schema";
+import { geolocateAddress, mapWithConcurrency } from "./geolocation";
 
-const GEOLOCATION_BASE_URL = "http://cs310.students.cs.ubc.ca:11316/api/v1";
-const TEAM_NUMBER = process.cwd().match(/project_team(\d+)/)?.[1] ?? "060";
 const GEOLOCATION_CONCURRENCY = 4;
-const GEOLOCATION_TIMEOUT_MS = 15000;
-const GEOLOCATION_MAX_TRANSPORT_RETRIES = 2;
 
 type HtmlNode = {
 	nodeName?: string;
@@ -54,10 +50,6 @@ export type ProcessedBuilding = {
 	rooms: RoomSeed[];
 	geolocation: { lat: number; lon: number } | null;
 };
-
-function readFiniteNumber(x: unknown): number | null {
-	return typeof x === "number" && Number.isFinite(x) ? x : null;
-}
 
 function parseIntegerText(raw: string): number | null {
 	const trimmed = raw.trim();
@@ -149,7 +141,14 @@ function findAnchor(node: HtmlNode): HtmlNode | undefined {
 
 export function parseHtmlDocument(html: string): HtmlNode | null {
 	try {
-		return parse5.parse(html) as HtmlNode;
+		const parseErrors: string[] = [];
+		const document = parse5.parse(html, {
+			onParseError: (error) => {
+				parseErrors.push(error.code);
+			},
+		}) as HtmlNode;
+		const meaningfulErrors = parseErrors.filter((code) => code !== "missing-doctype");
+		return meaningfulErrors.length === 0 ? document : null;
 	} catch {
 		return null;
 	}
@@ -264,84 +263,6 @@ export function sameRoom(left: StoredRoom | undefined, right: StoredRoom): boole
 		left.furniture === right.furniture &&
 		left.href === right.href
 	);
-}
-
-function parseGeolocationPayload(rawData: string): { lat: number; lon: number } | null {
-	try {
-		const payload = JSON.parse(rawData);
-		if (typeof payload === "object" && payload !== null && "error" in payload) return null;
-		const lat = readFiniteNumber((payload as { lat?: unknown }).lat);
-		const lon = readFiniteNumber((payload as { lon?: unknown }).lon);
-		return lat === null || lon === null ? null : { lat, lon };
-	} catch {
-		return null;
-	}
-}
-
-type GeolocationRequestResult =
-	| { kind: "ok"; rawData: string }
-	| { kind: "http_failure" }
-	| { kind: "transport_failure" };
-
-async function requestGeolocation(url: string): Promise<GeolocationRequestResult> {
-	const HTTP_OK = 200;
-	return await new Promise((resolve) => {
-		const req = http.get(url, (res) => {
-			if (res.statusCode !== HTTP_OK) {
-				resolve({ kind: "http_failure" });
-				return;
-			}
-
-			res.setEncoding("utf8");
-			let rawData = "";
-			res.on("data", (chunk) => {
-				rawData += chunk;
-			});
-			res.on("end", () => resolve({ kind: "ok", rawData }));
-		});
-		req.setTimeout(GEOLOCATION_TIMEOUT_MS, () => {
-			req.destroy();
-			resolve({ kind: "transport_failure" });
-		});
-		req.on("error", () => resolve({ kind: "transport_failure" }));
-	});
-}
-
-export async function geolocateAddress(address: string): Promise<{ lat: number; lon: number } | null> {
-	const url = `${GEOLOCATION_BASE_URL}/project_team${TEAM_NUMBER}/${encodeURIComponent(address)}`;
-	const attemptRequest = async (attempt: number): Promise<{ lat: number; lon: number } | null> => {
-		const result = await requestGeolocation(url);
-		if (result.kind === "ok") {
-			return parseGeolocationPayload(result.rawData);
-		}
-		if (result.kind === "http_failure") {
-			return null;
-		}
-		return attempt >= GEOLOCATION_MAX_TRANSPORT_RETRIES ? null : attemptRequest(attempt + 1);
-	};
-
-	return attemptRequest(0);
-}
-
-async function mapWithConcurrency<T, R>(
-	items: T[],
-	concurrency: number,
-	worker: (item: T) => Promise<R>
-): Promise<R[]> {
-	const results: R[] = new Array(items.length);
-	let nextIndex = 0;
-
-	const runWorker = async (): Promise<void> => {
-		const currentIndex = nextIndex;
-		nextIndex += 1;
-		if (currentIndex >= items.length) return;
-		results[currentIndex] = await worker(items[currentIndex]);
-		await runWorker();
-	};
-
-	const workerCount = Math.min(Math.max(concurrency, 1), items.length);
-	await Promise.all(Array.from({ length: workerCount }, async () => runWorker()));
-	return results;
 }
 
 export async function processBuildingSeeds(zip: JSZip, buildings: BuildingSeed[]): Promise<ProcessedBuilding[]> {
