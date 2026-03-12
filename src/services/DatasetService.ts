@@ -8,7 +8,7 @@ import type { SectionService } from "./SectionService";
 import {
 	type BuildingSeed,
 	extractBuildingsFromTable,
-	findViewsTable,
+	findBuildingTable,
 	parseHtmlDocument,
 	processBuildingSeeds,
 	sameBuilding,
@@ -133,7 +133,7 @@ export class DatasetService {
 		const document = parseHtmlDocument(indexHtml);
 		if (!document) return { message: MESSAGE_FAILED_INDEX_PARSE };
 
-		const buildingTable = findViewsTable(document);
+		const buildingTable = findBuildingTable(document);
 		if (!buildingTable) return { message: MESSAGE_FAILED_BUILDING_TABLE };
 
 		const stats = await this.upsertFacilities(zipResult.zip, extractBuildingsFromTable(buildingTable));
