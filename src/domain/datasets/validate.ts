@@ -18,6 +18,5 @@ export async function tryLoadZip(archive: Buffer): Promise<ZipLoadResult> {
 }
 
 export function hasRootCoursesDirectory(zip: JSZip): boolean {
-	const root = zip.files["courses/"];
-	return !!root?.dir;
+	return Object.keys(zip.files).some((relativePath) => relativePath.startsWith("courses/"));
 }

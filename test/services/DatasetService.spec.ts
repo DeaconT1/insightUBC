@@ -132,6 +132,33 @@ describe("DatasetService v2 uploads", () => {
 		});
 	});
 
+	it("fails facilities upload when index.htm cannot be parsed as valid HTML", async () => {
+		const datasetService = await makeDatasetService();
+		const zip = new JSZip();
+		zip.file("index.htm", '<html lang=\"en\"><body><a href=\"broken></body></html>');
+
+		const archive = await zip.generateAsync({ type: "nodebuffer" });
+		const created = await datasetService.createUpload("facilities", archive);
+		const job = (await waitForJob(datasetService, created.id)) as {
+			status: string;
+			kind: string;
+			message: string;
+			stats: Record<string, number>;
+		};
+
+		expect(job.status).to.equal("failed");
+		expect(job.kind).to.equal("facilities");
+		expect(job.message).to.equal("index.htm could not be parsed");
+		expect(job.stats).to.deep.equal({
+			buildings_seen: 0,
+			buildings_added: 0,
+			buildings_modified: 0,
+			rooms_seen: 0,
+			rooms_added: 0,
+			rooms_modified: 0,
+		});
+	});
+
 	it("completes facilities upload with zero records when index.htm has a views-table but no valid building rows", async () => {
 		const datasetService = await makeDatasetService();
 		const zip = new JSZip();
@@ -226,11 +253,63 @@ describe("DatasetService v2 uploads", () => {
 		});
 	});
 
-	it("fails course_offerings upload when files exist under courses/ but the root courses/ directory entry is missing", async () => {
+	it("accepts course_offerings upload when files exist under courses/ without an explicit directory entry", async () => {
 		const datasetService = await makeDatasetService();
 		const archive = buildZip([
 			{
 				name: "courses/one.json",
+				data: Buffer.from(
+					JSON.stringify({
+						result: [
+							{
+								id: "s1",
+								Course: "110",
+								Title: "Intro",
+								Professor: "Prof",
+								Subject: "cpsc",
+								Section: "001",
+								Year: "2024",
+								Avg: 85,
+								Pass: 10,
+								Fail: 1,
+								Audit: 0,
+							},
+						],
+					}),
+					"utf8"
+				),
+			},
+		]);
+
+		const created = await datasetService.createUpload("course_offerings", archive);
+		const job = (await waitForJob(datasetService, created.id)) as {
+			status: string;
+			kind: string;
+			message: string;
+			stats: Record<string, number>;
+		};
+
+		expect(job.status).to.equal("completed");
+		expect(job.kind).to.equal("course_offerings");
+		expect(job.message).to.equal("Dataset processing complete");
+		expect(job.stats).to.deep.equal({
+			files_total: 1,
+			files_processed: 1,
+			files_skipped: 0,
+			courses_seen: 1,
+			courses_added: 1,
+			courses_modified: 0,
+			sections_seen: 1,
+			sections_added: 1,
+			sections_modified: 0,
+		});
+	});
+
+	it("fails course_offerings upload when there is no top-level courses/ path", async () => {
+		const datasetService = await makeDatasetService();
+		const archive = buildZip([
+			{
+				name: "notcourses/one.json",
 				data: Buffer.from(
 					JSON.stringify({
 						result: [
