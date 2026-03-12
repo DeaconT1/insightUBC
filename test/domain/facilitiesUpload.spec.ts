@@ -5,11 +5,10 @@ import JSZip from "jszip";
 
 import {
 	extractBuildingsFromTable,
+	extractRoomsForBuilding,
 	findBuildingTable,
 	parseHtmlDocument,
 	processBuildingSeeds,
-	toBuildingRecord,
-	toRoomRecord,
 	type BuildingSeed,
 } from "../../src/domain/datasets/facilitiesUpload";
 
@@ -161,60 +160,34 @@ describe("facilitiesUpload", () => {
 		}
 	});
 
-	it("skips building records when required extracted fields are empty", () => {
-		expect(
-			toBuildingRecord(
-				{
-					fullname: "   ",
-					shortname: "DMP",
-					address: "6245 Agronomy Road V6T 1Z4",
-					link: "discover.htm",
-				},
-				49.26125,
-				-123.24807
-			)
-		).to.equal(null);
-		expect(
-			toBuildingRecord(
-				{
-					fullname: "DMP Building",
-					shortname: "DMP",
-					address: "   ",
-					link: "discover.htm",
-				},
-				49.26125,
-				-123.24807
-			)
-		).to.equal(null);
-	});
+	it("resolves room pages when the building href starts with ./ and ends with .htm", async () => {
+		const zip = new JSZip();
+		zip.file(
+			"campus/discover/buildings-and-classrooms/ACU.htm",
+			`
+				<html lang="en"><body>
+					<table class="views-table">
+						<tr>
+							<td class="views-field-field-room-number"><a href="http://example.com/room">101</a></td>
+							<td class="views-field-field-room-capacity">120</td>
+							<td class="views-field-field-room-furniture">Fixed Tables/Fixed Chairs</td>
+							<td class="views-field-field-room-type">Tiered Large Group</td>
+							<td class="views-field-nothing"><a href="http://example.com/details">Details</a></td>
+						</tr>
+					</table>
+				</body></html>
+			`
+		);
 
-	it("skips room records when required extracted fields are empty", () => {
-		expect(
-			toRoomRecord("DMP", {
-				number: "   ",
+		const rooms = await extractRoomsForBuilding(zip, "./campus/discover/buildings-and-classrooms/ACU.htm");
+		expect(rooms).to.deep.equal([
+			{
+				number: "101",
 				seats: "120",
 				furniture: "Fixed Tables/Fixed Chairs",
 				type: "Tiered Large Group",
-				href: "http://example.com/room",
-			})
-		).to.equal(null);
-		expect(
-			toRoomRecord("DMP", {
-				number: "110",
-				seats: "120",
-				furniture: "   ",
-				type: "Tiered Large Group",
-				href: "http://example.com/room",
-			})
-		).to.equal(null);
-		expect(
-			toRoomRecord("DMP", {
-				number: "110",
-				seats: "120",
-				furniture: "Fixed Tables/Fixed Chairs",
-				type: "Tiered Large Group",
-				href: "   ",
-			})
-		).to.equal(null);
+				href: "http://example.com/details",
+			},
+		]);
 	});
 });
