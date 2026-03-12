@@ -227,7 +227,7 @@ export function toBuildingRecord(seed: BuildingSeed, lat: number, lon: number): 
 	const name = normalizeText(seed.fullname);
 	const address = normalizeText(seed.address);
 	const id = normalizeText(seed.shortname);
-	if (!id || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+	if (!id || !name || !address || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
 	return { id, name, address, lat, lon };
 }
 
@@ -238,7 +238,7 @@ export function toRoomRecord(buildingId: string, seed: RoomSeed): StoredRoom | n
 	const href = normalizeText(seed.href);
 	const seats = parseIntegerText(seed.seats);
 
-	if (!buildingId) return null;
+	if (!buildingId || !number || !type || !furniture || !href) return null;
 	if (seats === null || seats < 0) return null;
 	return { id: `${buildingId}_${number}`, building: buildingId, number, seats, type, furniture, href };
 }

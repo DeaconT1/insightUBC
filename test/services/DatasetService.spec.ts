@@ -9,14 +9,22 @@ import { DatasetService } from "../../src/services/DatasetService";
 import { EmptySectionService } from "../../src/services/SectionService";
 import { DiskStore } from "../../src/storage/DiskStore";
 
-async function makeDatasetService(): Promise<DatasetService> {
+async function makeDatasetService(): Promise<{
+	datasetService: DatasetService;
+	courseService: EmptyCourseService;
+	sectionService: EmptySectionService;
+}> {
 	const datadir = await fs.mkdtemp(path.join(os.tmpdir(), "dataset-service-"));
 	const store = new DiskStore(datadir);
 	await store.init();
 
 	const sectionService = new EmptySectionService();
 	const courseService = new EmptyCourseService(sectionService);
-	return new DatasetService(store, courseService, sectionService);
+	return {
+		datasetService: new DatasetService(store, courseService, sectionService),
+		courseService,
+		sectionService,
+	};
 }
 
 async function waitForJob(datasetService: DatasetService, id: string): Promise<unknown> {
@@ -43,7 +51,7 @@ async function waitForJob(datasetService: DatasetService, id: string): Promise<u
 
 describe("DatasetService v2 uploads", () => {
 	it("fails facilities upload when index.htm has no building table", async () => {
-		const datasetService = await makeDatasetService();
+		const { datasetService } = await makeDatasetService();
 		const zip = new JSZip();
 		zip.file("index.htm", '<html lang="en"><body><p>no table</p></body></html>');
 
@@ -76,7 +84,7 @@ describe("DatasetService v2 uploads", () => {
 	});
 
 	it("fails facilities upload when index.htm cannot be parsed as valid HTML", async () => {
-		const datasetService = await makeDatasetService();
+		const { datasetService } = await makeDatasetService();
 		const zip = new JSZip();
 		zip.file("index.htm", '<html lang="en"><body><a href="broken></body></html>');
 
@@ -103,7 +111,7 @@ describe("DatasetService v2 uploads", () => {
 	});
 
 	it("completes facilities upload with zero records when index.htm has a views-table but no valid building rows", async () => {
-		const datasetService = await makeDatasetService();
+		const { datasetService } = await makeDatasetService();
 		const zip = new JSZip();
 		const roomHref = "/rooms/101";
 		const infoHref = "http://example.com/room";
@@ -149,7 +157,7 @@ describe("DatasetService v2 uploads", () => {
 	});
 
 	it("completes course_offerings upload with course stats", async () => {
-		const datasetService = await makeDatasetService();
+		const { datasetService } = await makeDatasetService();
 		const zip = new JSZip();
 		zip.folder("courses");
 		zip.file(
@@ -195,6 +203,78 @@ describe("DatasetService v2 uploads", () => {
 			sections_seen: 1,
 			sections_added: 1,
 			sections_modified: 0,
+		});
+	});
+
+	it("processes duplicate section records in one upload so later records can modify existing sections", async () => {
+		const { datasetService, sectionService } = await makeDatasetService();
+		const zip = new JSZip();
+		zip.folder("courses");
+		zip.file(
+			"courses/dupe.json",
+			JSON.stringify({
+				result: [
+					{
+						id: "dup1",
+						Course: "110",
+						Title: "Intro",
+						Professor: "First Prof",
+						Subject: "cpsc",
+						Section: "001",
+						Year: "2024",
+						Avg: 85,
+						Pass: 10,
+						Fail: 1,
+						Audit: 0,
+					},
+					{
+						id: "dup1",
+						Course: "110",
+						Title: "Intro",
+						Professor: "Second Prof",
+						Subject: "cpsc",
+						Section: "001",
+						Year: "2024",
+						Avg: 91,
+						Pass: 11,
+						Fail: 2,
+						Audit: 0,
+					},
+				],
+			})
+		);
+
+		const archive = await zip.generateAsync({ type: "nodebuffer" });
+		const created = await datasetService.createUpload("course_offerings", archive);
+		const job = (await waitForJob(datasetService, created.id)) as {
+			status: string;
+			kind: string;
+			message: string;
+			stats: Record<string, number>;
+		};
+
+		expect(job.status).to.equal("completed");
+		expect(job.stats).to.deep.equal({
+			files_total: 1,
+			files_processed: 1,
+			files_skipped: 0,
+			courses_seen: 1,
+			courses_added: 1,
+			courses_modified: 0,
+			sections_seen: 2,
+			sections_added: 1,
+			sections_modified: 1,
+		});
+
+		const section = await sectionService.getSection("cpsc110", "dup1");
+		expect(section).to.deep.include({
+			id: "dup1",
+			instructor: "Second Prof",
+			year: 2024,
+			avg: 91,
+			pass: 11,
+			fail: 2,
+			audit: 0,
 		});
 	});
 });
