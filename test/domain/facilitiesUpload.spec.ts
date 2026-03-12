@@ -8,6 +8,8 @@ import {
 	findBuildingTable,
 	parseHtmlDocument,
 	processBuildingSeeds,
+	toBuildingRecord,
+	toRoomRecord,
 	type BuildingSeed,
 } from "../../src/domain/datasets/facilitiesUpload";
 
@@ -157,5 +159,62 @@ describe("facilitiesUpload", () => {
 		} finally {
 			(http as { get: typeof http.get }).get = originalGet;
 		}
+	});
+
+	it("skips building records when required extracted fields are empty", () => {
+		expect(
+			toBuildingRecord(
+				{
+					fullname: "   ",
+					shortname: "DMP",
+					address: "6245 Agronomy Road V6T 1Z4",
+					link: "discover.htm",
+				},
+				49.26125,
+				-123.24807
+			)
+		).to.equal(null);
+		expect(
+			toBuildingRecord(
+				{
+					fullname: "DMP Building",
+					shortname: "DMP",
+					address: "   ",
+					link: "discover.htm",
+				},
+				49.26125,
+				-123.24807
+			)
+		).to.equal(null);
+	});
+
+	it("skips room records when required extracted fields are empty", () => {
+		expect(
+			toRoomRecord("DMP", {
+				number: "   ",
+				seats: "120",
+				furniture: "Fixed Tables/Fixed Chairs",
+				type: "Tiered Large Group",
+				href: "http://example.com/room",
+			})
+		).to.equal(null);
+		expect(
+			toRoomRecord("DMP", {
+				number: "110",
+				seats: "120",
+				furniture: "   ",
+				type: "Tiered Large Group",
+				href: "http://example.com/room",
+			})
+		).to.equal(null);
+		expect(
+			toRoomRecord("DMP", {
+				number: "110",
+				seats: "120",
+				furniture: "Fixed Tables/Fixed Chairs",
+				type: "Tiered Large Group",
+				href: "   ",
+			})
+		).to.equal(null);
 	});
 });
