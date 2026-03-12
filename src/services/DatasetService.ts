@@ -7,10 +7,8 @@ import type { CourseService } from "./CourseService";
 import type { SectionService } from "./SectionService";
 import {
 	type BuildingSeed,
-	type ProcessedBuilding,
-	type RoomSeed,
 	extractBuildingsFromTable,
-	findBuildingTable,
+	findViewsTable,
 	parseHtmlDocument,
 	processBuildingSeeds,
 	sameBuilding,
@@ -20,14 +18,12 @@ import {
 } from "../domain/datasets/facilitiesUpload";
 import { hasRootCoursesDirectory, tryLoadZip, type DatasetFatalMessage } from "../domain/datasets/validate";
 import type { DiskStore } from "../storage/DiskStore";
-import type { BuildingService } from "./BuildingService";
 import {
 	emptyCourseOfferingsStats,
 	emptyFacilitiesStats,
 	type CourseOfferingsUploadStats,
 	type DatasetKind,
 	type FacilitiesUploadStats,
-	type StoredBuilding,
 	type StoredRoom,
 	type StoredRoomsByBuilding,
 	type UploadJob,
@@ -64,8 +60,7 @@ export class DatasetService {
 	public constructor(
 		private readonly store: DiskStore,
 		private readonly courseService: CourseService,
-		private readonly sectionService: SectionService,
-		private readonly buildingService?: BuildingService
+		private readonly sectionService: SectionService
 	) {
 		this.courseUploadProcessor = new CourseUploadProcessor(store, courseService, sectionService);
 	}
@@ -138,7 +133,7 @@ export class DatasetService {
 		const document = parseHtmlDocument(indexHtml);
 		if (!document) return { message: MESSAGE_FAILED_INDEX_PARSE };
 
-		const buildingTable = findBuildingTable(document);
+		const buildingTable = findViewsTable(document);
 		if (!buildingTable) return { message: MESSAGE_FAILED_BUILDING_TABLE };
 
 		const stats = await this.upsertFacilities(zipResult.zip, extractBuildingsFromTable(buildingTable));
@@ -153,135 +148,43 @@ export class DatasetService {
 		return nextRoomsByBuilding;
 	}
 
-	private async loadFacilitiesState(): Promise<{
-		existingBuildings: Map<string, StoredBuilding>;
-		nextRoomsByBuilding: RoomsMapByBuilding;
-	}> {
-		const [buildings, roomsByBuilding] = this.buildingService
-			? await Promise.all([this.buildingService.getAllBuildings(), this.buildingService.getAllRoomsByBuilding()])
-			: [this.store.getAllBuildings(), this.store.getAllRoomsByBuilding()];
-		return {
-			existingBuildings: new Map(buildings.map((building) => [building.id, building])),
-			nextRoomsByBuilding: this.makeRoomsMapByBuilding(roomsByBuilding),
-		};
-	}
-
-	private collectRoomUpserts(
-		buildingId: string,
-		roomSeeds: RoomSeed[],
-		roomMap: Map<string, StoredRoom>,
-		stats: FacilitiesUploadStats
-	): StoredRoom[] {
-		const roomRecords: StoredRoom[] = [];
-		for (const roomSeed of roomSeeds) {
-			const roomRecord = toRoomRecord(buildingId, roomSeed);
-			if (!roomRecord) continue;
-
-			stats.rooms_seen++;
-			const existingRoom = roomMap.get(roomRecord.id);
-			if (!existingRoom) stats.rooms_added++;
-			else if (!sameRoom(existingRoom, roomRecord)) stats.rooms_modified++;
-
-			roomMap.set(roomRecord.id, roomRecord);
-			roomRecords.push(roomRecord);
-		}
-		return roomRecords;
-	}
-
-	private collectFacilitiesUpserts(
-		processedBuildings: ProcessedBuilding[],
-		existingBuildings: Map<string, StoredBuilding>,
-		nextRoomsByBuilding: RoomsMapByBuilding,
-		stats: FacilitiesUploadStats
-	): { buildingRecords: StoredBuilding[]; roomRecords: StoredRoom[] } {
-		const buildingRecords: StoredBuilding[] = [];
-		const roomRecords: StoredRoom[] = [];
+	private async upsertFacilities(zip: JSZip, buildings: BuildingSeed[]): Promise<FacilitiesUploadStats> {
+		const stats = emptyFacilitiesStats();
+		const existingBuildings = new Map(this.store.getAllBuildings().map((b) => [b.id, b]));
+		const nextRoomsByBuilding = this.makeRoomsMapByBuilding(this.store.getAllRoomsByBuilding());
+		const processedBuildings = await processBuildingSeeds(zip, buildings);
 
 		for (const processed of processedBuildings) {
 			if (!processed.geolocation) continue;
-			const geolocation = processed.geolocation;
-			const buildingRecord = toBuildingRecord(processed.building, geolocation.lat, geolocation.lon);
+
+			const { lat, lon } = processed.geolocation;
+			const buildingRecord = toBuildingRecord(processed.building, lat, lon);
 			if (!buildingRecord) continue;
 
 			const roomMap = nextRoomsByBuilding.get(buildingRecord.id) ?? new Map<string, StoredRoom>();
-			roomRecords.push(...this.collectRoomUpserts(buildingRecord.id, processed.rooms, roomMap, stats));
-			nextRoomsByBuilding.set(buildingRecord.id, roomMap);
+
+			for (const roomSeed of processed.rooms) {
+				const roomRecord = toRoomRecord(buildingRecord.id, roomSeed);
+				if (roomRecord) {
+					stats.rooms_seen++;
+					const existingRoom = roomMap.get(roomRecord.id);
+					if (!existingRoom) stats.rooms_added++;
+					else if (!sameRoom(existingRoom, roomRecord)) stats.rooms_modified++;
+					roomMap.set(roomRecord.id, roomRecord);
+				}
+			}
 
 			stats.buildings_seen++;
-			const existing = existingBuildings.get(buildingRecord.id);
-			if (!existing) stats.buildings_added++;
-			else if (!sameBuilding(existing, buildingRecord)) stats.buildings_modified++;
+			const existingBuilding = existingBuildings.get(buildingRecord.id);
+			if (!existingBuilding) stats.buildings_added++;
+			else if (!sameBuilding(existingBuilding, buildingRecord)) stats.buildings_modified++;
+
 			existingBuildings.set(buildingRecord.id, buildingRecord);
-			buildingRecords.push(buildingRecord);
-		}
-		return { buildingRecords, roomRecords };
-	}
-
-	private async applyFacilitiesToBuildingService(
-		buildingRecords: StoredBuilding[],
-		roomRecords: StoredRoom[]
-	): Promise<void> {
-		const buildingService = this.buildingService;
-		if (!buildingService) return;
-
-		await Promise.all(
-			buildingRecords.map(async (building) =>
-				buildingService.upsertBuilding(building.id, {
-					name: building.name,
-					address: building.address,
-					lat: building.lat,
-					lon: building.lon,
-				})
-			)
-		);
-		await Promise.all(
-			roomRecords.map(async (room) =>
-				buildingService.upsertRoom(room.building, room.id, {
-					building: room.building,
-					number: room.number,
-					seats: room.seats,
-					type: room.type,
-					furniture: room.furniture,
-					href: room.href,
-				})
-			)
-		);
-	}
-
-	private async persistFacilitiesState(
-		existingBuildings: Map<string, StoredBuilding>,
-		nextRoomsByBuilding: RoomsMapByBuilding
-	): Promise<void> {
-		if (this.buildingService) {
-			const [buildings, roomsByBuilding] = await Promise.all([
-				this.buildingService.getAllBuildings(),
-				this.buildingService.getAllRoomsByBuilding(),
-			]);
-			await Promise.all([
-				this.store.replaceAllBuildings(buildings),
-				this.store.replaceAllRoomsByBuilding(roomsByBuilding),
-			]);
-			return;
+			nextRoomsByBuilding.set(buildingRecord.id, roomMap);
 		}
 
-		await Promise.all([
-			this.store.replaceAllBuildings([...existingBuildings.values()]),
-			this.store.replaceAllRoomsByBuilding(this.toStoredRoomsByBuilding(nextRoomsByBuilding)),
-		]);
-	}
-
-	private async upsertFacilities(zip: JSZip, buildings: BuildingSeed[]): Promise<FacilitiesUploadStats> {
-		const stats = emptyFacilitiesStats();
-		const { existingBuildings, nextRoomsByBuilding } = await this.loadFacilitiesState();
-		const processedBuildings = await processBuildingSeeds(zip, buildings);
-		const { buildingRecords, roomRecords } = this.collectFacilitiesUpserts(
-			processedBuildings,
-			existingBuildings,
-			nextRoomsByBuilding,
-			stats
-		);
-		await this.applyFacilitiesToBuildingService(buildingRecords, roomRecords);
-		await this.persistFacilitiesState(existingBuildings, nextRoomsByBuilding);
+		await this.store.replaceAllBuildings([...existingBuildings.values()]);
+		await this.store.replaceAllRoomsByBuilding(this.toStoredRoomsByBuilding(nextRoomsByBuilding));
 		return stats;
 	}
 

@@ -126,22 +126,15 @@ function tableContainsRowFor(table: HtmlNode, classes: readonly string[]): boole
 	return rows.some((row) => rowHasAllClasses(row, classes));
 }
 
-function findViewsTables(root: HtmlNode): HtmlNode[] {
-	return findElements(root, (node) => isElement(node, "table") && hasClass(node, "views-table"));
-}
-
-export function findBuildingTable(root: unknown): HtmlNode | undefined {
-	const tables = findViewsTables(root as HtmlNode);
-	return tables.find((table) => tableContainsRowFor(table, BUILDING_CELL_CLASSES));
-}
-
-export function findRoomTable(root: unknown): HtmlNode | undefined {
-	const tables = findViewsTables(root as HtmlNode);
-	return tables.find((table) => tableContainsRowFor(table, ROOM_CELL_CLASSES));
-}
-
 export function findViewsTable(root: unknown): HtmlNode | undefined {
-	return findBuildingTable(root) ?? findRoomTable(root);
+	const tables = findElements(root as HtmlNode, (node) => isElement(node, "table") && hasClass(node, "views-table"));
+	return (
+		tables.find((table) => {
+			const hasBuildingRows = tableContainsRowFor(table, BUILDING_CELL_CLASSES);
+			const hasRoomRows = tableContainsRowFor(table, ROOM_CELL_CLASSES);
+			return hasBuildingRows || hasRoomRows;
+		}) ?? tables[0]
+	);
 }
 
 function findAnchor(node: HtmlNode): HtmlNode | undefined {
@@ -196,7 +189,7 @@ export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise
 	const document = parseHtmlDocument(html);
 	if (!document) return [];
 
-	const roomTable = findRoomTable(document);
+	const roomTable = findViewsTable(document);
 	if (!roomTable) return [];
 
 	const rows = findElements(roomTable, (node) => isElement(node, "tr"));

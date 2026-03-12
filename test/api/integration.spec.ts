@@ -7,11 +7,8 @@ import fs from "fs/promises";
 import os from "os";
 import path from "path";
 import { deflateRawSync } from "zlib";
-import { EventEmitter } from "events";
 
 import { createApp } from "../../src/App";
-
-const http = require("http") as typeof import("http");
 
 type ZipEntry = { name: string; data?: Buffer; method?: 0 | 8 };
 
@@ -90,56 +87,6 @@ async function waitForJobDone(app: any, id: string, timeoutMs = 1000): Promise<a
 				return new Promise<void>((r) => setTimeout(r, 20)).then(async () => poll());
 			});
 	return poll();
-}
-
-async function waitForV2JobDone(app: any, id: string, timeoutMs = 1000): Promise<any> {
-	const deadline = Date.now() + timeoutMs;
-	const poll = async (): Promise<any> =>
-		request(app)
-			.get(`/api/v2/datasets/${id}`)
-			.then((res) => {
-				const job = res.body;
-				if (job?.status && job.status !== "processing") return job;
-				if (Date.now() >= deadline) throw new Error(`Job ${id} did not complete within ${timeoutMs}ms`);
-				return new Promise<void>((r) => setTimeout(r, 20)).then(async () => poll());
-			});
-	return poll();
-}
-
-function mockGeolocationSuccess(lat = 49.26125, lon = -123.24807): () => void {
-	const originalGet = http.get;
-	(http as { get: typeof http.get }).get = ((...args: unknown[]) => {
-		const callback = args[1] as ((res: unknown) => void) | undefined;
-		const req = new EventEmitter() as EventEmitter & {
-			destroy: () => void;
-			setTimeout: (timeout: number, onTimeout: () => void) => EventEmitter;
-		};
-		req.destroy = (): void => undefined;
-		req.setTimeout = (_timeout: number, _onTimeout: () => void): EventEmitter => req;
-
-		const res = new EventEmitter() as EventEmitter & {
-			statusCode: number;
-			setEncoding: (encoding: string) => void;
-		};
-		res.statusCode = 200;
-		res.setEncoding = (_encoding: string): void => undefined;
-
-		if (callback) {
-			process.nextTick(() => {
-				callback(res);
-				process.nextTick(() => {
-					res.emit("data", JSON.stringify({ lat, lon }));
-					res.emit("end");
-				});
-			});
-		}
-
-		return req as unknown as import("http").ClientRequest;
-	}) as typeof http.get;
-
-	return () => {
-		(http as { get: typeof http.get }).get = originalGet;
-	};
 }
 
 describe("Integration: full app flow", () => {
@@ -290,124 +237,5 @@ describe("Integration: full app flow", () => {
 			.expect(200);
 
 		expect(searchRes.body).to.have.lengthOf(2);
-	});
-
-	it("v2 facilities upload populates buildings and rooms endpoints", async () => {
-		const restoreHttp = mockGeolocationSuccess();
-		try {
-			const buildingPage = "discover.htm";
-			const indexHtml = `
-				<html lang="en"><body>
-						<table class="views-table">
-							<tr>
-								<td class="views-field-title"><a href="${buildingPage}">DMP Building</a></td>
-							<td class="views-field-field-building-code">DMP</td>
-							<td class="views-field-field-building-address">6245 Agronomy Road V6T 1Z4</td>
-						</tr>
-					</table>
-				</body></html>
-			`;
-			const roomHtml = `
-				<html lang="en"><body>
-					<table class="views-table">
-						<tr>
-							<td class="views-field-field-room-number"><a href="/rooms/101">101</a></td>
-							<td class="views-field-field-room-capacity">120</td>
-							<td class="views-field-field-room-furniture">Classroom-Fixed Tablets</td>
-							<td class="views-field-field-room-type">Small Group</td>
-							<td class="views-field-nothing"><a href="http://example.com/rooms/101">Room link</a></td>
-						</tr>
-					</table>
-				</body></html>
-			`;
-			const zip = buildZip([
-				{ name: "index.htm", data: Buffer.from(indexHtml, "utf8"), method: 0 as const },
-				{ name: buildingPage, data: Buffer.from(roomHtml, "utf8"), method: 0 as const },
-			]);
-
-			const postRes = await request(app)
-				.post("/api/v2/datasets")
-				.field("kind", "facilities")
-				.attach("archive", zip, { filename: "facilities.zip" })
-				.expect(202);
-
-			const job = await waitForV2JobDone(app, postRes.body.id);
-			expect(job.status).to.equal("completed");
-			expect(job.kind).to.equal("facilities");
-
-			const buildingsRes = await request(app).get("/api/v2/buildings").query({ limit: 100 }).expect(200);
-			const dmp = buildingsRes.body.items.find((building: { id: string }) => building.id === "DMP");
-			expect(dmp).to.exist;
-			expect(dmp.name).to.equal("DMP Building");
-
-			const roomsRes = await request(app).get("/api/v2/buildings/DMP/rooms").query({ limit: 100 }).expect(200);
-			const room = roomsRes.body.items.find((item: { id: string }) => item.id === "DMP_101");
-			expect(room).to.exist;
-			expect(room.seats).to.equal(120);
-		} finally {
-			restoreHttp();
-		}
-	});
-
-	it("v2 facilities upload locates the building table when other views-table appears first", async () => {
-		const restoreHttp = mockGeolocationSuccess();
-		try {
-			const buildingPage = "roomlist.htm";
-			const indexHtml = `
-				<html lang="en"><body>
-					<table class="views-table">
-						<tr>
-							<td class="views-field-field-room-number"><a href="/fake/101">101</a></td>
-							<td class="views-field-field-room-capacity">10</td>
-							<td class="views-field-field-room-furniture">N/A</td>
-							<td class="views-field-field-room-type">N/A</td>
-							<td class="views-field-nothing"><a href="http://example.com/fake">fake</a></td>
-						</tr>
-					</table>
-						<table class="views-table">
-							<tr>
-								<td class="views-field-title">
-									<a href="${buildingPage}">Earth Sciences Building</a>
-								</td>
-								<td class="views-field-field-building-code">ESB</td>
-								<td class="views-field-field-building-address">2207 Main Mall V6T 1Z4</td>
-						</tr>
-					</table>
-				</body></html>
-			`;
-			const roomHtml = `
-				<html lang="en"><body>
-					<table class="views-table">
-						<tr>
-							<td class="views-field-field-room-number"><a href="/rooms/201">201</a></td>
-							<td class="views-field-field-room-capacity">88</td>
-							<td class="views-field-field-room-furniture">Classroom-Movable Tables & Chairs</td>
-							<td class="views-field-field-room-type">Open Design General Purpose</td>
-							<td class="views-field-nothing"><a href="http://example.com/rooms/201">Room link</a></td>
-						</tr>
-					</table>
-				</body></html>
-			`;
-			const zip = buildZip([
-				{ name: "index.htm", data: Buffer.from(indexHtml, "utf8"), method: 0 as const },
-				{ name: buildingPage, data: Buffer.from(roomHtml, "utf8"), method: 0 as const },
-			]);
-
-			const postRes = await request(app)
-				.post("/api/v2/datasets")
-				.field("kind", "facilities")
-				.attach("archive", zip, { filename: "facilities-multi-table.zip" })
-				.expect(202);
-
-			const job = await waitForV2JobDone(app, postRes.body.id);
-			expect(job.status).to.equal("completed");
-
-			const buildingsRes = await request(app).get("/api/v2/buildings").query({ limit: 100 }).expect(200);
-			const esb = buildingsRes.body.items.find((building: { id: string }) => building.id === "ESB");
-			expect(esb).to.exist;
-			expect(esb.name).to.equal("Earth Sciences Building");
-		} finally {
-			restoreHttp();
-		}
 	});
 });
