@@ -348,4 +348,66 @@ describe("Integration: full app flow", () => {
 			restoreHttp();
 		}
 	});
+
+	it("v2 facilities upload locates the building table when other views-table appears first", async () => {
+		const restoreHttp = mockGeolocationSuccess();
+		try {
+			const buildingPage = "roomlist.htm";
+			const indexHtml = `
+				<html lang="en"><body>
+					<table class="views-table">
+						<tr>
+							<td class="views-field-field-room-number"><a href="/fake/101">101</a></td>
+							<td class="views-field-field-room-capacity">10</td>
+							<td class="views-field-field-room-furniture">N/A</td>
+							<td class="views-field-field-room-type">N/A</td>
+							<td class="views-field-nothing"><a href="http://example.com/fake">fake</a></td>
+						</tr>
+					</table>
+						<table class="views-table">
+							<tr>
+								<td class="views-field-title">
+									<a href="${buildingPage}">Earth Sciences Building</a>
+								</td>
+								<td class="views-field-field-building-code">ESB</td>
+								<td class="views-field-field-building-address">2207 Main Mall V6T 1Z4</td>
+						</tr>
+					</table>
+				</body></html>
+			`;
+			const roomHtml = `
+				<html lang="en"><body>
+					<table class="views-table">
+						<tr>
+							<td class="views-field-field-room-number"><a href="/rooms/201">201</a></td>
+							<td class="views-field-field-room-capacity">88</td>
+							<td class="views-field-field-room-furniture">Classroom-Movable Tables & Chairs</td>
+							<td class="views-field-field-room-type">Open Design General Purpose</td>
+							<td class="views-field-nothing"><a href="http://example.com/rooms/201">Room link</a></td>
+						</tr>
+					</table>
+				</body></html>
+			`;
+			const zip = buildZip([
+				{ name: "index.htm", data: Buffer.from(indexHtml, "utf8"), method: 0 as const },
+				{ name: buildingPage, data: Buffer.from(roomHtml, "utf8"), method: 0 as const },
+			]);
+
+			const postRes = await request(app)
+				.post("/api/v2/datasets")
+				.field("kind", "facilities")
+				.attach("archive", zip, { filename: "facilities-multi-table.zip" })
+				.expect(202);
+
+			const job = await waitForV2JobDone(app, postRes.body.id);
+			expect(job.status).to.equal("completed");
+
+			const buildingsRes = await request(app).get("/api/v2/buildings").query({ limit: 100 }).expect(200);
+			const esb = buildingsRes.body.items.find((building: { id: string }) => building.id === "ESB");
+			expect(esb).to.exist;
+			expect(esb.name).to.equal("Earth Sciences Building");
+		} finally {
+			restoreHttp();
+		}
+	});
 });
