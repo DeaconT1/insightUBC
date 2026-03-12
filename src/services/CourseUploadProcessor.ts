@@ -110,7 +110,7 @@ export class CourseUploadProcessor {
 
 	private async upsertSections(offerings: Offering[], stats: CourseOfferingsUploadStats): Promise<void> {
 		await offerings.reduce<Promise<void>>(
-			(chain, offering) => chain.then(async () => this.upsertOneSection(offering, stats)),
+			async (chain, offering) => chain.then(async () => this.upsertOneSection(offering, stats)),
 			Promise.resolve()
 		);
 	}
