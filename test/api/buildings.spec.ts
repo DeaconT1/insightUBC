@@ -257,4 +257,60 @@ describe("Buildings API", () => {
 			await request(app).get("/api/v2/buildings/DMP/rooms").expect(StatusCodes.NOT_FOUND);
 		});
 	});
+
+	describe("Persistence", () => {
+		it("persists buildings and rooms across app restarts", async () => {
+			await request(app)
+				.put("/api/v2/buildings/DMP")
+				.send({
+					name: "Hugh Dempster Pavilion",
+					address: "6245 Agronomy Road V6T 1Z4",
+					lat: 49.26125,
+					lon: -123.24807,
+				})
+				.expect(StatusCodes.CREATED);
+
+			await request(app)
+				.put("/api/v2/buildings/DMP/rooms/DMP_110")
+				.send({
+					building: "DMP",
+					number: "110",
+					type: "Tiered Large Group",
+					furniture: "Fixed Tables/Movable Chairs",
+					href: "http://example.com/dmp110",
+					seats: 120,
+				})
+				.expect(StatusCodes.CREATED);
+
+			app = await createApp({ datadir });
+
+			const buildingRes = await request(app).get("/api/v2/buildings/DMP").expect(StatusCodes.OK);
+			expect(buildingRes.body).to.deep.equal({
+				id: "DMP",
+				name: "Hugh Dempster Pavilion",
+				address: "6245 Agronomy Road V6T 1Z4",
+				lat: 49.26125,
+				lon: -123.24807,
+				links: {
+					self: "/api/v2/buildings/DMP",
+					rooms: "/api/v2/buildings/DMP/rooms",
+				},
+			});
+
+			const roomRes = await request(app).get("/api/v2/buildings/DMP/rooms/DMP_110").expect(StatusCodes.OK);
+			expect(roomRes.body).to.deep.equal({
+				id: "DMP_110",
+				building: "DMP",
+				number: "110",
+				type: "Tiered Large Group",
+				furniture: "Fixed Tables/Movable Chairs",
+				href: "http://example.com/dmp110",
+				seats: 120,
+				links: {
+					self: "/api/v2/buildings/DMP/rooms/DMP_110",
+					building: "/api/v2/buildings/DMP",
+				},
+			});
+		});
+	});
 });

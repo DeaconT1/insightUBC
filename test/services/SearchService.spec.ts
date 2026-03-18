@@ -129,4 +129,183 @@ describe("SearchService v2 queries", () => {
 			"When TRANSFORMATIONS is present, all COLUMNS must be in GROUP or APPLY"
 		);
 	});
+
+	it("rejects multi-key ORDER keys that are not in COLUMNS", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("course_offerings", {
+					WHERE: {},
+					OPTIONS: {
+						COLUMNS: ["dept", "avg"],
+						ORDER: { dir: "UP", keys: ["avg", "year"] },
+					},
+				}),
+			"All ORDER keys must be in COLUMNS"
+		);
+	});
+
+	it("rejects invalid sort direction", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("course_offerings", {
+					WHERE: {},
+					OPTIONS: {
+						COLUMNS: ["dept"],
+						ORDER: { dir: "SIDEWAYS", keys: ["dept"] },
+					},
+				}),
+			"Invalid sort direction (must be UP or DOWN)"
+		);
+	});
+
+	it("rejects transformations without GROUP", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name"] },
+					TRANSFORMATIONS: { APPLY: [] },
+				}),
+			"Missing GROUP in TRANSFORMATIONS"
+		);
+	});
+
+	it("rejects transformations without APPLY", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name"] },
+					TRANSFORMATIONS: { GROUP: ["name"] },
+				}),
+			"Missing APPLY in TRANSFORMATIONS"
+		);
+	});
+
+	it("rejects empty GROUP arrays", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name"] },
+					TRANSFORMATIONS: { GROUP: [], APPLY: [] },
+				}),
+			"GROUP must be a non-empty array"
+		);
+	});
+
+	it("rejects non-array APPLY blocks", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name"] },
+					TRANSFORMATIONS: {
+						GROUP: ["name"],
+						APPLY: { maxSeats: { MAX: "seats" } },
+					},
+				}),
+			"APPLY must be an array"
+		);
+	});
+
+	it("rejects invalid APPLYTOKEN values", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name", "maxSeats"] },
+					TRANSFORMATIONS: {
+						GROUP: ["name"],
+						APPLY: [{ maxSeats: { MEDIAN: "seats" } }],
+					},
+				}),
+			"Invalid APPLYTOKEN (must be MAX, MIN, AVG, COUNT, or SUM)"
+		);
+	});
+
+	it("rejects MAX/MIN/AVG/SUM on string fields", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name", "maxName"] },
+					TRANSFORMATIONS: {
+						GROUP: ["name"],
+						APPLY: [{ maxName: { MAX: "building" } }],
+					},
+				}),
+			"MAX/MIN/AVG/SUM can only be applied to mfields"
+		);
+	});
+
+	it("rejects APPLYRULEs with invalid keys", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name", "maxSeats"] },
+					TRANSFORMATIONS: {
+						GROUP: ["name"],
+						APPLY: [{ maxSeats: { MAX: "capacity" } }],
+					},
+				}),
+			"APPLYRULE must apply aggregation to a valid KEY"
+		);
+	});
+
+	it("rejects duplicate applykeys", () => {
+		const service = makeSearchService();
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name", "rooms"] },
+					TRANSFORMATIONS: {
+						GROUP: ["name"],
+						APPLY: [{ rooms: { COUNT: "number" } }, { rooms: { COUNT: "href" } }],
+					},
+				}),
+			"Duplicate applykey in APPLY"
+		);
+	});
+
+	it("rejects empty applykeys and applykeys with underscores", () => {
+		const service = makeSearchService();
+
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name", ""] },
+					TRANSFORMATIONS: {
+						GROUP: ["name"],
+						APPLY: [{ "": { COUNT: "number" } }],
+					},
+				}),
+			"applykey cannot be empty or contain underscore"
+		);
+
+		expectInvalidQuery(
+			() =>
+				service.search("facilities", {
+					WHERE: {},
+					OPTIONS: { COLUMNS: ["name", "room_count"] },
+					TRANSFORMATIONS: {
+						GROUP: ["name"],
+						APPLY: [{ room_count: { COUNT: "number" } }],
+					},
+				}),
+			"applykey cannot be empty or contain underscore"
+		);
+	});
 });
