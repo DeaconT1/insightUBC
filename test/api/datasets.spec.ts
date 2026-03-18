@@ -537,6 +537,30 @@ describe("POST /api/v1/datasets", () => {
 		expect(job.stats.sections_seen).to.equal(0);
 	});
 
+	it("skips record when a string field has the wrong type", async () => {
+		const wrongType = {
+			name: "courses/wrong-type.json",
+			data: courseFileOneRecord({ Professor: 123 }),
+			method: 0 as const,
+		};
+		const zip = buildZip([wrongType, { name: "courses/" }]);
+
+		const postRes = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "wrong-type.zip" })
+			.expect(202);
+
+		const id = postRes.body.id as string;
+		const job = await waitForJobDone(appServer, id);
+		expect(job.status).to.equal("completed");
+		expect(job.stats.files_total).to.equal(1);
+		expect(job.stats.files_processed).to.equal(1);
+		expect(job.stats.files_skipped).to.equal(0);
+		expect(job.stats.courses_seen).to.equal(0);
+		expect(job.stats.sections_seen).to.equal(0);
+	});
+
 	it("year parsing: Section='overall' => year=1900 should be accepted (record counted)", async () => {
 		const overall = {
 			name: "courses/overall.json",

@@ -24,9 +24,7 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 }
 
 function readString(x: unknown): string | null {
-	if (typeof x === "string") return x;
-	if (typeof x === "number") return String(x);
-	return null;
+	return typeof x === "string" ? x : null;
 }
 
 function readFiniteNumber(x: unknown): number | null {
