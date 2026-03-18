@@ -6,7 +6,7 @@ import { StatusCodes } from "http-status-codes";
 import { asyncHandler } from "../util/async";
 import { HttpError } from "../util/errors";
 import { DatasetService } from "../services/DatasetService";
-import type { DatasetKind } from "../storage/schema";
+import type { DatasetKind, UploadStats } from "../storage/schema";
 
 const KB = 1024;
 const MB = KB * KB;
@@ -30,6 +30,31 @@ function formatKindExpectation(allowedKinds: DatasetKind[]): string {
 	return allowedKinds.length === 1
 		? `expected to be ${allowedKinds[0]}`
 		: `expected to be ${allowedKinds.slice(0, -1).join(", ")} or ${allowedKinds[allowedKinds.length - 1]}`;
+}
+
+function selectStatsForKind(kind: DatasetKind, stats: UploadStats): UploadStats {
+	if (kind === "course_offerings") {
+		return {
+			files_total: "files_total" in stats ? stats.files_total : 0,
+			files_processed: "files_processed" in stats ? stats.files_processed : 0,
+			files_skipped: "files_skipped" in stats ? stats.files_skipped : 0,
+			courses_seen: "courses_seen" in stats ? stats.courses_seen : 0,
+			courses_added: "courses_added" in stats ? stats.courses_added : 0,
+			courses_modified: "courses_modified" in stats ? stats.courses_modified : 0,
+			sections_seen: "sections_seen" in stats ? stats.sections_seen : 0,
+			sections_added: "sections_added" in stats ? stats.sections_added : 0,
+			sections_modified: "sections_modified" in stats ? stats.sections_modified : 0,
+		};
+	}
+
+	return {
+		buildings_seen: "buildings_seen" in stats ? stats.buildings_seen : 0,
+		buildings_added: "buildings_added" in stats ? stats.buildings_added : 0,
+		buildings_modified: "buildings_modified" in stats ? stats.buildings_modified : 0,
+		rooms_seen: "rooms_seen" in stats ? stats.rooms_seen : 0,
+		rooms_added: "rooms_added" in stats ? stats.rooms_added : 0,
+		rooms_modified: "rooms_modified" in stats ? stats.rooms_modified : 0,
+	};
 }
 
 function validateUpload(
@@ -121,7 +146,13 @@ function registerGetDataset(router: express.Router, datasetService: DatasetServi
 			}
 			const { id: jobId, status, kind, message, stats } = job;
 
-			res.status(StatusCodes.OK).json({ id: jobId, status, kind, message, stats });
+			res.status(StatusCodes.OK).json({
+				id: jobId,
+				status,
+				kind,
+				message,
+				stats: selectStatsForKind(kind, stats),
+			});
 		})
 	);
 }
