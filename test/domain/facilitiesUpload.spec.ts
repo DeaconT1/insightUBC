@@ -9,6 +9,8 @@ import {
 	findBuildingTable,
 	parseHtmlDocument,
 	processBuildingSeeds,
+	toBuildingRecord,
+	toRoomRecord,
 	type BuildingSeed,
 } from "../../src/domain/datasets/facilitiesUpload";
 
@@ -219,5 +221,54 @@ describe("facilitiesUpload", () => {
 				href: "http://example.com/details",
 			},
 		]);
+	});
+
+	it("accepts empty optional room text fields but rejects missing ids or invalid seats", () => {
+		expect(
+			toRoomRecord("DMP", {
+				number: "110",
+				seats: "120",
+				furniture: "   ",
+				type: "   ",
+				href: "",
+			})
+		).to.deep.equal({
+			id: "DMP_110",
+			building: "DMP",
+			number: "110",
+			seats: 120,
+			type: "",
+			furniture: "",
+			href: "",
+		});
+
+		expect(
+			toBuildingRecord(
+				{
+					fullname: "   ",
+					shortname: "DMP",
+					address: "6245 Agronomy Road V6T 1Z4",
+					link: "./DMP.htm",
+				},
+				49.26125,
+				-123.24807
+			)
+		).to.deep.equal({
+			id: "DMP",
+			name: "",
+			address: "6245 Agronomy Road V6T 1Z4",
+			lat: 49.26125,
+			lon: -123.24807,
+		});
+
+		expect(
+			toRoomRecord("DMP", {
+				number: "110",
+				seats: "-1",
+				furniture: "Fixed Tables/Movable Chairs",
+				type: "Tiered Large Group",
+				href: "http://example.com/dmp110",
+			})
+		).to.equal(null);
 	});
 });

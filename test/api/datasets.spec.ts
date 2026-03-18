@@ -420,6 +420,32 @@ describe("POST /api/v1/datasets", () => {
 		expect(getRes.body).to.have.property("stats");
 	});
 
+	it("GET /api/v1/datasets/:id returns only course_offerings stats keys", async () => {
+		const zip = buildZip([
+			{ name: "courses/one.json", data: courseFileOneRecord(), method: 0 as const },
+			{ name: "courses/" },
+		]);
+
+		const postRes = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "courses.zip" })
+			.expect(202);
+
+		const job = await waitForJobDone(appServer, postRes.body.id);
+		expect(job.stats).to.have.keys(
+			"files_total",
+			"files_processed",
+			"files_skipped",
+			"courses_seen",
+			"courses_added",
+			"courses_modified",
+			"sections_seen",
+			"sections_added",
+			"sections_modified"
+		);
+	});
+
 	it("GET returns 404 when id does not exist", async () => {
 		const res = await request(appServer).get("/api/v1/datasets/upload_nonexistent").expect(404);
 
@@ -807,6 +833,52 @@ describe("POST /api/v2/datasets", () => {
 		expect(job).to.have.property("status", "failed");
 		expect(job).to.have.property("kind", "facilities");
 		expect(job).to.have.property("message", "Missing index.htm file");
+	});
+
+	it("GET /api/v2/datasets/:id returns only facilities stats keys", async () => {
+		const zip = buildZip([{ name: "index.htm", data: Buffer.from("<html></html>", "utf8"), method: 0 as const }]);
+
+		const postRes = await request(appServer)
+			.post("/api/v2/datasets")
+			.field("kind", "facilities")
+			.attach("archive", zip, { filename: "facilities.zip" })
+			.expect(202);
+
+		const job = await waitForJobDoneV2(appServer, postRes.body.id);
+		expect(job.stats).to.have.keys(
+			"buildings_seen",
+			"buildings_added",
+			"buildings_modified",
+			"rooms_seen",
+			"rooms_added",
+			"rooms_modified"
+		);
+	});
+
+	it("GET /api/v2/datasets/:id returns only course_offerings stats keys for v2 course uploads", async () => {
+		const zip = buildZip([
+			{ name: "courses/one.json", data: courseFileOneRecord(), method: 0 as const },
+			{ name: "courses/" },
+		]);
+
+		const postRes = await request(appServer)
+			.post("/api/v2/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "courses.zip" })
+			.expect(202);
+
+		const job = await waitForJobDoneV2(appServer, postRes.body.id);
+		expect(job.stats).to.have.keys(
+			"files_total",
+			"files_processed",
+			"files_skipped",
+			"courses_seen",
+			"courses_added",
+			"courses_modified",
+			"sections_seen",
+			"sections_added",
+			"sections_modified"
+		);
 	});
 
 	it("uploaded facilities are immediately visible through buildings and search endpoints", async () => {
