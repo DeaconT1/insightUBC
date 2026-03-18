@@ -161,6 +161,10 @@ function resolveZipPath(href: string): string {
 	return path.posix.normalize(withoutLeadingDots.replace(/^\/+/, ""));
 }
 
+function isSupportedHtmlPath(href: string): boolean {
+	return resolveZipPath(href).endsWith(".htm");
+}
+
 export function extractBuildingsFromTable(table: unknown): BuildingSeed[] {
 	const rows = findElements(table as HtmlNode, (node) => isElement(node, "tr"));
 	const buildings: BuildingSeed[] = [];
@@ -179,13 +183,15 @@ export function extractBuildingsFromTable(table: unknown): BuildingSeed[] {
 		const address = normalizeText(getTextContent(addressCell));
 		const link = normalizeText(getAttr(anchor, "href") ?? "");
 
-		if (!shortname) continue;
+		if (!shortname || !isSupportedHtmlPath(link)) continue;
 		buildings.push({ fullname, shortname, address, link });
 	}
 	return buildings;
 }
 
 export async function extractRoomsForBuilding(zip: JSZip, link: string): Promise<RoomSeed[]> {
+	if (!isSupportedHtmlPath(link)) return [];
+
 	const file = zip.file(resolveZipPath(link));
 	if (!file) return [];
 

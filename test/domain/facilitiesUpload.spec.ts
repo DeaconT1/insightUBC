@@ -52,6 +52,36 @@ describe("facilitiesUpload", () => {
 		]);
 	});
 
+	it("skips building rows whose href does not point to a .htm file", () => {
+		const html = `
+			<html lang="en"><body>
+				<table class="views-table">
+					<tr>
+						<td class="views-field-title"><a href="discover.html">HTML Building</a></td>
+						<td class="views-field-field-building-code">BAD</td>
+						<td class="views-field-field-building-address">123 Test Road</td>
+					</tr>
+					<tr>
+						<td class="views-field-title"><a href="./discover.htm">HTM Building</a></td>
+						<td class="views-field-field-building-code">GOOD</td>
+						<td class="views-field-field-building-address">6245 Agronomy Road V6T 1Z4</td>
+					</tr>
+				</table>
+			</body></html>
+		`;
+
+		const table = findBuildingTable(parseHtmlDocument(html));
+		expect(table).to.not.equal(undefined);
+		expect(extractBuildingsFromTable(table)).to.deep.equal([
+			{
+				fullname: "HTM Building",
+				shortname: "GOOD",
+				address: "6245 Agronomy Road V6T 1Z4",
+				link: "./discover.htm",
+			},
+		]);
+	});
+
 	it("limits geolocation request concurrency while processing buildings", async () => {
 		const zip = new JSZip();
 		const buildings: BuildingSeed[] = Array.from({ length: 20 }, (_value, index) => ({
