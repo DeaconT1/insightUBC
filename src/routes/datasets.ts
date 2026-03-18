@@ -22,9 +22,8 @@ const upload = multer({
 type DatasetUploadBody = { kind?: unknown };
 type DatasetsRouterOptions = { allowedKinds: DatasetKind[] };
 
-function readKind(req: Request): string | undefined {
-	const v = (req.body as DatasetUploadBody | undefined)?.kind;
-	return typeof v === "string" ? v : undefined;
+function readKind(req: Request): unknown {
+	return (req.body as DatasetUploadBody | undefined)?.kind;
 }
 
 function formatKindExpectation(allowedKinds: DatasetKind[]): string {
@@ -34,14 +33,14 @@ function formatKindExpectation(allowedKinds: DatasetKind[]): string {
 }
 
 function validateUpload(
-	kind: string | undefined,
+	kind: unknown,
 	file: Express.Multer.File | undefined,
 	allowedKinds: DatasetKind[]
-): void {
+): DatasetKind {
 	const fields: Record<string, string> = {};
 	if (kind === undefined) {
 		fields.kind = "required but missing";
-	} else if (!allowedKinds.includes(kind as DatasetKind)) {
+	} else if (typeof kind !== "string" || !allowedKinds.includes(kind as DatasetKind)) {
 		fields.kind = formatKindExpectation(allowedKinds);
 	}
 	if (!file) {
@@ -53,6 +52,8 @@ function validateUpload(
 	if (Object.keys(fields).length > 0) {
 		throw new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, { error: "Validation failed", fields });
 	}
+
+	return kind as DatasetKind;
 }
 
 function makeUploadArchiveMiddleware(
@@ -65,7 +66,7 @@ function makeUploadArchiveMiddleware(
 				const kind = readKind(req);
 				if (kind === undefined) {
 					fields.kind = "required but missing";
-				} else if (!allowedKinds.includes(kind as DatasetKind)) {
+				} else if (typeof kind !== "string" || !allowedKinds.includes(kind as DatasetKind)) {
 					fields.kind = formatKindExpectation(allowedKinds);
 				}
 
@@ -94,12 +95,12 @@ function registerPostDataset(
 		"/",
 		uploadArchive,
 		asyncHandler(async (req: Request, res: Response): Promise<void> => {
-			const kind = readKind(req);
+			const rawKind = readKind(req);
 			const file = req.file;
 
-			validateUpload(kind, file, options.allowedKinds);
+			const kind = validateUpload(rawKind, file, options.allowedKinds);
 
-			const created = await datasetService.createUpload(kind as DatasetKind, file!.buffer);
+			const created = await datasetService.createUpload(kind, file!.buffer);
 			res.status(StatusCodes.ACCEPTED).json(created);
 		})
 	);

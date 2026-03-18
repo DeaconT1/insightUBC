@@ -25,6 +25,7 @@ export interface BuildingService {
 	deleteBuilding(id: string): Promise<(Building & { deletedRooms: number }) | null>;
 	getAllBuildings(): Promise<Building[]>;
 	getAllRoomsByBuilding(): Promise<StoredRoomsByBuilding>;
+	replaceAllBuildingsAndRooms(buildings: Building[], roomsByBuilding: StoredRoomsByBuilding): Promise<void>;
 }
 
 export class EmptyBuildingService implements BuildingService {
@@ -137,5 +138,24 @@ export class EmptyBuildingService implements BuildingService {
 			out[buildingId] = rooms.map((room) => ({ ...room }));
 		}
 		return out;
+	}
+
+	public async replaceAllBuildingsAndRooms(
+		buildings: Building[],
+		roomsByBuilding: StoredRoomsByBuilding
+	): Promise<void> {
+		this.buildings.clear();
+		this.roomsByBuilding.clear();
+
+		for (const building of buildings) {
+			this.buildings.set(building.id, { ...building });
+		}
+
+		for (const [buildingId, rooms] of Object.entries(roomsByBuilding)) {
+			this.roomsByBuilding.set(
+				buildingId,
+				rooms.map((room) => ({ ...room }))
+			);
+		}
 	}
 }

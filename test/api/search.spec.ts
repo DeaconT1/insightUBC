@@ -87,20 +87,20 @@ describe("POST /api/v1/search", () => {
 
 		expect(res.body).to.deep.equal({
 			error: "Validation failed",
-			fields: { query: "required but missing" },
+			fields: { query: "expected an object" },
 		});
 	});
 
 	it("422 when query is null", async (): Promise<void> => {
 		const res = await request(app).post("/api/v1/search").send({ kind: "course_offerings", query: null }).expect(422);
 
-		expect(res.body.fields.query).to.equal("required but missing");
+		expect(res.body.fields.query).to.equal("expected an object");
 	});
 
 	it("422 when query is array", async (): Promise<void> => {
 		const res = await request(app).post("/api/v1/search").send({ kind: "course_offerings", query: [] }).expect(422);
 
-		expect(res.body.fields.query).to.equal("required but missing");
+		expect(res.body.fields.query).to.equal("expected an object");
 	});
 
 	it("422 when kind is empty string", async (): Promise<void> => {
@@ -124,6 +124,18 @@ describe("POST /api/v1/search", () => {
 	it("422 response has only error and fields (no extra top-level keys)", async (): Promise<void> => {
 		const res = await request(app).post("/api/v1/search").send({}).expect(422);
 		expect(res.body).to.have.keys("error", "fields");
+	});
+
+	it("422 on /api/v2/search when kind is invalid for the v2 enum", async (): Promise<void> => {
+		const res = await request(app)
+			.post("/api/v2/search")
+			.send({ kind: "sections", query: { WHERE: {}, OPTIONS: { COLUMNS: ["dept"] } } })
+			.expect(422);
+
+		expect(res.body).to.deep.equal({
+			error: "Validation failed",
+			fields: { kind: "expected to be course_offerings or facilities" },
+		});
 	});
 
 	// -------------------------
@@ -313,6 +325,15 @@ describe("POST /api/v1/search", () => {
 		const res = await request(app)
 			.post("/api/v1/search")
 			.send({ kind: "course_offerings", query: { WHERE: {}, OPTIONS: { COLUMNS: ["dept"] } } })
+			.expect(200);
+
+		expect(res.body).to.be.an("array");
+	});
+
+	it("200 /api/v2/search accepts facilities queries", async (): Promise<void> => {
+		const res = await request(app)
+			.post("/api/v2/search")
+			.send({ kind: "facilities", query: { WHERE: {}, OPTIONS: { COLUMNS: ["name"] } } })
 			.expect(200);
 
 		expect(res.body).to.be.an("array");

@@ -19,6 +19,20 @@ function formatKindExpectation(allowedKinds: DatasetKind[]): string {
 		: `expected to be ${allowedKinds.slice(0, -1).join(", ")} or ${allowedKinds[allowedKinds.length - 1]}`;
 }
 
+function validateQueryField(fields: Record<string, string>, query: unknown): query is Record<string, unknown> {
+	if (query === undefined) {
+		fields.query = "required but missing";
+		return false;
+	}
+
+	if (!isPlainObject(query)) {
+		fields.query = "expected an object";
+		return false;
+	}
+
+	return true;
+}
+
 function validateBody(
 	raw: unknown,
 	allowedKinds: DatasetKind[]
@@ -32,9 +46,7 @@ function validateBody(
 		fields.kind = formatKindExpectation(allowedKinds);
 	}
 
-	if (!isPlainObject(body.query)) {
-		fields.query = "required but missing";
-	}
+	validateQueryField(fields, body.query);
 
 	if (Object.keys(fields).length > 0) {
 		throw new HttpError(StatusCodes.UNPROCESSABLE_ENTITY, { error: "Validation failed", fields });

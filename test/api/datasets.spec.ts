@@ -1,6 +1,7 @@
 // test/api/datasets.spec.ts
 // test/api/datasets.spec.ts
 import { expect } from "chai";
+import { EventEmitter } from "events";
 import request from "supertest";
 import fs from "fs/promises";
 import os from "os";
@@ -8,6 +9,8 @@ import path from "path";
 import { deflateRawSync } from "zlib";
 
 import { createApp } from "../../src/App";
+
+const http = require("http") as typeof import("http");
 
 const ACCEPTED_MESSAGE = "Dataset accepted for processing";
 const PROCESSING_MESSAGE = "Processing in progress";
@@ -179,6 +182,38 @@ async function waitForJobDone(appServer: any, id: string, timeoutMs = 800, inter
 					if (Date.now() - started >= timeoutMs) {
 						clearInterval(timer);
 						resolve(job); // give last snapshot for debugging
+					}
+				})
+				.catch((err) => {
+					clearInterval(timer);
+					reject(err);
+				});
+		}, intervalMs);
+	});
+}
+
+async function requestGetJobV2(appServer: any, id: string): Promise<any> {
+	return request(appServer)
+		.get(`/api/v2/datasets/${id}`)
+		.then((r) => r.body);
+}
+
+async function waitForJobDoneV2(appServer: any, id: string, timeoutMs = 800, intervalMs = 10): Promise<any> {
+	return new Promise((resolve, reject) => {
+		const started = Date.now();
+
+		const timer = setInterval(() => {
+			void requestGetJobV2(appServer, id)
+				.then((job) => {
+					if (job?.status && job.status !== "processing") {
+						clearInterval(timer);
+						resolve(job);
+						return;
+					}
+
+					if (Date.now() - started >= timeoutMs) {
+						clearInterval(timer);
+						resolve(job);
 					}
 				})
 				.catch((err) => {
@@ -677,5 +712,208 @@ describe("POST /api/v1/datasets", () => {
 			year: 2024,
 			avg: 88.5,
 		});
+	});
+});
+
+describe("POST /api/v2/datasets", () => {
+	let datadir: string;
+	let appServer: any;
+
+	beforeEach(async () => {
+		datadir = await fs.mkdtemp(path.join(os.tmpdir(), "insightubc-test-v2-"));
+		appServer = await createApp({ datadir });
+	});
+
+	afterEach(async () => {
+		await fs.rm(datadir, { recursive: true, force: true });
+	});
+
+	it("422 when kind is invalid for the v2 enum", async () => {
+		const res = await request(appServer)
+			.post("/api/v2/datasets")
+			.field("kind", "sections")
+			.attach("archive", Buffer.from("not empty"), { filename: "x.zip" })
+			.expect(422);
+
+		expect(res.body).to.deep.equal({
+			error: "Validation failed",
+			fields: {
+				kind: "expected to be course_offerings or facilities",
+			},
+		});
+	});
+
+	it("202 accepts facilities uploads and returns the v2 response shape", async () => {
+		const zip = buildZip([{ name: "index.htm", data: Buffer.from("<html></html>", "utf8"), method: 0 as const }]);
+		const res = await request(appServer)
+			.post("/api/v2/datasets")
+			.field("kind", "facilities")
+			.attach("archive", zip, { filename: "facilities.zip" })
+			.expect(202);
+
+		expect(res.body).to.have.keys("id", "status", "kind", "message");
+		expect(res.body.status).to.equal("processing");
+		expect(res.body.kind).to.equal("facilities");
+		expect(res.body.message).to.equal(ACCEPTED_MESSAGE);
+	});
+
+	it("POST /api/v2/datasets accepts invalid facilities zip and the job later fails asynchronously", async () => {
+		const postRes = await request(appServer)
+			.post("/api/v2/datasets")
+			.field("kind", "facilities")
+			.attach("archive", Buffer.from("definitely not a zip"), { filename: "bad.zip" })
+			.expect(202);
+
+		const job = await waitForJobDoneV2(appServer, postRes.body.id);
+		expect(job).to.have.property("status", "failed");
+		expect(job).to.have.property("kind", "facilities");
+		expect(job).to.have.property("message", FAILED_ZIP_MESSAGE);
+	});
+
+	it("POST /api/v2/datasets accepts facilities zip without index and the job later fails asynchronously", async () => {
+		const zip = buildZip([{ name: "rooms/one.htm", data: Buffer.from("<html></html>", "utf8"), method: 0 as const }]);
+
+		const postRes = await request(appServer)
+			.post("/api/v2/datasets")
+			.field("kind", "facilities")
+			.attach("archive", zip, { filename: "missing-index.zip" })
+			.expect(202);
+
+		const job = await waitForJobDoneV2(appServer, postRes.body.id);
+		expect(job).to.have.property("status", "failed");
+		expect(job).to.have.property("kind", "facilities");
+		expect(job).to.have.property("message", "Missing index.htm file");
+	});
+
+	it("uploaded facilities are immediately visible through buildings and search endpoints", async () => {
+		const originalGet = http.get;
+		(http as { get: typeof http.get }).get = ((...args: unknown[]) => {
+			const callback = args[1] as ((res: unknown) => void) | undefined;
+			const req = new EventEmitter() as EventEmitter & {
+				destroy: () => void;
+				setTimeout: (timeout: number, onTimeout: () => void) => EventEmitter;
+			};
+			req.destroy = (): void => undefined;
+			req.setTimeout = (_timeout: number, _onTimeout: () => void): EventEmitter => req;
+
+			const res = new EventEmitter() as EventEmitter & {
+				statusCode: number;
+				setEncoding: (encoding: string) => void;
+			};
+			res.statusCode = 200;
+			res.setEncoding = (_encoding: string): void => undefined;
+
+			setTimeout(() => {
+				if (callback) callback(res);
+				res.emit("data", JSON.stringify({ lat: 49.26125, lon: -123.24807 }));
+				res.emit("end");
+			}, 0);
+
+			return req as unknown as import("http").ClientRequest;
+		}) as typeof http.get;
+
+		try {
+			const zip = buildZip([
+				{
+					name: "index.htm",
+					data: Buffer.from(
+						`
+							<html lang="en"><body>
+								<table class="views-table">
+									<tr>
+										<td class="views-field-title">
+											<a href="./campus/DMP.htm">Hugh Dempster Pavilion</a>
+										</td>
+										<td class="views-field-field-building-code">DMP</td>
+										<td class="views-field-field-building-address">6245 Agronomy Road V6T 1Z4</td>
+									</tr>
+								</table>
+							</body></html>
+						`,
+						"utf8"
+					),
+					method: 0 as const,
+				},
+				{
+					name: "campus/DMP.htm",
+					data: Buffer.from(
+						`
+							<html lang="en"><body>
+								<table class="views-table">
+									<tr>
+										<td class="views-field-field-room-number"><a href="http://example.com/room-page">110</a></td>
+										<td class="views-field-field-room-capacity">120</td>
+										<td class="views-field-field-room-furniture">Fixed Tables/Movable Chairs</td>
+										<td class="views-field-field-room-type">Tiered Large Group</td>
+										<td class="views-field-nothing"><a href="http://example.com/dmp110">Room details</a></td>
+									</tr>
+								</table>
+							</body></html>
+						`,
+						"utf8"
+					),
+					method: 0 as const,
+				},
+			]);
+
+			const postRes = await request(appServer)
+				.post("/api/v2/datasets")
+				.field("kind", "facilities")
+				.attach("archive", zip, { filename: "facilities.zip" })
+				.expect(202);
+
+			const job = await waitForJobDoneV2(appServer, postRes.body.id);
+			expect(job).to.have.property("status", "completed");
+
+			const buildingsRes = await request(appServer).get("/api/v2/buildings").expect(200);
+			expect(buildingsRes.body.items).to.deep.include({
+				id: "DMP",
+				name: "Hugh Dempster Pavilion",
+				address: "6245 Agronomy Road V6T 1Z4",
+				lat: 49.26125,
+				lon: -123.24807,
+				links: {
+					self: "/api/v2/buildings/DMP",
+					rooms: "/api/v2/buildings/DMP/rooms",
+				},
+			});
+
+			const roomsRes = await request(appServer).get("/api/v2/buildings/DMP/rooms").expect(200);
+			expect(roomsRes.body.items).to.deep.include({
+				id: "DMP_110",
+				building: "DMP",
+				number: "110",
+				seats: 120,
+				type: "Tiered Large Group",
+				furniture: "Fixed Tables/Movable Chairs",
+				href: "http://example.com/dmp110",
+				links: {
+					self: "/api/v2/buildings/DMP/rooms/DMP_110",
+					building: "/api/v2/buildings/DMP",
+				},
+			});
+
+			const searchRes = await request(appServer)
+				.post("/api/v2/search")
+				.send({
+					kind: "facilities",
+					query: {
+						WHERE: { IS: { building: "DMP" } },
+						OPTIONS: { COLUMNS: ["name", "building", "number", "seats"] },
+					},
+				})
+				.expect(200);
+
+			expect(searchRes.body).to.deep.equal([
+				{
+					name: "Hugh Dempster Pavilion",
+					building: "DMP",
+					number: "110",
+					seats: 120,
+				},
+			]);
+		} finally {
+			(http as { get: typeof http.get }).get = originalGet;
+		}
 	});
 });
