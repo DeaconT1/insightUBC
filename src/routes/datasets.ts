@@ -8,15 +8,8 @@ import { HttpError } from "../util/errors";
 import { DatasetService } from "../services/DatasetService";
 import type { DatasetKind, UploadStats } from "../storage/schema";
 
-const KB = 1024;
-const MB = KB * KB;
-
-const MAX_UPLOAD_SIZE_MB = 50;
-const MAX_FILE_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * MB;
-
 const upload = multer({
 	storage: multer.memoryStorage(),
-	limits: { fileSize: MAX_FILE_SIZE_BYTES },
 });
 
 type DatasetUploadBody = { kind?: unknown };
