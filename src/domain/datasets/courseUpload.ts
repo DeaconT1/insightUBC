@@ -39,9 +39,7 @@ function parseIntegerString(raw: string): number | null {
 }
 
 export function listCourseFiles(zip: JSZip): string[] {
-	return Object.keys(zip.files).filter(
-		(entryName) => entryName.startsWith("courses/") && !zip.files[entryName].dir && entryName.split("/").length === 2
-	);
+	return Object.keys(zip.files).filter((entryName) => entryName.startsWith("courses/") && !zip.files[entryName].dir);
 }
 
 function tryExtractOffering(x: unknown): Offering | null {

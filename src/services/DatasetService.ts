@@ -88,7 +88,9 @@ export class DatasetService {
 		};
 
 		await this.store.putUpload(job);
-		void this.processUpload(job, archive);
+		setImmediate(() => {
+			void this.processUpload(job, archive);
+		});
 
 		return { id, status: "processing", kind, message: MESSAGE_ACCEPTED };
 	}

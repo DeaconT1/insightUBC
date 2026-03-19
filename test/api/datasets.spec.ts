@@ -672,6 +672,48 @@ describe("POST /api/v1/datasets", () => {
 		expect(job.stats.sections_seen).to.equal(1);
 	});
 
+	it("processes course files nested under subdirectories inside courses/", async () => {
+		const nestedCourseFile = {
+			name: "courses/2024/term1/offering.json",
+			data: courseFileOneRecord({
+				id: "nested_001",
+				Subject: "stat",
+				Course: "200",
+				Title: "Nested Data",
+			}),
+			method: 0 as const,
+		};
+		const zip = buildZip([
+			nestedCourseFile,
+			{ name: "courses/" },
+			{ name: "courses/2024/" },
+			{ name: "courses/2024/term1/" },
+		]);
+
+		const postRes = await request(appServer)
+			.post("/api/v1/datasets")
+			.field("kind", "course_offerings")
+			.attach("archive", zip, { filename: "nested-courses.zip" })
+			.expect(202);
+
+		const id = postRes.body.id as string;
+		const job = await waitForJobDone(appServer, id);
+		expect(job.status).to.equal("completed");
+		expect(job.stats.files_total).to.equal(1);
+		expect(job.stats.files_processed).to.equal(1);
+		expect(job.stats.files_skipped).to.equal(0);
+		expect(job.stats.courses_seen).to.equal(1);
+		expect(job.stats.sections_seen).to.equal(1);
+
+		const courseRes = await request(appServer).get("/api/v1/courses/stat200").expect(200);
+		expect(courseRes.body).to.deep.include({
+			id: "stat200",
+			title: "Nested Data",
+			dept: "stat",
+			code: "200",
+		});
+	});
+
 	// -------------------------
 	// Integration: upload -> courses/sections/search
 	// -------------------------
