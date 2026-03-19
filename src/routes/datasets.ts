@@ -41,10 +41,8 @@ function selectStatsForKind(kind: DatasetKind, stats: UploadStats): UploadStats 
 	}
 
 	return {
-		buildings_seen: "buildings_seen" in stats ? stats.buildings_seen : 0,
 		buildings_added: "buildings_added" in stats ? stats.buildings_added : 0,
 		buildings_modified: "buildings_modified" in stats ? stats.buildings_modified : 0,
-		rooms_seen: "rooms_seen" in stats ? stats.rooms_seen : 0,
 		rooms_added: "rooms_added" in stats ? stats.rooms_added : 0,
 		rooms_modified: "rooms_modified" in stats ? stats.rooms_modified : 0,
 	};

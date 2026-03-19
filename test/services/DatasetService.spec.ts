@@ -66,10 +66,8 @@ describe("DatasetService v2 uploads", () => {
 		expect(job.kind).to.equal("facilities");
 		expect(job.message).to.equal("No building table found in index.htm");
 		expect(job.stats).to.deep.equal({
-			buildings_seen: 0,
 			buildings_added: 0,
 			buildings_modified: 0,
-			rooms_seen: 0,
 			rooms_added: 0,
 			rooms_modified: 0,
 		});
@@ -93,10 +91,8 @@ describe("DatasetService v2 uploads", () => {
 		expect(job.kind).to.equal("facilities");
 		expect(job.message).to.equal("index.htm could not be parsed");
 		expect(job.stats).to.deep.equal({
-			buildings_seen: 0,
 			buildings_added: 0,
 			buildings_modified: 0,
-			rooms_seen: 0,
 			rooms_added: 0,
 			rooms_modified: 0,
 		});
@@ -139,10 +135,8 @@ describe("DatasetService v2 uploads", () => {
 		expect(job.kind).to.equal("facilities");
 		expect(job.message).to.equal("Dataset processing complete");
 		expect(job.stats).to.deep.equal({
-			buildings_seen: 0,
 			buildings_added: 0,
 			buildings_modified: 0,
-			rooms_seen: 0,
 			rooms_added: 0,
 			rooms_modified: 0,
 		});

@@ -887,14 +887,7 @@ describe("POST /api/v2/datasets", () => {
 			.expect(202);
 
 		const job = await waitForJobDoneV2(appServer, postRes.body.id);
-		expect(job.stats).to.have.keys(
-			"buildings_seen",
-			"buildings_added",
-			"buildings_modified",
-			"rooms_seen",
-			"rooms_added",
-			"rooms_modified"
-		);
+		expect(job.stats).to.have.keys("buildings_added", "buildings_modified", "rooms_added", "rooms_modified");
 	});
 
 	it("GET /api/v2/datasets/:id returns only course_offerings stats keys for v2 course uploads", async () => {

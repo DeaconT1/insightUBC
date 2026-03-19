@@ -28,7 +28,7 @@ export function emptyCourseOfferingsStats(): CourseOfferingsUploadStats {
 	};
 }
 
-export interface FacilitiesUploadStats {
+export interface FacilitiesWorkStats {
 	buildings_seen: number;
 	buildings_added: number;
 	buildings_modified: number;
@@ -37,7 +37,14 @@ export interface FacilitiesUploadStats {
 	rooms_modified: number;
 }
 
-export function emptyFacilitiesStats(): FacilitiesUploadStats {
+export interface FacilitiesUploadStats {
+	buildings_added: number;
+	buildings_modified: number;
+	rooms_added: number;
+	rooms_modified: number;
+}
+
+export function emptyFacilitiesWorkStats(): FacilitiesWorkStats {
 	return {
 		buildings_seen: 0,
 		buildings_added: 0,
@@ -45,6 +52,15 @@ export function emptyFacilitiesStats(): FacilitiesUploadStats {
 		rooms_seen: 0,
 		rooms_added: 0,
 		rooms_modified: 0,
+	};
+}
+
+export function toFacilitiesUploadStats(stats: FacilitiesWorkStats): FacilitiesUploadStats {
+	return {
+		buildings_added: stats.buildings_added,
+		buildings_modified: stats.buildings_modified,
+		rooms_added: stats.rooms_added,
+		rooms_modified: stats.rooms_modified,
 	};
 }
 

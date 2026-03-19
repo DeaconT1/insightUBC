@@ -22,15 +22,17 @@ import { hasRootCoursesDirectory, tryLoadZip, type DatasetFatalMessage } from ".
 import type { DiskStore } from "../storage/DiskStore";
 import {
 	emptyCourseOfferingsStats,
-	emptyFacilitiesStats,
+	emptyFacilitiesWorkStats,
 	type CourseOfferingsUploadStats,
 	type DatasetKind,
 	type FacilitiesUploadStats,
+	type FacilitiesWorkStats,
 	type StoredBuilding,
 	type StoredRoom,
 	type StoredRoomsByBuilding,
 	type UploadJob,
 	type UploadStats,
+	toFacilitiesUploadStats,
 } from "../storage/schema";
 
 export interface CreateUploadResponse {
@@ -58,7 +60,9 @@ type FacilitiesState = {
 };
 
 function emptyStatsForKind(kind: DatasetKind): UploadStats {
-	return kind === "course_offerings" ? emptyCourseOfferingsStats() : emptyFacilitiesStats();
+	return kind === "course_offerings"
+		? emptyCourseOfferingsStats()
+		: toFacilitiesUploadStats(emptyFacilitiesWorkStats());
 }
 
 export class DatasetService {
@@ -159,7 +163,7 @@ export class DatasetService {
 	}
 
 	private async upsertFacilities(zip: JSZip, buildings: BuildingSeed[]): Promise<FacilitiesUploadStats> {
-		const stats = emptyFacilitiesStats();
+		const stats = emptyFacilitiesWorkStats();
 		const { existingBuildings, nextRoomsByBuilding } = await this.loadFacilitiesState();
 		const processedBuildings = await processBuildingSeeds(zip, buildings);
 
@@ -168,7 +172,7 @@ export class DatasetService {
 		}
 
 		await this.persistFacilitiesState(existingBuildings, nextRoomsByBuilding);
-		return stats;
+		return toFacilitiesUploadStats(stats);
 	}
 
 	private async loadFacilitiesState(): Promise<FacilitiesState> {
@@ -186,7 +190,7 @@ export class DatasetService {
 	}
 
 	private mergeProcessedFacility(
-		stats: FacilitiesUploadStats,
+		stats: FacilitiesWorkStats,
 		existingBuildings: Map<string, StoredBuilding>,
 		nextRoomsByBuilding: RoomsMapByBuilding,
 		processed: ProcessedBuilding
@@ -204,7 +208,7 @@ export class DatasetService {
 	}
 
 	private mergeFacilityRooms(
-		stats: FacilitiesUploadStats,
+		stats: FacilitiesWorkStats,
 		roomMap: Map<string, StoredRoom>,
 		buildingId: string,
 		roomSeeds: ProcessedBuilding["rooms"]
@@ -222,7 +226,7 @@ export class DatasetService {
 	}
 
 	private mergeFacilityBuilding(
-		stats: FacilitiesUploadStats,
+		stats: FacilitiesWorkStats,
 		existingBuildings: Map<string, StoredBuilding>,
 		buildingRecord: StoredBuilding
 	): void {
