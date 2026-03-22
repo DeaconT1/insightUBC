@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-paper: #f4efe7;
+  --bg-inkwash: #eef4f3;
+  --ink-strong: #18273a;
+  --ink-soft: #5d6b7a;
+  --accent-teal: #278992;
+  --accent-teal-deep: #195d64;
+  --accent-copper: #d36e4a;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-body: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
 html,
 body,
 #app {
@@ -11,6 +23,10 @@ body,
 body {
   margin: 0;
   min-width: 320px;
-  background: #f9fafb;
-  color: #111827;
+  background:
+    radial-gradient(circle at top, rgba(39, 137, 146, 0.11), transparent 30%),
+    linear-gradient(180deg, var(--bg-paper), var(--bg-inkwash));
+  color: var(--ink-strong);
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
 }

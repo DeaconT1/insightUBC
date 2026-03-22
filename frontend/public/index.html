@@ -1,13 +1,27 @@
 <!doctype html>
-<html>
+<html lang="en">
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=utf-8" />
-		<title>310 Frontend</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>InsightUBC Frontend</title>
 		<link href="/style.css" rel="stylesheet" />
 	</head>
 	<body>
-		<button id="click-me-button" class="button">Click to get server status!</button>
-
-		<script type="text/javascript" src="/frontend.js"></script>
+		<main class="landing">
+			<section class="landing-card">
+				<p class="eyebrow">InsightUBC</p>
+				<h1>Frontend Build Not Found</h1>
+				<p>
+					The Vue dashboard lives in the Vite app under <code>frontend/</code>. To launch the full graded
+					experience with bundled demo data, run:
+				</p>
+				<pre><code>cd frontend
+yarn demo</code></pre>
+				<p>
+					If you want the backend to serve the built dashboard directly, run <code>cd frontend && yarn build</code>
+					first, then start the backend.
+				</p>
+			</section>
+		</main>
 	</body>
 </html>
