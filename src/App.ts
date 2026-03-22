@@ -1,5 +1,7 @@
 // src/App.ts
 import * as fs from "fs/promises";
+import { existsSync } from "fs";
+import path from "path";
 import express = require("express");
 import cors = require("cors");
 import { StatusCodes } from "http-status-codes";
@@ -126,7 +128,9 @@ async function hydrateResources(
 }
 
 function registerBaseMiddleware(app: Application): void {
-	app.use(express.static("frontend/public"));
+	const frontendDist = path.resolve("frontend/dist");
+	const frontendPublic = path.resolve("frontend/public");
+	app.use(express.static(existsSync(frontendDist) ? frontendDist : frontendPublic));
 	app.use(express.json());
 	app.use(express.raw({ type: "application/*", limit: "10mb" }));
 	app.use(cors());
