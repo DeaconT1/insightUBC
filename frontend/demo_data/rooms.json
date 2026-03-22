@@ -1,0 +1,3396 @@
+{
+  "ACU": [],
+  "ALRD": [
+    {
+      "id": "ALRD_105",
+      "building": "ALRD",
+      "number": "105",
+      "seats": 94,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ALRD-105"
+    },
+    {
+      "id": "ALRD_112",
+      "building": "ALRD",
+      "number": "112",
+      "seats": 20,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ALRD-112"
+    },
+    {
+      "id": "ALRD_113",
+      "building": "ALRD",
+      "number": "113",
+      "seats": 20,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ALRD-113"
+    },
+    {
+      "id": "ALRD_121",
+      "building": "ALRD",
+      "number": "121",
+      "seats": 50,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ALRD-121"
+    },
+    {
+      "id": "ALRD_B101",
+      "building": "ALRD",
+      "number": "B101",
+      "seats": 44,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ALRD-B101"
+    }
+  ],
+  "ANSO": [
+    {
+      "id": "ANSO_202",
+      "building": "ANSO",
+      "number": "202",
+      "seats": 26,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANSO-202"
+    },
+    {
+      "id": "ANSO_203",
+      "building": "ANSO",
+      "number": "203",
+      "seats": 33,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANSO-203"
+    },
+    {
+      "id": "ANSO_205",
+      "building": "ANSO",
+      "number": "205",
+      "seats": 37,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANSO-205"
+    },
+    {
+      "id": "ANSO_207",
+      "building": "ANSO",
+      "number": "207",
+      "seats": 90,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Moveable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANSO-207"
+    }
+  ],
+  "AERL": [
+    {
+      "id": "AERL_120",
+      "building": "AERL",
+      "number": "120",
+      "seats": 144,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/AERL-120"
+    }
+  ],
+  "ACEN": [],
+  "AAC": [],
+  "AUDI": [],
+  "AUDX": [
+    {
+      "id": "AUDX_142",
+      "building": "AUDX",
+      "number": "142",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/AUDX-142"
+    },
+    {
+      "id": "AUDX_157",
+      "building": "AUDX",
+      "number": "157",
+      "seats": 21,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/AUDX-157"
+    }
+  ],
+  "BINN": [],
+  "BIOL": [
+    {
+      "id": "BIOL_1503",
+      "building": "BIOL",
+      "number": "1503",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BIOL-1503"
+    },
+    {
+      "id": "BIOL_2000",
+      "building": "BIOL",
+      "number": "2000",
+      "seats": 228,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BIOL-2000"
+    },
+    {
+      "id": "BIOL_2200",
+      "building": "BIOL",
+      "number": "2200",
+      "seats": 76,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BIOL-2200"
+    },
+    {
+      "id": "BIOL_2519",
+      "building": "BIOL",
+      "number": "2519",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BIOL-2519"
+    }
+  ],
+  "BRKX": [
+    {
+      "id": "BRKX_2365",
+      "building": "BRKX",
+      "number": "2365",
+      "seats": 70,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BRKX-2365"
+    },
+    {
+      "id": "BRKX_2367",
+      "building": "BRKX",
+      "number": "2367",
+      "seats": 24,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BRKX-2367"
+    }
+  ],
+  "BUCH": [
+    {
+      "id": "BUCH_A101",
+      "building": "BUCH",
+      "number": "A101",
+      "seats": 275,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-A101"
+    },
+    {
+      "id": "BUCH_A102",
+      "building": "BUCH",
+      "number": "A102",
+      "seats": 150,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-A102"
+    },
+    {
+      "id": "BUCH_A103",
+      "building": "BUCH",
+      "number": "A103",
+      "seats": 131,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-A103"
+    },
+    {
+      "id": "BUCH_A104",
+      "building": "BUCH",
+      "number": "A104",
+      "seats": 150,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-A104"
+    },
+    {
+      "id": "BUCH_A201",
+      "building": "BUCH",
+      "number": "A201",
+      "seats": 181,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-A201"
+    },
+    {
+      "id": "BUCH_A202",
+      "building": "BUCH",
+      "number": "A202",
+      "seats": 108,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-A202"
+    },
+    {
+      "id": "BUCH_A203",
+      "building": "BUCH",
+      "number": "A203",
+      "seats": 108,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-A203"
+    },
+    {
+      "id": "BUCH_B141",
+      "building": "BUCH",
+      "number": "B141",
+      "seats": 42,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B141"
+    },
+    {
+      "id": "BUCH_B142",
+      "building": "BUCH",
+      "number": "B142",
+      "seats": 26,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B142"
+    },
+    {
+      "id": "BUCH_B208",
+      "building": "BUCH",
+      "number": "B208",
+      "seats": 56,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Moveable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B208"
+    },
+    {
+      "id": "BUCH_B209",
+      "building": "BUCH",
+      "number": "B209",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B209"
+    },
+    {
+      "id": "BUCH_B210",
+      "building": "BUCH",
+      "number": "B210",
+      "seats": 48,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B210"
+    },
+    {
+      "id": "BUCH_B211",
+      "building": "BUCH",
+      "number": "B211",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B211"
+    },
+    {
+      "id": "BUCH_B213",
+      "building": "BUCH",
+      "number": "B213",
+      "seats": 78,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B213"
+    },
+    {
+      "id": "BUCH_B215",
+      "building": "BUCH",
+      "number": "B215",
+      "seats": 78,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Moveable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B215"
+    },
+    {
+      "id": "BUCH_B216",
+      "building": "BUCH",
+      "number": "B216",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B216"
+    },
+    {
+      "id": "BUCH_B218",
+      "building": "BUCH",
+      "number": "B218",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B218"
+    },
+    {
+      "id": "BUCH_B219",
+      "building": "BUCH",
+      "number": "B219",
+      "seats": 24,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B219"
+    },
+    {
+      "id": "BUCH_B302",
+      "building": "BUCH",
+      "number": "B302",
+      "seats": 32,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B302"
+    },
+    {
+      "id": "BUCH_B303",
+      "building": "BUCH",
+      "number": "B303",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B303"
+    },
+    {
+      "id": "BUCH_B304",
+      "building": "BUCH",
+      "number": "B304",
+      "seats": 32,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B304"
+    },
+    {
+      "id": "BUCH_B306",
+      "building": "BUCH",
+      "number": "B306",
+      "seats": 32,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B306"
+    },
+    {
+      "id": "BUCH_B307",
+      "building": "BUCH",
+      "number": "B307",
+      "seats": 32,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B307"
+    },
+    {
+      "id": "BUCH_B308",
+      "building": "BUCH",
+      "number": "B308",
+      "seats": 32,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B308"
+    },
+    {
+      "id": "BUCH_B309",
+      "building": "BUCH",
+      "number": "B309",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B309"
+    },
+    {
+      "id": "BUCH_B310",
+      "building": "BUCH",
+      "number": "B310",
+      "seats": 32,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B310"
+    },
+    {
+      "id": "BUCH_B312",
+      "building": "BUCH",
+      "number": "B312",
+      "seats": 18,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B312"
+    },
+    {
+      "id": "BUCH_B313",
+      "building": "BUCH",
+      "number": "B313",
+      "seats": 78,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Moveable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B313"
+    },
+    {
+      "id": "BUCH_B315",
+      "building": "BUCH",
+      "number": "B315",
+      "seats": 78,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B315"
+    },
+    {
+      "id": "BUCH_B316",
+      "building": "BUCH",
+      "number": "B316",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B316"
+    },
+    {
+      "id": "BUCH_B318",
+      "building": "BUCH",
+      "number": "B318",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B318"
+    },
+    {
+      "id": "BUCH_B319",
+      "building": "BUCH",
+      "number": "B319",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-B319"
+    },
+    {
+      "id": "BUCH_D201",
+      "building": "BUCH",
+      "number": "D201",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D201"
+    },
+    {
+      "id": "BUCH_D204",
+      "building": "BUCH",
+      "number": "D204",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D204"
+    },
+    {
+      "id": "BUCH_D205",
+      "building": "BUCH",
+      "number": "D205",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D205"
+    },
+    {
+      "id": "BUCH_D207",
+      "building": "BUCH",
+      "number": "D207",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D207"
+    },
+    {
+      "id": "BUCH_D209",
+      "building": "BUCH",
+      "number": "D209",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D209"
+    },
+    {
+      "id": "BUCH_D213",
+      "building": "BUCH",
+      "number": "D213",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D213"
+    },
+    {
+      "id": "BUCH_D214",
+      "building": "BUCH",
+      "number": "D214",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D214"
+    },
+    {
+      "id": "BUCH_D216",
+      "building": "BUCH",
+      "number": "D216",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D216"
+    },
+    {
+      "id": "BUCH_D217",
+      "building": "BUCH",
+      "number": "D217",
+      "seats": 65,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D217"
+    },
+    {
+      "id": "BUCH_D218",
+      "building": "BUCH",
+      "number": "D218",
+      "seats": 65,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D218"
+    },
+    {
+      "id": "BUCH_D219",
+      "building": "BUCH",
+      "number": "D219",
+      "seats": 65,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D219"
+    },
+    {
+      "id": "BUCH_D221",
+      "building": "BUCH",
+      "number": "D221",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D221"
+    },
+    {
+      "id": "BUCH_D222",
+      "building": "BUCH",
+      "number": "D222",
+      "seats": 65,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D222"
+    },
+    {
+      "id": "BUCH_D228",
+      "building": "BUCH",
+      "number": "D228",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D228"
+    },
+    {
+      "id": "BUCH_D229",
+      "building": "BUCH",
+      "number": "D229",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D229"
+    },
+    {
+      "id": "BUCH_D301",
+      "building": "BUCH",
+      "number": "D301",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D301"
+    },
+    {
+      "id": "BUCH_D304",
+      "building": "BUCH",
+      "number": "D304",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D304"
+    },
+    {
+      "id": "BUCH_D306",
+      "building": "BUCH",
+      "number": "D306",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D306"
+    },
+    {
+      "id": "BUCH_D307",
+      "building": "BUCH",
+      "number": "D307",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D307"
+    },
+    {
+      "id": "BUCH_D312",
+      "building": "BUCH",
+      "number": "D312",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D312"
+    },
+    {
+      "id": "BUCH_D313",
+      "building": "BUCH",
+      "number": "D313",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D313"
+    },
+    {
+      "id": "BUCH_D314",
+      "building": "BUCH",
+      "number": "D314",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D314"
+    },
+    {
+      "id": "BUCH_D315",
+      "building": "BUCH",
+      "number": "D315",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D315"
+    },
+    {
+      "id": "BUCH_D316",
+      "building": "BUCH",
+      "number": "D316",
+      "seats": 50,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D316"
+    },
+    {
+      "id": "BUCH_D317",
+      "building": "BUCH",
+      "number": "D317",
+      "seats": 50,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D317"
+    },
+    {
+      "id": "BUCH_D319",
+      "building": "BUCH",
+      "number": "D319",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D319"
+    },
+    {
+      "id": "BUCH_D322",
+      "building": "BUCH",
+      "number": "D322",
+      "seats": 50,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D322"
+    },
+    {
+      "id": "BUCH_D323",
+      "building": "BUCH",
+      "number": "D323",
+      "seats": 31,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D323"
+    },
+    {
+      "id": "BUCH_D325",
+      "building": "BUCH",
+      "number": "D325",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/BUCH-D325"
+    }
+  ],
+  "BUTO": [],
+  "CHOI": [],
+  "CIRS": [
+    {
+      "id": "CIRS_1250",
+      "building": "CIRS",
+      "number": "1250",
+      "seats": 426,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CIRS-1250"
+    }
+  ],
+  "CHAN": [],
+  "CHBE": [
+    {
+      "id": "CHBE_101",
+      "building": "CHBE",
+      "number": "101",
+      "seats": 200,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHBE-101"
+    },
+    {
+      "id": "CHBE_102",
+      "building": "CHBE",
+      "number": "102",
+      "seats": 94,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHBE-102"
+    },
+    {
+      "id": "CHBE_103",
+      "building": "CHBE",
+      "number": "103",
+      "seats": 60,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHBE-103"
+    }
+  ],
+  "CHEM": [
+    {
+      "id": "CHEM_B150",
+      "building": "CHEM",
+      "number": "B150",
+      "seats": 265,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHEM-B150"
+    },
+    {
+      "id": "CHEM_B250",
+      "building": "CHEM",
+      "number": "B250",
+      "seats": 240,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHEM-B250"
+    },
+    {
+      "id": "CHEM_C124",
+      "building": "CHEM",
+      "number": "C124",
+      "seats": 90,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHEM-C124"
+    },
+    {
+      "id": "CHEM_C126",
+      "building": "CHEM",
+      "number": "C126",
+      "seats": 90,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHEM-C126"
+    },
+    {
+      "id": "CHEM_D200",
+      "building": "CHEM",
+      "number": "D200",
+      "seats": 114,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHEM-D200"
+    },
+    {
+      "id": "CHEM_D300",
+      "building": "CHEM",
+      "number": "D300",
+      "seats": 114,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CHEM-D300"
+    }
+  ],
+  "CEME": [
+    {
+      "id": "CEME_1202",
+      "building": "CEME",
+      "number": "1202",
+      "seats": 100,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CEME-1202"
+    },
+    {
+      "id": "CEME_1204",
+      "building": "CEME",
+      "number": "1204",
+      "seats": 62,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CEME-1204"
+    },
+    {
+      "id": "CEME_1206",
+      "building": "CEME",
+      "number": "1206",
+      "seats": 26,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CEME-1206"
+    },
+    {
+      "id": "CEME_1210",
+      "building": "CEME",
+      "number": "1210",
+      "seats": 22,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CEME-1210"
+    },
+    {
+      "id": "CEME_1212",
+      "building": "CEME",
+      "number": "1212",
+      "seats": 34,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CEME-1212"
+    },
+    {
+      "id": "CEME_1215",
+      "building": "CEME",
+      "number": "1215",
+      "seats": 45,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/CEME-1215"
+    }
+  ],
+  "COPP": [],
+  "DLAM": [],
+  "HSCC": [],
+  "DSOM": [],
+  "KENN": [],
+  "EOSM": [
+    {
+      "id": "EOSM_135",
+      "building": "EOSM",
+      "number": "135",
+      "seats": 50,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/EOSM-135"
+    }
+  ],
+  "ESB": [
+    {
+      "id": "ESB_1012",
+      "building": "ESB",
+      "number": "1012",
+      "seats": 150,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Hybrid Furniture",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ESB-1012"
+    },
+    {
+      "id": "ESB_1013",
+      "building": "ESB",
+      "number": "1013",
+      "seats": 350,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ESB-1013"
+    },
+    {
+      "id": "ESB_2012",
+      "building": "ESB",
+      "number": "2012",
+      "seats": 80,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ESB-2012"
+    }
+  ],
+  "FNH": [
+    {
+      "id": "FNH_20",
+      "building": "FNH",
+      "number": "20",
+      "seats": 12,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FNH-20"
+    },
+    {
+      "id": "FNH_30",
+      "building": "FNH",
+      "number": "30",
+      "seats": 28,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FNH-30"
+    },
+    {
+      "id": "FNH_320",
+      "building": "FNH",
+      "number": "320",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FNH-320"
+    },
+    {
+      "id": "FNH_40",
+      "building": "FNH",
+      "number": "40",
+      "seats": 54,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FNH-40"
+    },
+    {
+      "id": "FNH_50",
+      "building": "FNH",
+      "number": "50",
+      "seats": 43,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FNH-50"
+    },
+    {
+      "id": "FNH_60",
+      "building": "FNH",
+      "number": "60",
+      "seats": 99,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FNH-60"
+    }
+  ],
+  "FSC": [
+    {
+      "id": "FSC_1001",
+      "building": "FSC",
+      "number": "1001",
+      "seats": 65,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1001"
+    },
+    {
+      "id": "FSC_1002",
+      "building": "FSC",
+      "number": "1002",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1002"
+    },
+    {
+      "id": "FSC_1003",
+      "building": "FSC",
+      "number": "1003",
+      "seats": 65,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1003"
+    },
+    {
+      "id": "FSC_1005",
+      "building": "FSC",
+      "number": "1005",
+      "seats": 250,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1005"
+    },
+    {
+      "id": "FSC_1221",
+      "building": "FSC",
+      "number": "1221",
+      "seats": 99,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1221"
+    },
+    {
+      "id": "FSC_1402",
+      "building": "FSC",
+      "number": "1402",
+      "seats": 18,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1402"
+    },
+    {
+      "id": "FSC_1611",
+      "building": "FSC",
+      "number": "1611",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1611"
+    },
+    {
+      "id": "FSC_1613",
+      "building": "FSC",
+      "number": "1613",
+      "seats": 36,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1613"
+    },
+    {
+      "id": "FSC_1615",
+      "building": "FSC",
+      "number": "1615",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1615"
+    },
+    {
+      "id": "FSC_1617",
+      "building": "FSC",
+      "number": "1617",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FSC-1617"
+    }
+  ],
+  "FORW": [
+    {
+      "id": "FORW_303",
+      "building": "FORW",
+      "number": "303",
+      "seats": 63,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FORW-303"
+    },
+    {
+      "id": "FORW_317",
+      "building": "FORW",
+      "number": "317",
+      "seats": 44,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FORW-317"
+    },
+    {
+      "id": "FORW_519",
+      "building": "FORW",
+      "number": "519",
+      "seats": 35,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FORW-519"
+    }
+  ],
+  "KAIS": [],
+  "LASR": [
+    {
+      "id": "LASR_102",
+      "building": "LASR",
+      "number": "102",
+      "seats": 80,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LASR-102"
+    },
+    {
+      "id": "LASR_104",
+      "building": "LASR",
+      "number": "104",
+      "seats": 94,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LASR-104"
+    },
+    {
+      "id": "LASR_105",
+      "building": "LASR",
+      "number": "105",
+      "seats": 60,
+      "type": "",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LASR-105"
+    },
+    {
+      "id": "LASR_107",
+      "building": "LASR",
+      "number": "107",
+      "seats": 51,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LASR-107"
+    },
+    {
+      "id": "LASR_211",
+      "building": "LASR",
+      "number": "211",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LASR-211"
+    },
+    {
+      "id": "LASR_5C",
+      "building": "LASR",
+      "number": "5C",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LASR-5C"
+    }
+  ],
+  "FRWO": [],
+  "FRDM": [
+    {
+      "id": "FRDM_153",
+      "building": "FRDM",
+      "number": "153",
+      "seats": 160,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/FRDM-153"
+    }
+  ],
+  "GEOG": [
+    {
+      "id": "GEOG_100",
+      "building": "GEOG",
+      "number": "100",
+      "seats": 225,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/GEOG-100"
+    },
+    {
+      "id": "GEOG_101",
+      "building": "GEOG",
+      "number": "101",
+      "seats": 60,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/GEOG-101"
+    },
+    {
+      "id": "GEOG_147",
+      "building": "GEOG",
+      "number": "147",
+      "seats": 60,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/GEOG-147"
+    },
+    {
+      "id": "GEOG_200",
+      "building": "GEOG",
+      "number": "200",
+      "seats": 100,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/GEOG-200"
+    },
+    {
+      "id": "GEOG_201",
+      "building": "GEOG",
+      "number": "201",
+      "seats": 42,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/GEOG-201"
+    },
+    {
+      "id": "GEOG_212",
+      "building": "GEOG",
+      "number": "212",
+      "seats": 72,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/GEOG-212"
+    },
+    {
+      "id": "GEOG_214",
+      "building": "GEOG",
+      "number": "214",
+      "seats": 39,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/GEOG-214"
+    },
+    {
+      "id": "GEOG_242",
+      "building": "GEOG",
+      "number": "242",
+      "seats": 21,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/GEOG-242"
+    }
+  ],
+  "CUNN": [],
+  "HEBB": [
+    {
+      "id": "HEBB_10",
+      "building": "HEBB",
+      "number": "10",
+      "seats": 54,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HEBB-10"
+    },
+    {
+      "id": "HEBB_100",
+      "building": "HEBB",
+      "number": "100",
+      "seats": 375,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HEBB-100"
+    },
+    {
+      "id": "HEBB_12",
+      "building": "HEBB",
+      "number": "12",
+      "seats": 54,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HEBB-12"
+    },
+    {
+      "id": "HEBB_13",
+      "building": "HEBB",
+      "number": "13",
+      "seats": 54,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HEBB-13"
+    }
+  ],
+  "HENN": [
+    {
+      "id": "HENN_200",
+      "building": "HENN",
+      "number": "200",
+      "seats": 257,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HENN-200"
+    },
+    {
+      "id": "HENN_201",
+      "building": "HENN",
+      "number": "201",
+      "seats": 155,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HENN-201"
+    },
+    {
+      "id": "HENN_202",
+      "building": "HENN",
+      "number": "202",
+      "seats": 150,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HENN-202"
+    },
+    {
+      "id": "HENN_301",
+      "building": "HENN",
+      "number": "301",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HENN-301"
+    },
+    {
+      "id": "HENN_302",
+      "building": "HENN",
+      "number": "302",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HENN-302"
+    },
+    {
+      "id": "HENN_304",
+      "building": "HENN",
+      "number": "304",
+      "seats": 36,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/HENN-304"
+    }
+  ],
+  "ANGU": [
+    {
+      "id": "ANGU_037",
+      "building": "ANGU",
+      "number": "037",
+      "seats": 54,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-037"
+    },
+    {
+      "id": "ANGU_039",
+      "building": "ANGU",
+      "number": "039",
+      "seats": 54,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-039"
+    },
+    {
+      "id": "ANGU_098",
+      "building": "ANGU",
+      "number": "098",
+      "seats": 260,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-098"
+    },
+    {
+      "id": "ANGU_232",
+      "building": "ANGU",
+      "number": "232",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-232"
+    },
+    {
+      "id": "ANGU_234",
+      "building": "ANGU",
+      "number": "234",
+      "seats": 60,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-234"
+    },
+    {
+      "id": "ANGU_235",
+      "building": "ANGU",
+      "number": "235",
+      "seats": 41,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-235"
+    },
+    {
+      "id": "ANGU_237",
+      "building": "ANGU",
+      "number": "237",
+      "seats": 41,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-237"
+    },
+    {
+      "id": "ANGU_241",
+      "building": "ANGU",
+      "number": "241",
+      "seats": 70,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-241"
+    },
+    {
+      "id": "ANGU_243",
+      "building": "ANGU",
+      "number": "243",
+      "seats": 68,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-243"
+    },
+    {
+      "id": "ANGU_254",
+      "building": "ANGU",
+      "number": "254",
+      "seats": 80,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-254"
+    },
+    {
+      "id": "ANGU_291",
+      "building": "ANGU",
+      "number": "291",
+      "seats": 54,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-291"
+    },
+    {
+      "id": "ANGU_292",
+      "building": "ANGU",
+      "number": "292",
+      "seats": 35,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-292"
+    },
+    {
+      "id": "ANGU_293",
+      "building": "ANGU",
+      "number": "293",
+      "seats": 32,
+      "type": "TBD",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-293"
+    },
+    {
+      "id": "ANGU_295",
+      "building": "ANGU",
+      "number": "295",
+      "seats": 54,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-295"
+    },
+    {
+      "id": "ANGU_296",
+      "building": "ANGU",
+      "number": "296",
+      "seats": 37,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-296"
+    },
+    {
+      "id": "ANGU_332",
+      "building": "ANGU",
+      "number": "332",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-332"
+    },
+    {
+      "id": "ANGU_334",
+      "building": "ANGU",
+      "number": "334",
+      "seats": 60,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-334"
+    },
+    {
+      "id": "ANGU_335",
+      "building": "ANGU",
+      "number": "335",
+      "seats": 41,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-335"
+    },
+    {
+      "id": "ANGU_339",
+      "building": "ANGU",
+      "number": "339",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-339"
+    },
+    {
+      "id": "ANGU_343",
+      "building": "ANGU",
+      "number": "343",
+      "seats": 68,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-343"
+    },
+    {
+      "id": "ANGU_345",
+      "building": "ANGU",
+      "number": "345",
+      "seats": 68,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-345"
+    },
+    {
+      "id": "ANGU_347",
+      "building": "ANGU",
+      "number": "347",
+      "seats": 70,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-347"
+    },
+    {
+      "id": "ANGU_350",
+      "building": "ANGU",
+      "number": "350",
+      "seats": 58,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-350"
+    },
+    {
+      "id": "ANGU_354",
+      "building": "ANGU",
+      "number": "354",
+      "seats": 44,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-354"
+    },
+    {
+      "id": "ANGU_432",
+      "building": "ANGU",
+      "number": "432",
+      "seats": 16,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-432"
+    },
+    {
+      "id": "ANGU_434",
+      "building": "ANGU",
+      "number": "434",
+      "seats": 44,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-434"
+    },
+    {
+      "id": "ANGU_435",
+      "building": "ANGU",
+      "number": "435",
+      "seats": 53,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-435"
+    },
+    {
+      "id": "ANGU_437",
+      "building": "ANGU",
+      "number": "437",
+      "seats": 32,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ANGU-437"
+    }
+  ],
+  "GREN": [],
+  "DMP": [
+    {
+      "id": "DMP_101",
+      "building": "DMP",
+      "number": "101",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/DMP-101"
+    },
+    {
+      "id": "DMP_110",
+      "building": "DMP",
+      "number": "110",
+      "seats": 120,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/DMP-110"
+    },
+    {
+      "id": "DMP_201",
+      "building": "DMP",
+      "number": "201",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/DMP-201"
+    },
+    {
+      "id": "DMP_301",
+      "building": "DMP",
+      "number": "301",
+      "seats": 80,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/DMP-301"
+    },
+    {
+      "id": "DMP_310",
+      "building": "DMP",
+      "number": "310",
+      "seats": 160,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/DMP-310"
+    }
+  ],
+  "ICCS": [],
+  "IONA": [
+    {
+      "id": "IONA_301",
+      "building": "IONA",
+      "number": "301",
+      "seats": 100,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IONA-301"
+    },
+    {
+      "id": "IONA_633",
+      "building": "IONA",
+      "number": "633",
+      "seats": 50,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IONA-633"
+    }
+  ],
+  "IBLC": [
+    {
+      "id": "IBLC_155",
+      "building": "IBLC",
+      "number": "155",
+      "seats": 50,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-155"
+    },
+    {
+      "id": "IBLC_156",
+      "building": "IBLC",
+      "number": "156",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-156"
+    },
+    {
+      "id": "IBLC_157",
+      "building": "IBLC",
+      "number": "157",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-157"
+    },
+    {
+      "id": "IBLC_158",
+      "building": "IBLC",
+      "number": "158",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-158"
+    },
+    {
+      "id": "IBLC_182",
+      "building": "IBLC",
+      "number": "182",
+      "seats": 154,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-182"
+    },
+    {
+      "id": "IBLC_185",
+      "building": "IBLC",
+      "number": "185",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-185"
+    },
+    {
+      "id": "IBLC_191",
+      "building": "IBLC",
+      "number": "191",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-191"
+    },
+    {
+      "id": "IBLC_192",
+      "building": "IBLC",
+      "number": "192",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-192"
+    },
+    {
+      "id": "IBLC_193",
+      "building": "IBLC",
+      "number": "193",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-193"
+    },
+    {
+      "id": "IBLC_194",
+      "building": "IBLC",
+      "number": "194",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-194"
+    },
+    {
+      "id": "IBLC_195",
+      "building": "IBLC",
+      "number": "195",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-195"
+    },
+    {
+      "id": "IBLC_261",
+      "building": "IBLC",
+      "number": "261",
+      "seats": 112,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-261"
+    },
+    {
+      "id": "IBLC_263",
+      "building": "IBLC",
+      "number": "263",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-263"
+    },
+    {
+      "id": "IBLC_264",
+      "building": "IBLC",
+      "number": "264",
+      "seats": 12,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-264"
+    },
+    {
+      "id": "IBLC_265",
+      "building": "IBLC",
+      "number": "265",
+      "seats": 10,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-265"
+    },
+    {
+      "id": "IBLC_266",
+      "building": "IBLC",
+      "number": "266",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-266"
+    },
+    {
+      "id": "IBLC_460",
+      "building": "IBLC",
+      "number": "460",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-460"
+    },
+    {
+      "id": "IBLC_461",
+      "building": "IBLC",
+      "number": "461",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/IBLC-461"
+    }
+  ],
+  "MCDN": [],
+  "SOWK": [
+    {
+      "id": "SOWK_122",
+      "building": "SOWK",
+      "number": "122",
+      "seats": 12,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SOWK-122"
+    },
+    {
+      "id": "SOWK_124",
+      "building": "SOWK",
+      "number": "124",
+      "seats": 68,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SOWK-124"
+    },
+    {
+      "id": "SOWK_222",
+      "building": "SOWK",
+      "number": "222",
+      "seats": 29,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SOWK-222"
+    },
+    {
+      "id": "SOWK_223",
+      "building": "SOWK",
+      "number": "223",
+      "seats": 29,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SOWK-223"
+    },
+    {
+      "id": "SOWK_224",
+      "building": "SOWK",
+      "number": "224",
+      "seats": 31,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SOWK-224"
+    },
+    {
+      "id": "SOWK_324",
+      "building": "SOWK",
+      "number": "324",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SOWK-324"
+    },
+    {
+      "id": "SOWK_326",
+      "building": "SOWK",
+      "number": "326",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SOWK-326"
+    }
+  ],
+  "LSK": [
+    {
+      "id": "LSK_200",
+      "building": "LSK",
+      "number": "200",
+      "seats": 205,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LSK-200"
+    },
+    {
+      "id": "LSK_201",
+      "building": "LSK",
+      "number": "201",
+      "seats": 183,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LSK-201"
+    },
+    {
+      "id": "LSK_460",
+      "building": "LSK",
+      "number": "460",
+      "seats": 75,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LSK-460"
+    },
+    {
+      "id": "LSK_462",
+      "building": "LSK",
+      "number": "462",
+      "seats": 42,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LSK-462"
+    }
+  ],
+  "LSC": [
+    {
+      "id": "LSC_1001",
+      "building": "LSC",
+      "number": "1001",
+      "seats": 350,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LSC-1001"
+    },
+    {
+      "id": "LSC_1002",
+      "building": "LSC",
+      "number": "1002",
+      "seats": 350,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LSC-1002"
+    },
+    {
+      "id": "LSC_1003",
+      "building": "LSC",
+      "number": "1003",
+      "seats": 125,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/LSC-1003"
+    }
+  ],
+  "MCLD": [
+    {
+      "id": "MCLD_202",
+      "building": "MCLD",
+      "number": "202",
+      "seats": 123,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCLD-202"
+    },
+    {
+      "id": "MCLD_214",
+      "building": "MCLD",
+      "number": "214",
+      "seats": 60,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCLD-214"
+    },
+    {
+      "id": "MCLD_220",
+      "building": "MCLD",
+      "number": "220",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCLD-220"
+    },
+    {
+      "id": "MCLD_228",
+      "building": "MCLD",
+      "number": "228",
+      "seats": 136,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Fixed Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCLD-228"
+    },
+    {
+      "id": "MCLD_242",
+      "building": "MCLD",
+      "number": "242",
+      "seats": 60,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCLD-242"
+    },
+    {
+      "id": "MCLD_254",
+      "building": "MCLD",
+      "number": "254",
+      "seats": 84,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCLD-254"
+    }
+  ],
+  "MCML": [
+    {
+      "id": "MCML_154",
+      "building": "MCML",
+      "number": "154",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-154"
+    },
+    {
+      "id": "MCML_158",
+      "building": "MCML",
+      "number": "158",
+      "seats": 74,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-158"
+    },
+    {
+      "id": "MCML_160",
+      "building": "MCML",
+      "number": "160",
+      "seats": 72,
+      "type": "Case Style",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-160"
+    },
+    {
+      "id": "MCML_166",
+      "building": "MCML",
+      "number": "166",
+      "seats": 200,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-166"
+    },
+    {
+      "id": "MCML_256",
+      "building": "MCML",
+      "number": "256",
+      "seats": 32,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-256"
+    },
+    {
+      "id": "MCML_260",
+      "building": "MCML",
+      "number": "260",
+      "seats": 32,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-260"
+    },
+    {
+      "id": "MCML_358",
+      "building": "MCML",
+      "number": "358",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-358"
+    },
+    {
+      "id": "MCML_360A",
+      "building": "MCML",
+      "number": "360A",
+      "seats": 6,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360A"
+    },
+    {
+      "id": "MCML_360B",
+      "building": "MCML",
+      "number": "360B",
+      "seats": 6,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360B"
+    },
+    {
+      "id": "MCML_360C",
+      "building": "MCML",
+      "number": "360C",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360C"
+    },
+    {
+      "id": "MCML_360D",
+      "building": "MCML",
+      "number": "360D",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360D"
+    },
+    {
+      "id": "MCML_360E",
+      "building": "MCML",
+      "number": "360E",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360E"
+    },
+    {
+      "id": "MCML_360F",
+      "building": "MCML",
+      "number": "360F",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360F"
+    },
+    {
+      "id": "MCML_360G",
+      "building": "MCML",
+      "number": "360G",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360G"
+    },
+    {
+      "id": "MCML_360H",
+      "building": "MCML",
+      "number": "360H",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360H"
+    },
+    {
+      "id": "MCML_360J",
+      "building": "MCML",
+      "number": "360J",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360J"
+    },
+    {
+      "id": "MCML_360K",
+      "building": "MCML",
+      "number": "360K",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360K"
+    },
+    {
+      "id": "MCML_360L",
+      "building": "MCML",
+      "number": "360L",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360L"
+    },
+    {
+      "id": "MCML_360M",
+      "building": "MCML",
+      "number": "360M",
+      "seats": 8,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MCML-360M"
+    }
+  ],
+  "MATH": [
+    {
+      "id": "MATH_100",
+      "building": "MATH",
+      "number": "100",
+      "seats": 224,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATH-100"
+    },
+    {
+      "id": "MATH_102",
+      "building": "MATH",
+      "number": "102",
+      "seats": 60,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATH-102"
+    },
+    {
+      "id": "MATH_104",
+      "building": "MATH",
+      "number": "104",
+      "seats": 48,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATH-104"
+    },
+    {
+      "id": "MATH_105",
+      "building": "MATH",
+      "number": "105",
+      "seats": 30,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATH-105"
+    },
+    {
+      "id": "MATH_202",
+      "building": "MATH",
+      "number": "202",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATH-202"
+    },
+    {
+      "id": "MATH_203",
+      "building": "MATH",
+      "number": "203",
+      "seats": 48,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATH-203"
+    },
+    {
+      "id": "MATH_204",
+      "building": "MATH",
+      "number": "204",
+      "seats": 30,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATH-204"
+    },
+    {
+      "id": "MATH_225",
+      "building": "MATH",
+      "number": "225",
+      "seats": 25,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATH-225"
+    }
+  ],
+  "MATX": [
+    {
+      "id": "MATX_1100",
+      "building": "MATX",
+      "number": "1100",
+      "seats": 106,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MATX-1100"
+    }
+  ],
+  "MEDC": [],
+  "MSB": [],
+  "MUSC": [],
+  "SCRF": [
+    {
+      "id": "SCRF_100",
+      "building": "SCRF",
+      "number": "100",
+      "seats": 280,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-100"
+    },
+    {
+      "id": "SCRF_1003",
+      "building": "SCRF",
+      "number": "1003",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1003"
+    },
+    {
+      "id": "SCRF_1004",
+      "building": "SCRF",
+      "number": "1004",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1004"
+    },
+    {
+      "id": "SCRF_1005",
+      "building": "SCRF",
+      "number": "1005",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1005"
+    },
+    {
+      "id": "SCRF_1020",
+      "building": "SCRF",
+      "number": "1020",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1020"
+    },
+    {
+      "id": "SCRF_1021",
+      "building": "SCRF",
+      "number": "1021",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1021"
+    },
+    {
+      "id": "SCRF_1022",
+      "building": "SCRF",
+      "number": "1022",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1022"
+    },
+    {
+      "id": "SCRF_1023",
+      "building": "SCRF",
+      "number": "1023",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1023"
+    },
+    {
+      "id": "SCRF_1024",
+      "building": "SCRF",
+      "number": "1024",
+      "seats": 20,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1024"
+    },
+    {
+      "id": "SCRF_1328",
+      "building": "SCRF",
+      "number": "1328",
+      "seats": 38,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-1328"
+    },
+    {
+      "id": "SCRF_200",
+      "building": "SCRF",
+      "number": "200",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-200"
+    },
+    {
+      "id": "SCRF_201",
+      "building": "SCRF",
+      "number": "201",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-201"
+    },
+    {
+      "id": "SCRF_202",
+      "building": "SCRF",
+      "number": "202",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-202"
+    },
+    {
+      "id": "SCRF_203",
+      "building": "SCRF",
+      "number": "203",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-203"
+    },
+    {
+      "id": "SCRF_204",
+      "building": "SCRF",
+      "number": "204",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-204"
+    },
+    {
+      "id": "SCRF_204A",
+      "building": "SCRF",
+      "number": "204A",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-204A"
+    },
+    {
+      "id": "SCRF_205",
+      "building": "SCRF",
+      "number": "205",
+      "seats": 34,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-205"
+    },
+    {
+      "id": "SCRF_206",
+      "building": "SCRF",
+      "number": "206",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-206"
+    },
+    {
+      "id": "SCRF_207",
+      "building": "SCRF",
+      "number": "207",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-207"
+    },
+    {
+      "id": "SCRF_208",
+      "building": "SCRF",
+      "number": "208",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-208"
+    },
+    {
+      "id": "SCRF_209",
+      "building": "SCRF",
+      "number": "209",
+      "seats": 60,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-209"
+    },
+    {
+      "id": "SCRF_210",
+      "building": "SCRF",
+      "number": "210",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SCRF-210"
+    }
+  ],
+  "ORCH": [
+    {
+      "id": "ORCH_1001",
+      "building": "ORCH",
+      "number": "1001",
+      "seats": 72,
+      "type": "Active Learning",
+      "furniture": "Classroom-Hybrid Furniture",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-1001"
+    },
+    {
+      "id": "ORCH_3002",
+      "building": "ORCH",
+      "number": "3002",
+      "seats": 25,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3002"
+    },
+    {
+      "id": "ORCH_3004",
+      "building": "ORCH",
+      "number": "3004",
+      "seats": 25,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Hybrid Furniture",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3004"
+    },
+    {
+      "id": "ORCH_3016",
+      "building": "ORCH",
+      "number": "3016",
+      "seats": 25,
+      "type": "Active Learning",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3016"
+    },
+    {
+      "id": "ORCH_3018",
+      "building": "ORCH",
+      "number": "3018",
+      "seats": 48,
+      "type": "Studio Lab",
+      "furniture": "Classroom-Learn Lab",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3018"
+    },
+    {
+      "id": "ORCH_3052",
+      "building": "ORCH",
+      "number": "3052",
+      "seats": 25,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Hybrid Furniture",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3052"
+    },
+    {
+      "id": "ORCH_3058",
+      "building": "ORCH",
+      "number": "3058",
+      "seats": 25,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3058"
+    },
+    {
+      "id": "ORCH_3062",
+      "building": "ORCH",
+      "number": "3062",
+      "seats": 16,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3062"
+    },
+    {
+      "id": "ORCH_3068",
+      "building": "ORCH",
+      "number": "3068",
+      "seats": 16,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3068"
+    },
+    {
+      "id": "ORCH_3072",
+      "building": "ORCH",
+      "number": "3072",
+      "seats": 16,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3072"
+    },
+    {
+      "id": "ORCH_3074",
+      "building": "ORCH",
+      "number": "3074",
+      "seats": 72,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-3074"
+    },
+    {
+      "id": "ORCH_4002",
+      "building": "ORCH",
+      "number": "4002",
+      "seats": 25,
+      "type": "Active Learning",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4002"
+    },
+    {
+      "id": "ORCH_4004",
+      "building": "ORCH",
+      "number": "4004",
+      "seats": 25,
+      "type": "Active Learning",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4004"
+    },
+    {
+      "id": "ORCH_4016",
+      "building": "ORCH",
+      "number": "4016",
+      "seats": 25,
+      "type": "Active Learning",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4016"
+    },
+    {
+      "id": "ORCH_4018",
+      "building": "ORCH",
+      "number": "4018",
+      "seats": 48,
+      "type": "Active Learning",
+      "furniture": "Classroom-Hybrid Furniture",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4018"
+    },
+    {
+      "id": "ORCH_4052",
+      "building": "ORCH",
+      "number": "4052",
+      "seats": 25,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Hybrid Furniture",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4052"
+    },
+    {
+      "id": "ORCH_4058",
+      "building": "ORCH",
+      "number": "4058",
+      "seats": 25,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4058"
+    },
+    {
+      "id": "ORCH_4062",
+      "building": "ORCH",
+      "number": "4062",
+      "seats": 16,
+      "type": "Active Learning",
+      "furniture": "Classroom-Hybrid Furniture",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4062"
+    },
+    {
+      "id": "ORCH_4068",
+      "building": "ORCH",
+      "number": "4068",
+      "seats": 16,
+      "type": "Active Learning",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4068"
+    },
+    {
+      "id": "ORCH_4072",
+      "building": "ORCH",
+      "number": "4072",
+      "seats": 20,
+      "type": "Active Learning",
+      "furniture": "Classroom-Hybrid Furniture",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4072"
+    },
+    {
+      "id": "ORCH_4074",
+      "building": "ORCH",
+      "number": "4074",
+      "seats": 72,
+      "type": "Studio Lab",
+      "furniture": "Classroom-Learn Lab",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/ORCH-4074"
+    }
+  ],
+  "PHRM": [
+    {
+      "id": "PHRM_1101",
+      "building": "PHRM",
+      "number": "1101",
+      "seats": 236,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-1101"
+    },
+    {
+      "id": "PHRM_1201",
+      "building": "PHRM",
+      "number": "1201",
+      "seats": 167,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-1201"
+    },
+    {
+      "id": "PHRM_3112",
+      "building": "PHRM",
+      "number": "3112",
+      "seats": 7,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3112"
+    },
+    {
+      "id": "PHRM_3114",
+      "building": "PHRM",
+      "number": "3114",
+      "seats": 7,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3114"
+    },
+    {
+      "id": "PHRM_3115",
+      "building": "PHRM",
+      "number": "3115",
+      "seats": 7,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3115"
+    },
+    {
+      "id": "PHRM_3116",
+      "building": "PHRM",
+      "number": "3116",
+      "seats": 14,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3116"
+    },
+    {
+      "id": "PHRM_3118",
+      "building": "PHRM",
+      "number": "3118",
+      "seats": 7,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3118"
+    },
+    {
+      "id": "PHRM_3120",
+      "building": "PHRM",
+      "number": "3120",
+      "seats": 7,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3120"
+    },
+    {
+      "id": "PHRM_3122",
+      "building": "PHRM",
+      "number": "3122",
+      "seats": 7,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3122"
+    },
+    {
+      "id": "PHRM_3124",
+      "building": "PHRM",
+      "number": "3124",
+      "seats": 7,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3124"
+    },
+    {
+      "id": "PHRM_3208",
+      "building": "PHRM",
+      "number": "3208",
+      "seats": 72,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PHRM-3208"
+    }
+  ],
+  "PONE": [],
+  "PCOH": [
+    {
+      "id": "PCOH_1001",
+      "building": "PCOH",
+      "number": "1001",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PCOH-1001"
+    },
+    {
+      "id": "PCOH_1002",
+      "building": "PCOH",
+      "number": "1002",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PCOH-1002"
+    },
+    {
+      "id": "PCOH_1003",
+      "building": "PCOH",
+      "number": "1003",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PCOH-1003"
+    },
+    {
+      "id": "PCOH_1008",
+      "building": "PCOH",
+      "number": "1008",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PCOH-1008"
+    },
+    {
+      "id": "PCOH_1009",
+      "building": "PCOH",
+      "number": "1009",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PCOH-1009"
+    },
+    {
+      "id": "PCOH_1011",
+      "building": "PCOH",
+      "number": "1011",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PCOH-1011"
+    },
+    {
+      "id": "PCOH_1215",
+      "building": "PCOH",
+      "number": "1215",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PCOH-1215"
+    },
+    {
+      "id": "PCOH_1302",
+      "building": "PCOH",
+      "number": "1302",
+      "seats": 24,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/PCOH-1302"
+    }
+  ],
+  "PONF": [],
+  "PONH": [],
+  "OSBO": [
+    {
+      "id": "OSBO_203A",
+      "building": "OSBO",
+      "number": "203A",
+      "seats": 40,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/OSBO-203A"
+    },
+    {
+      "id": "OSBO_203B",
+      "building": "OSBO",
+      "number": "203B",
+      "seats": 39,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/OSBO-203B"
+    },
+    {
+      "id": "OSBO_A",
+      "building": "OSBO",
+      "number": "A",
+      "seats": 442,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/OSBO-A"
+    }
+  ],
+  "SPPH": [
+    {
+      "id": "SPPH_143",
+      "building": "SPPH",
+      "number": "143",
+      "seats": 28,
+      "type": "Small Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SPPH-143"
+    },
+    {
+      "id": "SPPH_B108",
+      "building": "SPPH",
+      "number": "B108",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SPPH-B108"
+    },
+    {
+      "id": "SPPH_B112",
+      "building": "SPPH",
+      "number": "B112",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SPPH-B112"
+    },
+    {
+      "id": "SPPH_B136",
+      "building": "SPPH",
+      "number": "B136",
+      "seats": 12,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SPPH-B136"
+    },
+    {
+      "id": "SPPH_B138",
+      "building": "SPPH",
+      "number": "B138",
+      "seats": 14,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SPPH-B138"
+    },
+    {
+      "id": "SPPH_B151",
+      "building": "SPPH",
+      "number": "B151",
+      "seats": 66,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SPPH-B151"
+    }
+  ],
+  "SOJ": [],
+  "SRC": [
+    {
+      "id": "SRC_220A",
+      "building": "SRC",
+      "number": "220A",
+      "seats": 299,
+      "type": "TBD",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SRC-220A"
+    },
+    {
+      "id": "SRC_220B",
+      "building": "SRC",
+      "number": "220B",
+      "seats": 299,
+      "type": "TBD",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SRC-220B"
+    },
+    {
+      "id": "SRC_220C",
+      "building": "SRC",
+      "number": "220C",
+      "seats": 299,
+      "type": "TBD",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SRC-220C"
+    }
+  ],
+  "UCLL": [
+    {
+      "id": "UCLL_101",
+      "building": "UCLL",
+      "number": "101",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/UCLL-101"
+    },
+    {
+      "id": "UCLL_103",
+      "building": "UCLL",
+      "number": "103",
+      "seats": 55,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/UCLL-103"
+    },
+    {
+      "id": "UCLL_107",
+      "building": "UCLL",
+      "number": "107",
+      "seats": 48,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/UCLL-107"
+    },
+    {
+      "id": "UCLL_109",
+      "building": "UCLL",
+      "number": "109",
+      "seats": 30,
+      "type": "Studio Lab",
+      "furniture": "Classroom-Learn Lab",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/UCLL-109"
+    }
+  ],
+  "TFPB": [],
+  "TFPX": [],
+  "MGYM": [
+    {
+      "id": "MGYM_206",
+      "building": "MGYM",
+      "number": "206",
+      "seats": 25,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MGYM-206"
+    },
+    {
+      "id": "MGYM_208",
+      "building": "MGYM",
+      "number": "208",
+      "seats": 40,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/MGYM-208"
+    }
+  ],
+  "EDC": [],
+  "WESB": [
+    {
+      "id": "WESB_100",
+      "building": "WESB",
+      "number": "100",
+      "seats": 325,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WESB-100"
+    },
+    {
+      "id": "WESB_201",
+      "building": "WESB",
+      "number": "201",
+      "seats": 102,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WESB-201"
+    }
+  ],
+  "WMAX": [],
+  "SWNG": [
+    {
+      "id": "SWNG_105",
+      "building": "SWNG",
+      "number": "105",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-105"
+    },
+    {
+      "id": "SWNG_106",
+      "building": "SWNG",
+      "number": "106",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-106"
+    },
+    {
+      "id": "SWNG_107",
+      "building": "SWNG",
+      "number": "107",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-107"
+    },
+    {
+      "id": "SWNG_108",
+      "building": "SWNG",
+      "number": "108",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-108"
+    },
+    {
+      "id": "SWNG_109",
+      "building": "SWNG",
+      "number": "109",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-109"
+    },
+    {
+      "id": "SWNG_110",
+      "building": "SWNG",
+      "number": "110",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-110"
+    },
+    {
+      "id": "SWNG_121",
+      "building": "SWNG",
+      "number": "121",
+      "seats": 187,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-121"
+    },
+    {
+      "id": "SWNG_122",
+      "building": "SWNG",
+      "number": "122",
+      "seats": 188,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-122"
+    },
+    {
+      "id": "SWNG_221",
+      "building": "SWNG",
+      "number": "221",
+      "seats": 190,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-221"
+    },
+    {
+      "id": "SWNG_222",
+      "building": "SWNG",
+      "number": "222",
+      "seats": 190,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-222"
+    },
+    {
+      "id": "SWNG_305",
+      "building": "SWNG",
+      "number": "305",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-305"
+    },
+    {
+      "id": "SWNG_306",
+      "building": "SWNG",
+      "number": "306",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-306"
+    },
+    {
+      "id": "SWNG_307",
+      "building": "SWNG",
+      "number": "307",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-307"
+    },
+    {
+      "id": "SWNG_308",
+      "building": "SWNG",
+      "number": "308",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-308"
+    },
+    {
+      "id": "SWNG_309",
+      "building": "SWNG",
+      "number": "309",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-309"
+    },
+    {
+      "id": "SWNG_310",
+      "building": "SWNG",
+      "number": "310",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-310"
+    },
+    {
+      "id": "SWNG_405",
+      "building": "SWNG",
+      "number": "405",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-405"
+    },
+    {
+      "id": "SWNG_406",
+      "building": "SWNG",
+      "number": "406",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-406"
+    },
+    {
+      "id": "SWNG_407",
+      "building": "SWNG",
+      "number": "407",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-407"
+    },
+    {
+      "id": "SWNG_408",
+      "building": "SWNG",
+      "number": "408",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Moveable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-408"
+    },
+    {
+      "id": "SWNG_409",
+      "building": "SWNG",
+      "number": "409",
+      "seats": 47,
+      "type": "Open Design General Purpose",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-409"
+    },
+    {
+      "id": "SWNG_410",
+      "building": "SWNG",
+      "number": "410",
+      "seats": 27,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/SWNG-410"
+    }
+  ],
+  "WOOD": [
+    {
+      "id": "WOOD_1",
+      "building": "WOOD",
+      "number": "1",
+      "seats": 120,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-1"
+    },
+    {
+      "id": "WOOD_2",
+      "building": "WOOD",
+      "number": "2",
+      "seats": 503,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-2"
+    },
+    {
+      "id": "WOOD_3",
+      "building": "WOOD",
+      "number": "3",
+      "seats": 88,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-3"
+    },
+    {
+      "id": "WOOD_4",
+      "building": "WOOD",
+      "number": "4",
+      "seats": 120,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-4"
+    },
+    {
+      "id": "WOOD_5",
+      "building": "WOOD",
+      "number": "5",
+      "seats": 120,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tables/Movable Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-5"
+    },
+    {
+      "id": "WOOD_6",
+      "building": "WOOD",
+      "number": "6",
+      "seats": 181,
+      "type": "Tiered Large Group",
+      "furniture": "Classroom-Fixed Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-6"
+    },
+    {
+      "id": "WOOD_B75",
+      "building": "WOOD",
+      "number": "B75",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-B75"
+    },
+    {
+      "id": "WOOD_B79",
+      "building": "WOOD",
+      "number": "B79",
+      "seats": 21,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tablets",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-B79"
+    },
+    {
+      "id": "WOOD_G41",
+      "building": "WOOD",
+      "number": "G41",
+      "seats": 30,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-G41"
+    },
+    {
+      "id": "WOOD_G44",
+      "building": "WOOD",
+      "number": "G44",
+      "seats": 14,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-G44"
+    },
+    {
+      "id": "WOOD_G53",
+      "building": "WOOD",
+      "number": "G53",
+      "seats": 10,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-G53"
+    },
+    {
+      "id": "WOOD_G55",
+      "building": "WOOD",
+      "number": "G55",
+      "seats": 10,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-G55"
+    },
+    {
+      "id": "WOOD_G57",
+      "building": "WOOD",
+      "number": "G57",
+      "seats": 12,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-G57"
+    },
+    {
+      "id": "WOOD_G59",
+      "building": "WOOD",
+      "number": "G59",
+      "seats": 10,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-G59"
+    },
+    {
+      "id": "WOOD_G65",
+      "building": "WOOD",
+      "number": "G65",
+      "seats": 12,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-G65"
+    },
+    {
+      "id": "WOOD_G66",
+      "building": "WOOD",
+      "number": "G66",
+      "seats": 16,
+      "type": "Small Group",
+      "furniture": "Classroom-Movable Tables & Chairs",
+      "href": "http://students.ubc.ca/campus/discover/buildings-and-classrooms/room/WOOD-G66"
+    }
+  ]
+}
