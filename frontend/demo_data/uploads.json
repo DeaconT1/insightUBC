@@ -74,5 +74,52 @@
     "message": "Dataset processing complete",
     "createdAt": 1772575288582,
     "updatedAt": 1772575288797
+  },
+  "upload_f7cc8d7e9f8f": {
+    "id": "upload_f7cc8d7e9f8f",
+    "status": "failed",
+    "kind": "course_offerings",
+    "stats": {
+      "files_total": 0,
+      "files_processed": 0,
+      "files_skipped": 0,
+      "courses_seen": 0,
+      "courses_added": 0,
+      "courses_modified": 0,
+      "sections_seen": 0,
+      "sections_added": 0,
+      "sections_modified": 0
+    },
+    "message": "Missing root courses directory",
+    "createdAt": 1774156804985,
+    "updatedAt": 1774156804994
+  },
+  "upload_a6db5720b47f": {
+    "id": "upload_a6db5720b47f",
+    "status": "completed",
+    "kind": "facilities",
+    "stats": {
+      "buildings_added": 74,
+      "buildings_modified": 0,
+      "rooms_added": 364,
+      "rooms_modified": 0
+    },
+    "message": "Dataset processing complete",
+    "createdAt": 1774157048897,
+    "updatedAt": 1774157049442
+  },
+  "upload_36631b89f3db": {
+    "id": "upload_36631b89f3db",
+    "status": "completed",
+    "kind": "facilities",
+    "stats": {
+      "buildings_added": 0,
+      "buildings_modified": 0,
+      "rooms_added": 0,
+      "rooms_modified": 0
+    },
+    "message": "Dataset processing complete",
+    "createdAt": 1774164857154,
+    "updatedAt": 1774164857718
   }
 }
