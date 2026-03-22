@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen px-6 py-10">
+  <div class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.10),_transparent_24%),radial-gradient(circle_at_center_right,_rgba(16,185,129,0.10),_transparent_22%),radial-gradient(circle_at_bottom_left,_rgba(245,158,11,0.08),_transparent_20%),linear-gradient(180deg,#f8fbff_0%,#f4f7fb_48%,#eef7f2_100%)] px-6 py-10">
     <div class="mx-auto max-w-6xl space-y-6">
       <section class="overflow-hidden rounded-[32px] border border-slate-200 bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.12),_transparent_24%),radial-gradient(circle_at_bottom_right,_rgba(16,185,129,0.12),_transparent_22%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)]">
         <div class="flex flex-wrap items-start justify-between gap-3">
