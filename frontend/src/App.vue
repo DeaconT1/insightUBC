@@ -1,966 +1,1644 @@
 <template>
-  <div class="min-h-screen px-6 py-10">
-    <div class="mx-auto max-w-6xl space-y-6">
-      <section class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 class="text-3xl font-bold text-gray-900">InsightUBC</h1>
-            <p class="mt-1 text-sm text-gray-500">Browse all courses, then open a course to view its sections.</p>
-          </div>
+  <div class="dashboard-shell">
+    <div class="backdrop-orb orb-copper"></div>
+    <div class="backdrop-orb orb-teal"></div>
 
-          <button
-            type="button"
-            class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            :disabled="datasetBusy"
-            @click="uploadDataset"
-          >
-            <span v-if="datasetBusy" class="inline-flex items-center gap-2">
-              <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700"></span>
-              Uploading
-            </span>
-            <span v-else>Upload Dataset</span>
-          </button>
+    <header class="hero-card panel">
+      <div class="hero-copy">
+        <h1>InsightUBC Signals Studio</h1>
+        <p class="hero-text">
+          A decision-support dashboard built on top of your backend search API. It surfaces department pressure,
+          historical performance, and course-level risk patterns without requiring graders to manually upload data.
+        </p>
+
+        <div class="hero-badges">
+          <span class="status-pill" :class="connectionPillClass">{{ connectionLabel }}</span>
+          <span class="status-pill subtle">Source: <code>/api/v2/search</code></span>
+          <span class="status-pill subtle">Insight mode: <code>course_offerings</code></span>
+          <span class="status-pill subtle">Synthetic overall rows excluded</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <button class="action-button" :disabled="dashboardLoading || refreshing" @click="refreshDashboard">
+          <span v-if="dashboardLoading || refreshing">Refreshing...</span>
+          <span v-else>Refresh Insights</span>
+        </button>
+      </div>
+    </header>
+
+    <section v-if="errorMessage" class="panel alert-panel">
+      <h2>Backend Connection Problem</h2>
+      <p>{{ errorMessage }}</p>
+      <p class="alert-hint">
+        If your backend is not already seeded, run <code>cd frontend && yarn demo</code> so the UI starts against the
+        bundled demo dataset.
+      </p>
+    </section>
+
+    <section v-if="dashboardLoading" class="panel loading-panel">
+      <div class="spinner"></div>
+      <div>
+        <h2>Loading insights</h2>
+        <p>Querying your backend and shaping the dashboard views.</p>
+      </div>
+    </section>
+
+    <section v-else-if="!hasData" class="panel empty-panel">
+      <p class="eyebrow">No queryable rows returned</p>
+      <h2>The frontend is ready, but the backend has no course data yet.</h2>
+      <p>
+        This dashboard only reads from your REST API. To make the page immediately useful for TAs, use the bundled
+        demo mode:
+      </p>
+      <pre><code>cd frontend
+yarn demo</code></pre>
+      <p>
+        That command starts the backend with <code>frontend/demo_data</code> as the data directory, so the charts load
+        automatically without manual uploads.
+      </p>
+    </section>
+
+    <template v-else>
+      <section class="summary-grid">
+        <article class="summary-card panel">
+          <span class="summary-label">Departments Tracked</span>
+          <strong>{{ formatInteger(summaryStats.departmentCount) }}</strong>
+          <p>Unique departments with non-overall sections in the backend.</p>
+        </article>
+
+        <article class="summary-card panel">
+          <span class="summary-label">Courses Covered</span>
+          <strong>{{ formatInteger(summaryStats.courseCount) }}</strong>
+          <p>Distinct course codes represented across all loaded departments.</p>
+        </article>
+
+        <article class="summary-card panel">
+          <span class="summary-label">Student Volume</span>
+          <strong>{{ formatCompact(summaryStats.totalEnrollment) }}</strong>
+          <p>Total pass/fail/audit counts rolled up from the backend dataset.</p>
+        </article>
+
+        <article class="summary-card panel">
+          <span class="summary-label">Highest Pressure Dept</span>
+          <strong>{{ topRiskDepartment ? topRiskDepartment.dept.toUpperCase() : "N/A" }}</strong>
+          <p v-if="topRiskDepartment">
+            {{ formatPercent(topRiskDepartment.failRate) }} fail rate across
+            {{ formatCompact(topRiskDepartment.totalEnrollment) }} students.
+          </p>
+          <p v-else>No department risk signal available yet.</p>
+        </article>
+      </section>
+
+      <section class="panel control-panel">
+        <div class="control-group control-wide">
+          <label for="dept-select">Focus Department</label>
+          <select id="dept-select" :value="selectedDept" @change="handleDeptSelection($event.target.value)">
+            <option v-for="dept in departmentOptions" :key="dept" :value="dept">
+              {{ dept.toUpperCase() }}
+            </option>
+          </select>
+          <p class="control-help">Clicking a bubble in the matrix also updates the trend and course views.</p>
         </div>
 
-        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div>
-            <label class="mb-1 block text-xs text-gray-500">Zip archive</label>
-            <input
-              type="file"
-              accept=".zip,application/zip"
-              class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm"
-              @change="onArchiveSelected"
-            />
-          </div>
-
-          <div class="rounded-xl border border-gray-100 bg-gray-50 p-3 text-sm text-gray-700">
-            <div><span class="font-medium">Kind:</span> course_offerings</div>
-            <div><span class="font-medium">Selected file:</span> {{ selectedArchiveName || "none" }}</div>
-          </div>
+        <div class="control-group">
+          <label for="dept-threshold">Minimum department enrollment</label>
+          <input
+            id="dept-threshold"
+            v-model.number="minDeptEnrollment"
+            type="range"
+            min="0"
+            :max="deptEnrollmentSliderMax"
+            step="250"
+          />
+          <span>{{ formatCompact(minDeptEnrollment) }} students</span>
         </div>
 
-        <div v-if="uploadJob" class="mt-4 rounded-xl border border-gray-100 bg-gray-50 p-4 text-sm">
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="font-medium text-gray-900">Job:</span>
-            <code class="rounded bg-white px-2 py-1 text-xs text-gray-700">{{ uploadJob.id }}</code>
-            <span
-              class="rounded-full px-2 py-1 text-xs"
-              :class="uploadJob.status === 'completed' ? 'bg-green-100 text-green-700' : uploadJob.status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'"
+        <div class="control-group">
+          <label for="course-threshold">Minimum course enrollment</label>
+          <input
+            id="course-threshold"
+            v-model.number="minCourseEnrollment"
+            type="range"
+            min="0"
+            :max="courseEnrollmentSliderMax"
+            step="25"
+          />
+          <span>{{ formatCompact(minCourseEnrollment) }} students</span>
+        </div>
+
+        <div class="control-group">
+          <label>Trend metric</label>
+          <div class="segmented-control">
+            <button
+              v-for="metric in trendMetricOptions"
+              :key="metric.key"
+              :class="{ active: trendMetric === metric.key }"
+              @click="trendMetric = metric.key"
             >
-              {{ uploadJob.status }}
-            </span>
-            <span v-if="uploadJob.status === 'processing'" class="inline-flex items-center gap-2 text-gray-600">
-              <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700"></span>
-              Processing
-            </span>
+              {{ metric.label }}
+            </button>
           </div>
-
-          <div class="mt-2 text-gray-600">{{ uploadJob.message }}</div>
-
-          <div v-if="uploadJob.status === 'completed' && uploadJob.stats" class="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
-            <div class="rounded-lg bg-white p-2"><span class="font-medium">Courses added:</span> {{ uploadJob.stats.courses_added }}</div>
-            <div class="rounded-lg bg-white p-2"><span class="font-medium">Courses modified:</span> {{ uploadJob.stats.courses_modified }}</div>
-            <div class="rounded-lg bg-white p-2"><span class="font-medium">Sections added:</span> {{ uploadJob.stats.sections_added }}</div>
-            <div class="rounded-lg bg-white p-2"><span class="font-medium">Sections modified:</span> {{ uploadJob.stats.sections_modified }}</div>
-          </div>
-        </div>
-
-        <div v-if="datasetError" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {{ datasetError }}
         </div>
       </section>
 
-      <section v-if="view === 'courses'" class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <section class="panel insight-panel insight-panel-wide">
+        <div class="panel-heading">
           <div>
-            <h2 class="text-xl font-semibold text-gray-900">All Courses</h2>
-            <p class="text-sm text-gray-500">View every course and filter using course search options.</p>
+            <p class="insight-kicker">Insight 1</p>
+            <h2>Department Opportunity Matrix</h2>
           </div>
-
-          <button
-            type="button"
-            class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-            :disabled="coursesLoading"
-            @click="loadAllCourses"
-          >
-            <span v-if="coursesLoading" class="inline-flex items-center gap-2">
-              <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700"></span>
-              Loading
-            </span>
-            <span v-else>Refresh Courses</span>
-          </button>
-        </div>
-
-        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-          <div class="mb-3 text-sm font-medium text-gray-900">Course Search</div>
-          <div class="grid grid-cols-1 gap-3 md:grid-cols-5">
-            <div class="md:col-span-2">
-              <label class="mb-1 block text-xs text-gray-500">Department Selection</label>
-              <div class="mb-2 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-                  @click="selectAllDepartments"
-                >
-                  Select All
-                </button>
-                <button
-                  type="button"
-                  class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-                  @click="clearDepartmentSelection"
-                >
-                  Clear
-                </button>
-                <span class="text-xs text-gray-500">Selected: {{ courseSearch.depts.length }}</span>
-              </div>
-              <input
-                v-model.trim="deptKeyword"
-                type="text"
-                placeholder="Filter departments..."
-                class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
-              />
-              <div class="mt-2 max-h-40 overflow-y-auto rounded-xl border border-gray-200 bg-white p-2">
-                <label
-                  v-for="dept in filteredDeptOptions"
-                  :key="dept"
-                  class="mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-gray-50"
-                >
-                  <input
-                    type="checkbox"
-                    class="h-4 w-4 rounded border-gray-300"
-                    :checked="courseSearch.depts.includes(dept)"
-                    @change="toggleDepartment(dept)"
-                  />
-                  <span class="font-semibold text-gray-800">{{ dept.toUpperCase() }}</span>
-                </label>
-              </div>
-            </div>
-
-            <div>
-              <label class="mb-1 block text-xs text-gray-500">Course ID contains</label>
-              <input
-                v-model.trim="courseSearch.id"
-                type="text"
-                placeholder="e.g. cpsc310"
-                class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label class="mb-1 block text-xs text-gray-500">Code contains</label>
-              <input
-                v-model.trim="courseSearch.code"
-                type="text"
-                placeholder="e.g. 310"
-                class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label class="mb-1 block text-xs text-gray-500">Title contains</label>
-              <input
-                v-model.trim="courseSearch.title"
-                type="text"
-                placeholder="e.g. software"
-                class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-          <p class="mt-3 text-xs text-gray-500">
-            <code>avg</code> is not a native field on the <code>/courses</code> endpoint. Use section filters for
-            <code>avg/pass/fail/audit</code> conditions.
+          <p class="panel-blurb">
+            Departments move right as average grades rise, move upward as fail pressure increases, and grow with
+            student volume. This makes high-impact outliers easy to spot.
           </p>
         </div>
 
-        <div class="mt-3 text-xs text-gray-500">Matched {{ visibleCourses.length }} / {{ courses.length }} courses</div>
+        <div class="matrix-layout">
+          <div class="chart-stage">
+            <svg
+              v-if="bubbleChart.points.length"
+              class="chart-svg"
+              :viewBox="`0 0 ${bubbleChart.width} ${bubbleChart.height}`"
+              role="img"
+              aria-label="Department opportunity matrix"
+            >
+              <g class="grid-layer">
+                <line
+                  v-for="tick in bubbleChart.xTicks"
+                  :key="`bx-${tick.value}`"
+                  :x1="tick.x"
+                  :x2="tick.x"
+                  :y1="bubbleChart.margin.top"
+                  :y2="bubbleChart.height - bubbleChart.margin.bottom"
+                />
+                <line
+                  v-for="tick in bubbleChart.yTicks"
+                  :key="`by-${tick.value}`"
+                  :x1="bubbleChart.margin.left"
+                  :x2="bubbleChart.width - bubbleChart.margin.right"
+                  :y1="tick.y"
+                  :y2="tick.y"
+                />
+              </g>
 
-        <div v-if="coursesError" class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {{ coursesError }}
-        </div>
+              <g class="axis-layer">
+                <line
+                  :x1="bubbleChart.margin.left"
+                  :x2="bubbleChart.width - bubbleChart.margin.right"
+                  :y1="bubbleChart.height - bubbleChart.margin.bottom"
+                  :y2="bubbleChart.height - bubbleChart.margin.bottom"
+                />
+                <line
+                  :x1="bubbleChart.margin.left"
+                  :x2="bubbleChart.margin.left"
+                  :y1="bubbleChart.margin.top"
+                  :y2="bubbleChart.height - bubbleChart.margin.bottom"
+                />
 
-        <div class="mt-4 overflow-x-auto rounded-2xl border border-gray-100 bg-white">
-          <table class="min-w-full text-sm">
-            <thead class="bg-gray-50 text-left text-gray-600">
-              <tr>
-                <th class="px-4 py-3 font-medium">
-                  <button type="button" class="hover:text-gray-900" @click="setCourseSort('id')">ID {{ sortMark(courseSort, 'id') }}</button>
-                </th>
-                <th class="px-4 py-3 font-medium">
-                  <button type="button" class="hover:text-gray-900" @click="setCourseSort('dept')">Dept {{ sortMark(courseSort, 'dept') }}</button>
-                </th>
-                <th class="px-4 py-3 font-medium">
-                  <button type="button" class="hover:text-gray-900" @click="setCourseSort('code')">Code {{ sortMark(courseSort, 'code') }}</button>
-                </th>
-                <th class="px-4 py-3 font-medium">
-                  <button type="button" class="hover:text-gray-900" @click="setCourseSort('title')">Title {{ sortMark(courseSort, 'title') }}</button>
-                </th>
-                <th class="px-4 py-3 font-medium">Overall Avg</th>
-                <th class="px-4 py-3 font-medium">Action</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-              <tr v-for="course in visibleCourses" :key="course.id" class="hover:bg-gray-50">
-                <td class="px-4 py-3 font-bold tracking-wide text-gray-900">{{ formatCourseId(course.id) }}</td>
-                <td class="px-4 py-3 font-bold tracking-wide text-gray-900">{{ formatCourseDept(course.dept) }}</td>
-                <td class="px-4 py-3">{{ course.code }}</td>
-                <td class="px-4 py-3">
-                  <div class="text-[1.03rem] font-black leading-tight tracking-tight text-gray-900">
-                    {{ formatCourseTitle(course.title) }}
-                  </div>
-                </td>
-                <td class="px-4 py-3 font-semibold text-gray-800">{{ formatCourseOverallAvg(course) }}</td>
-                <td class="px-4 py-3">
-                  <button
-                    type="button"
-                    class="rounded-lg border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 transition hover:bg-gray-50"
-                    @click="openCourseSections(course)"
+                <text
+                  v-for="tick in bubbleChart.xTicks"
+                  :key="`bxt-${tick.value}`"
+                  class="tick-label"
+                  :x="tick.x"
+                  :y="bubbleChart.height - bubbleChart.margin.bottom + 22"
+                  text-anchor="middle"
+                >
+                  {{ formatDecimal(tick.value) }}
+                </text>
+                <text
+                  v-for="tick in bubbleChart.yTicks"
+                  :key="`byt-${tick.value}`"
+                  class="tick-label"
+                  :x="bubbleChart.margin.left - 12"
+                  :y="tick.y + 4"
+                  text-anchor="end"
+                >
+                  {{ formatPercent(tick.value) }}
+                </text>
+
+                <text
+                  class="axis-title"
+                  :x="bubbleChart.width / 2"
+                  :y="bubbleChart.height - 10"
+                  text-anchor="middle"
+                >
+                  Average grade
+                </text>
+                <text
+                  class="axis-title"
+                  :x="18"
+                  :y="bubbleChart.height / 2"
+                  text-anchor="middle"
+                  :transform="`rotate(-90 18 ${bubbleChart.height / 2})`"
+                >
+                  Fail rate
+                </text>
+              </g>
+
+              <g class="point-layer">
+                <g
+                  v-for="point in bubbleChart.points"
+                  :key="point.dept"
+                  class="bubble-point"
+                  @mouseenter="hoveredDept = point.dept"
+                  @mouseleave="hoveredDept = ''"
+                  @click="handleDeptSelection(point.dept)"
+                >
+                  <circle
+                    :cx="point.cx"
+                    :cy="point.cy"
+                    :r="point.r"
+                    :fill="point.fill"
+                    :class="{
+                      selected: selectedDept === point.dept,
+                      muted: selectedDept && selectedDept !== point.dept && hoveredDept !== point.dept,
+                    }"
+                  />
+                  <text
+                    v-if="point.showLabel"
+                    class="bubble-label"
+                    :x="point.cx"
+                    :y="point.cy - point.r - 10"
+                    text-anchor="middle"
                   >
-                    View Sections
-                  </button>
-                </td>
-              </tr>
-              <tr v-if="visibleCourses.length === 0">
-                <td class="px-4 py-8 text-center text-gray-500" colspan="6">No courses matched.</td>
-              </tr>
-            </tbody>
-          </table>
+                    {{ point.dept.toUpperCase() }}
+                  </text>
+                </g>
+              </g>
+            </svg>
+
+            <div v-else class="chart-empty">Raise or lower the enrollment threshold to reveal departments.</div>
+          </div>
+
+          <aside class="side-list">
+            <h3>Why this matters</h3>
+            <p>
+              A dean can quickly spot departments that combine large student volume with unusually high fail pressure,
+              which is often where extra TA support or curriculum review has the biggest payoff.
+            </p>
+
+            <div v-if="departmentSpotlight" class="spotlight-card">
+              <p class="spotlight-label">Hovered or selected department</p>
+              <h4>{{ departmentSpotlight.dept.toUpperCase() }}</h4>
+              <ul>
+                <li>Average grade: {{ formatDecimal(departmentSpotlight.avgGrade) }}</li>
+                <li>Fail rate: {{ formatPercent(departmentSpotlight.failRate) }}</li>
+                <li>Enrollment: {{ formatInteger(departmentSpotlight.totalEnrollment) }}</li>
+                <li>Distinct courses: {{ formatInteger(departmentSpotlight.courseCount) }}</li>
+              </ul>
+            </div>
+
+            <div class="ranking-list">
+              <h4>Highest-pressure departments</h4>
+              <button
+                v-for="dept in topRiskDepartments"
+                :key="dept.dept"
+                class="ranking-item"
+                @mouseenter="hoveredDept = dept.dept"
+                @mouseleave="hoveredDept = ''"
+                @click="handleDeptSelection(dept.dept)"
+              >
+                <span>{{ dept.dept.toUpperCase() }}</span>
+                <span>{{ formatPercent(dept.failRate) }}</span>
+              </button>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <section v-else class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-semibold text-gray-900">
-              Sections of {{ formatCourseDept(currentCourse?.dept) }} {{ currentCourse?.code }}
-            </h2>
-            <p class="mt-1 text-sm text-gray-500">
-              Course ID:
-              <span class="ml-1 inline-flex items-center rounded-md border border-gray-300 bg-white px-2 py-0.5 font-extrabold tracking-wide text-gray-900">
-                {{ formatCourseId(currentCourse?.id) }}
-              </span>
-              <span class="mx-2 text-gray-300">|</span>
-              <span class="font-medium text-gray-700">{{ formatCourseTitle(currentCourse?.title) }}</span>
+      <section class="insight-grid">
+        <article class="panel insight-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="insight-kicker">Insight 2</p>
+              <h2>Department Momentum Timeline</h2>
+            </div>
+            <p class="panel-blurb">
+              Tracks the selected department over time so planners can tell whether teaching outcomes are stabilizing,
+              improving, or degrading.
             </p>
           </div>
 
-          <div class="flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50"
-              @click="backToCourses"
+          <div class="trend-chart-wrap">
+            <svg
+              v-if="trendChart.points.length"
+              class="chart-svg"
+              :viewBox="`0 0 ${trendChart.width} ${trendChart.height}`"
+              role="img"
+              aria-label="Department yearly trend line"
             >
-              ← Back to Courses
-            </button>
-
-            <button
-              type="button"
-              class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-              :disabled="sectionsLoading"
-              @click="loadSectionsForCurrentCourse"
-            >
-              <span v-if="sectionsLoading" class="inline-flex items-center gap-2">
-                <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700"></span>
-                Loading
-              </span>
-              <span v-else>Refresh Sections</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-sm font-medium text-gray-900">Section Search Rules</div>
-
-            <div class="flex items-center gap-2 text-xs text-gray-600">
-              <span>Combine rules with</span>
-              <select v-model="sectionFilterLogic" class="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs">
-                <option value="AND">AND</option>
-                <option value="OR">OR</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <div
-              v-for="rule in sectionRules"
-              :key="rule.id"
-              class="grid grid-cols-1 gap-2 rounded-xl border border-gray-100 bg-white p-3 md:grid-cols-12"
-            >
-              <div class="md:col-span-3">
-                <label class="mb-1 block text-xs text-gray-500">Field</label>
-                <select
-                  v-model="rule.field"
-                  class="w-full rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm"
-                  @change="onSectionRuleFieldChanged(rule)"
-                >
-                  <option v-for="field in sectionFilterFields" :key="field.key" :value="field.key">
-                    {{ field.label }}
-                  </option>
-                </select>
-              </div>
-
-              <div class="md:col-span-2">
-                <label class="mb-1 block text-xs text-gray-500">Operator</label>
-                <select v-model="rule.op" class="w-full rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm">
-                  <option v-for="op in operatorOptionsForField(rule.field)" :key="op.value" :value="op.value">
-                    {{ op.label }}
-                  </option>
-                </select>
-              </div>
-
-              <div class="md:col-span-6">
-                <label class="mb-1 block text-xs text-gray-500">Value</label>
-                <input
-                  v-model.trim="rule.value"
-                  :type="isNumericSectionField(rule.field) ? 'number' : 'text'"
-                  :placeholder="isNumericSectionField(rule.field) ? 'e.g. 85' : 'e.g. Gregor'"
-                  class="w-full rounded-lg border border-gray-200 bg-white px-2 py-2 text-sm"
+              <g class="grid-layer">
+                <line
+                  v-for="tick in trendChart.yTicks"
+                  :key="`ty-${tick.value}`"
+                  :x1="trendChart.margin.left"
+                  :x2="trendChart.width - trendChart.margin.right"
+                  :y1="tick.y"
+                  :y2="tick.y"
                 />
-              </div>
+              </g>
 
-              <div class="md:col-span-1 flex items-end justify-end">
-                <button
-                  type="button"
-                  class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  :disabled="sectionRules.length <= 1"
-                  @click="removeSectionRule(rule.id)"
+              <g class="axis-layer">
+                <line
+                  :x1="trendChart.margin.left"
+                  :x2="trendChart.width - trendChart.margin.right"
+                  :y1="trendChart.height - trendChart.margin.bottom"
+                  :y2="trendChart.height - trendChart.margin.bottom"
+                />
+                <line
+                  :x1="trendChart.margin.left"
+                  :x2="trendChart.margin.left"
+                  :y1="trendChart.margin.top"
+                  :y2="trendChart.height - trendChart.margin.bottom"
+                />
+
+                <text
+                  v-for="tick in trendChart.xTicks"
+                  :key="`tx-${tick.value}`"
+                  class="tick-label"
+                  :x="tick.x"
+                  :y="trendChart.height - trendChart.margin.bottom + 22"
+                  text-anchor="middle"
                 >
-                  Remove
-                </button>
-              </div>
+                  {{ tick.value }}
+                </text>
+                <text
+                  v-for="tick in trendChart.yTicks"
+                  :key="`tyt-${tick.value}`"
+                  class="tick-label"
+                  :x="trendChart.margin.left - 12"
+                  :y="tick.y + 4"
+                  text-anchor="end"
+                >
+                  {{ trendMetricLabel.format(tick.value) }}
+                </text>
+              </g>
+
+              <path class="trend-area" :d="trendChart.areaPath"></path>
+              <path class="trend-line" :d="trendChart.linePath"></path>
+
+              <g
+                v-for="point in trendChart.points"
+                :key="point.year"
+                class="trend-point"
+                @mouseenter="hoveredYear = point.year"
+                @mouseleave="hoveredYear = null"
+              >
+                <circle :cx="point.x" :cy="point.y" r="6"></circle>
+              </g>
+            </svg>
+
+            <div v-else class="chart-empty">No yearly trend is available for this department.</div>
+          </div>
+
+          <div v-if="trendSpotlight" class="detail-strip">
+            <div>
+              <span class="detail-label">Department</span>
+              <strong>{{ selectedDept.toUpperCase() }}</strong>
+            </div>
+            <div>
+              <span class="detail-label">Year</span>
+              <strong>{{ trendSpotlight.year }}</strong>
+            </div>
+            <div>
+              <span class="detail-label">{{ trendMetricLabel.title }}</span>
+              <strong>{{ trendMetricLabel.format(trendSpotlight[trendMetric]) }}</strong>
+            </div>
+            <div>
+              <span class="detail-label">Enrollment</span>
+              <strong>{{ formatInteger(trendSpotlight.totalEnrollment) }}</strong>
+            </div>
+            <div>
+              <span class="detail-label">Fail rate</span>
+              <strong>{{ formatPercent(trendSpotlight.failRate) }}</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel insight-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="insight-kicker">Insight 3</p>
+              <h2>Course Pressure Scatter</h2>
+            </div>
+            <p class="panel-blurb">
+              Each point is a course in the selected department. High-right bubbles are large courses; high-up bubbles
+              are harder to pass. The combination highlights where interventions can help the most students.
+            </p>
+          </div>
+
+          <div class="trend-chart-wrap">
+            <svg
+              v-if="courseChart.points.length"
+              class="chart-svg"
+              :viewBox="`0 0 ${courseChart.width} ${courseChart.height}`"
+              role="img"
+              aria-label="Course pressure scatter plot"
+            >
+              <g class="grid-layer">
+                <line
+                  v-for="tick in courseChart.xTicks"
+                  :key="`cx-${tick.value}`"
+                  :x1="tick.x"
+                  :x2="tick.x"
+                  :y1="courseChart.margin.top"
+                  :y2="courseChart.height - courseChart.margin.bottom"
+                />
+                <line
+                  v-for="tick in courseChart.yTicks"
+                  :key="`cy-${tick.value}`"
+                  :x1="courseChart.margin.left"
+                  :x2="courseChart.width - courseChart.margin.right"
+                  :y1="tick.y"
+                  :y2="tick.y"
+                />
+              </g>
+
+              <g class="axis-layer">
+                <line
+                  :x1="courseChart.margin.left"
+                  :x2="courseChart.width - courseChart.margin.right"
+                  :y1="courseChart.height - courseChart.margin.bottom"
+                  :y2="courseChart.height - courseChart.margin.bottom"
+                />
+                <line
+                  :x1="courseChart.margin.left"
+                  :x2="courseChart.margin.left"
+                  :y1="courseChart.margin.top"
+                  :y2="courseChart.height - courseChart.margin.bottom"
+                />
+
+                <text
+                  v-for="tick in courseChart.xTicks"
+                  :key="`cxt-${tick.value}`"
+                  class="tick-label"
+                  :x="tick.x"
+                  :y="courseChart.height - courseChart.margin.bottom + 22"
+                  text-anchor="middle"
+                >
+                  {{ formatDecimal(tick.value) }}
+                </text>
+                <text
+                  v-for="tick in courseChart.yTicks"
+                  :key="`cyt-${tick.value}`"
+                  class="tick-label"
+                  :x="courseChart.margin.left - 12"
+                  :y="tick.y + 4"
+                  text-anchor="end"
+                >
+                  {{ formatPercent(tick.value) }}
+                </text>
+
+                <text
+                  class="axis-title"
+                  :x="courseChart.width / 2"
+                  :y="courseChart.height - 10"
+                  text-anchor="middle"
+                >
+                  Average grade
+                </text>
+                <text
+                  class="axis-title"
+                  :x="18"
+                  :y="courseChart.height / 2"
+                  text-anchor="middle"
+                  :transform="`rotate(-90 18 ${courseChart.height / 2})`"
+                >
+                  Fail rate
+                </text>
+              </g>
+
+              <g class="point-layer">
+                <g
+                  v-for="point in courseChart.points"
+                  :key="point.code"
+                  class="bubble-point"
+                  @mouseenter="hoveredCourse = point.code"
+                  @mouseleave="hoveredCourse = ''"
+                >
+                  <circle :cx="point.cx" :cy="point.cy" :r="point.r" :fill="point.fill"></circle>
+                </g>
+              </g>
+            </svg>
+
+            <div v-else class="chart-empty">Raise or lower the course enrollment threshold to reveal courses.</div>
+          </div>
+
+          <div class="detail-strip detail-strip-stack" v-if="courseSpotlight">
+            <div>
+              <span class="detail-label">Course</span>
+              <strong>{{ selectedDept.toUpperCase() }} {{ courseSpotlight.code }}</strong>
+            </div>
+            <div>
+              <span class="detail-label">Title</span>
+              <strong>{{ titleCase(courseSpotlight.title) }}</strong>
+            </div>
+            <div>
+              <span class="detail-label">Average grade</span>
+              <strong>{{ formatDecimal(courseSpotlight.avgGrade) }}</strong>
+            </div>
+            <div>
+              <span class="detail-label">Fail rate</span>
+              <strong>{{ formatPercent(courseSpotlight.failRate) }}</strong>
+            </div>
+            <div>
+              <span class="detail-label">Enrollment</span>
+              <strong>{{ formatInteger(courseSpotlight.totalEnrollment) }}</strong>
             </div>
           </div>
 
-          <div class="mt-3">
-            <button
-              type="button"
-              class="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50"
-              @click="addSectionRule"
-            >
-              Add Rule
-            </button>
+          <div class="ranking-list compact">
+            <h4>Courses with the strongest risk signal</h4>
+            <div v-if="topRiskCourses.length === 0" class="chart-empty compact">No courses meet the current threshold.</div>
+            <div v-else>
+              <button
+                v-for="course in topRiskCourses"
+                :key="course.code"
+                class="ranking-item"
+                @mouseenter="hoveredCourse = course.code"
+                @mouseleave="hoveredCourse = ''"
+              >
+                <span>{{ course.code }}</span>
+                <span>{{ formatPercent(course.failRate) }}</span>
+              </button>
+            </div>
           </div>
-        </div>
-
-        <div class="mt-3 text-xs text-gray-500">Matched {{ visibleSections.length }} / {{ sections.length }} sections</div>
-
-        <div v-if="sectionsError" class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {{ sectionsError }}
-        </div>
-
-        <div class="mt-4 overflow-x-auto rounded-2xl border border-gray-100 bg-white">
-          <table class="min-w-full text-sm">
-            <thead class="bg-gray-50 text-left text-gray-600">
-              <tr>
-                <th class="px-4 py-3 font-medium">
-                  <button type="button" class="hover:text-gray-900" @click="setSectionSort('id')">Section {{ sortMark(sectionSort, 'id') }}</button>
-                </th>
-                <th class="px-4 py-3 font-medium">
-                  <button type="button" class="hover:text-gray-900" @click="setSectionSort('instructor')">Instructor(s) {{ sortMark(sectionSort, 'instructor') }}</button>
-                </th>
-                <th class="px-4 py-3 font-medium">
-                  <button type="button" class="hover:text-gray-900" @click="setSectionSort('year')">Year {{ sortMark(sectionSort, 'year') }}</button>
-                </th>
-                <th class="px-4 py-3 font-medium">
-                  <button type="button" class="hover:text-gray-900" @click="setSectionSort('avg')">Avg {{ sortMark(sectionSort, 'avg') }}</button>
-                </th>
-                <th class="px-4 py-3 font-medium">Pass</th>
-                <th class="px-4 py-3 font-medium">Fail</th>
-                <th class="px-4 py-3 font-medium">Audit</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-              <tr v-for="section in visibleSections" :key="section.id" class="hover:bg-gray-50">
-                <td class="px-4 py-3">{{ section.id }}</td>
-                <td class="px-4 py-3">
-                  <div class="flex flex-wrap gap-1.5">
-                    <span
-                      v-for="(name, idx) in instructorDisplayList(section.instructor)"
-                      :key="`${section.id}_${idx}`"
-                      class="inline-flex items-center rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-semibold text-gray-800"
-                    >
-                      {{ name }}
-                    </span>
-                  </div>
-                </td>
-                <td class="px-4 py-3">{{ section.year }}</td>
-                <td class="px-4 py-3">{{ section.avg }}</td>
-                <td class="px-4 py-3">{{ section.pass }}</td>
-                <td class="px-4 py-3">{{ section.fail }}</td>
-                <td class="px-4 py-3">{{ section.audit }}</td>
-              </tr>
-              <tr v-if="visibleSections.length === 0">
-                <td class="px-4 py-8 text-center text-gray-500" colspan="7">No sections matched.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        </article>
       </section>
-    </div>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { getJson, postForm, postJson } from "./api";
+import { computed, onMounted, ref } from "vue";
+import { postJson } from "./api";
 
-const view = ref("courses");
+const departmentRows = ref([]);
+const trendRows = ref([]);
+const courseRows = ref([]);
 
-const courses = ref([]);
-const coursesLoading = ref(false);
-const coursesError = ref("");
-const courseOverallAvgByKey = ref({});
-const courseSort = ref({ key: "id", dir: "asc" });
-const courseSearch = ref({
-  depts: [],
-  id: "",
-  code: "",
-  title: "",
+const dashboardLoading = ref(true);
+const refreshing = ref(false);
+const errorMessage = ref("");
+
+const selectedDept = ref("");
+const hoveredDept = ref("");
+const hoveredYear = ref(null);
+const hoveredCourse = ref("");
+const trendMetric = ref("avgGrade");
+
+const minDeptEnrollment = ref(4000);
+const minCourseEnrollment = ref(150);
+
+const trendMetricOptions = [
+  { key: "avgGrade", label: "Average grade", formatter: (value) => formatDecimal(value) },
+  { key: "failRate", label: "Fail rate", formatter: (value) => formatPercent(value) },
+  { key: "totalEnrollment", label: "Enrollment", formatter: (value) => formatInteger(value) },
+];
+
+let detailRequestId = 0;
+
+const hasData = computed(() => departmentRows.value.length > 0);
+
+const connectionLabel = computed(() => {
+  if (dashboardLoading.value) return "Backend status: querying";
+  if (errorMessage.value) return "Backend status: unavailable";
+  if (!hasData.value) return "Backend status: no seeded data";
+  return "Backend status: live";
 });
-const deptKeyword = ref("");
 
-const currentCourse = ref(null);
-const sections = ref([]);
-const sectionsLoading = ref(false);
-const sectionsError = ref("");
-const sectionSort = ref({ key: "year", dir: "asc" });
-const sectionFilterFields = [
-  { key: "id", label: "Section ID", type: "string" },
-  { key: "instructor", label: "Instructor", type: "string" },
-  { key: "year", label: "Year", type: "number" },
-  { key: "avg", label: "Average", type: "number" },
-  { key: "pass", label: "Pass", type: "number" },
-  { key: "fail", label: "Fail", type: "number" },
-  { key: "audit", label: "Audit", type: "number" },
-];
-const sectionFilterLogic = ref("AND");
-const sectionRules = ref([makeSectionRule("avg")]);
+const connectionPillClass = computed(() => {
+  if (dashboardLoading.value) return "is-loading";
+  if (errorMessage.value) return "is-danger";
+  if (!hasData.value) return "is-muted";
+  return "is-success";
+});
 
-const archiveFile = ref(null);
-const selectedArchiveName = ref("");
-const datasetBusy = ref(false);
-const datasetError = ref("");
-const uploadJob = ref(null);
-let uploadPollTimer = null;
+const departmentOptions = computed(() =>
+  departmentRows.value
+    .slice()
+    .sort((left, right) => right.totalEnrollment - left.totalEnrollment)
+    .map((row) => row.dept)
+);
 
-const numericOperatorOptions = [
-  { value: ">", label: ">" },
-  { value: "<", label: "<" },
-  { value: "=", label: "=" },
-  { value: ">=", label: ">=" },
-  { value: "<=", label: "<=" },
-];
+const summaryStats = computed(() => ({
+  departmentCount: departmentRows.value.length,
+  courseCount: departmentRows.value.reduce((total, row) => total + row.courseCount, 0),
+  totalEnrollment: departmentRows.value.reduce((total, row) => total + row.totalEnrollment, 0),
+}));
 
-const stringOperatorOptions = [
-  { value: "contains", label: "contains" },
-  { value: "=", label: "=" },
-  { value: "startsWith", label: "starts with" },
-  { value: "endsWith", label: "ends with" },
-];
+const topRiskDepartment = computed(() =>
+  departmentRows.value.slice().sort((left, right) => right.riskScore - left.riskScore)[0] || null
+);
 
-function makeSectionRule(initialField = "avg") {
-  const normalizedField = sectionFilterFields.some((f) => f.key === initialField) ? initialField : "avg";
+const visibleDepartments = computed(() =>
+  departmentRows.value
+    .filter((row) => row.totalEnrollment >= minDeptEnrollment.value)
+    .slice()
+    .sort((left, right) => right.totalEnrollment - left.totalEnrollment)
+);
+
+const departmentSpotlight = computed(() => {
+  return (
+    departmentRows.value.find((row) => row.dept === hoveredDept.value) ||
+    departmentRows.value.find((row) => row.dept === selectedDept.value) ||
+    visibleDepartments.value[0] ||
+    null
+  );
+});
+
+const topRiskDepartments = computed(() =>
+  visibleDepartments.value.slice().sort((left, right) => right.riskScore - left.riskScore).slice(0, 6)
+);
+
+const trendSpotlight = computed(() => {
+  if (!trendRows.value.length) return null;
+  return trendRows.value.find((row) => row.year === hoveredYear.value) || trendRows.value[trendRows.value.length - 1];
+});
+
+const visibleCourses = computed(() =>
+  courseRows.value
+    .filter((row) => row.totalEnrollment >= minCourseEnrollment.value)
+    .slice()
+    .sort((left, right) => right.riskScore - left.riskScore)
+);
+
+const courseSpotlight = computed(() => {
+  return (
+    courseRows.value.find((row) => row.code === hoveredCourse.value) ||
+    visibleCourses.value[0] ||
+    courseRows.value[0] ||
+    null
+  );
+});
+
+const topRiskCourses = computed(() => visibleCourses.value.slice().sort((left, right) => right.riskScore - left.riskScore).slice(0, 5));
+
+const deptEnrollmentSliderMax = computed(() => {
+  const maximum = Math.max(...departmentRows.value.map((row) => row.totalEnrollment), 1000);
+  return roundUp(maximum, 1000);
+});
+
+const courseEnrollmentSliderMax = computed(() => {
+  const maximum = Math.max(...courseRows.value.map((row) => row.totalEnrollment), 250);
+  return roundUp(maximum, 250);
+});
+
+const trendMetricLabel = computed(() => {
+  const metric = trendMetricOptions.find((item) => item.key === trendMetric.value) || trendMetricOptions[0];
   return {
-    id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    field: normalizedField,
-    op: isNumericSectionField(normalizedField) ? ">" : "contains",
-    value: "",
+    title: metric.label,
+    format: metric.formatter,
+  };
+});
+
+const bubbleChart = computed(() => buildBubbleChart(visibleDepartments.value, selectedDept.value, hoveredDept.value));
+const trendChart = computed(() => buildTrendChart(trendRows.value, trendMetric.value));
+const courseChart = computed(() => buildCourseChart(visibleCourses.value));
+
+onMounted(() => {
+  void loadDashboard();
+});
+
+async function loadDashboard() {
+  dashboardLoading.value = true;
+  errorMessage.value = "";
+
+  try {
+    await loadDepartmentOverview();
+  } catch (error) {
+    errorMessage.value = formatApiError(error, "Could not query /api/v2/search.");
+  } finally {
+    dashboardLoading.value = false;
+  }
+}
+
+async function refreshDashboard() {
+  refreshing.value = true;
+  errorMessage.value = "";
+  try {
+    await loadDepartmentOverview();
+  } catch (error) {
+    errorMessage.value = formatApiError(error, "Refresh failed.");
+  } finally {
+    refreshing.value = false;
+  }
+}
+
+async function loadDepartmentOverview() {
+  const rows = await searchCourseOfferings({
+    WHERE: nonOverallWhere(),
+    OPTIONS: {
+      COLUMNS: ["dept", "avgGrade", "passTotal", "failTotal", "auditTotal", "courseCount"],
+    },
+    TRANSFORMATIONS: {
+      GROUP: ["dept"],
+      APPLY: [
+        { avgGrade: { AVG: "avg" } },
+        { passTotal: { SUM: "pass" } },
+        { failTotal: { SUM: "fail" } },
+        { auditTotal: { SUM: "audit" } },
+        { courseCount: { COUNT: "code" } },
+      ],
+    },
+  });
+
+  departmentRows.value = rows.map((row) => decorateAggregateRow(row));
+
+  if (!departmentRows.value.length) {
+    trendRows.value = [];
+    courseRows.value = [];
+    selectedDept.value = "";
+    return;
+  }
+
+  const preferredDept =
+    departmentRows.value.find((row) => row.dept === selectedDept.value)?.dept ||
+    departmentRows.value.slice().sort((left, right) => right.totalEnrollment - left.totalEnrollment)[0].dept;
+
+  await setSelectedDept(preferredDept);
+}
+
+async function setSelectedDept(nextDept) {
+  selectedDept.value = nextDept;
+  hoveredDept.value = "";
+
+  if (!nextDept) {
+    trendRows.value = [];
+    courseRows.value = [];
+    return;
+  }
+
+  const requestId = ++detailRequestId;
+  const where = nonOverallWhere([{ IS: { dept: nextDept } }]);
+
+  const [yearlyRows, groupedCourses] = await Promise.all([
+    searchCourseOfferings({
+      WHERE: where,
+      OPTIONS: {
+        COLUMNS: ["year", "avgGrade", "passTotal", "failTotal", "auditTotal"],
+        ORDER: "year",
+      },
+      TRANSFORMATIONS: {
+        GROUP: ["year"],
+        APPLY: [
+          { avgGrade: { AVG: "avg" } },
+          { passTotal: { SUM: "pass" } },
+          { failTotal: { SUM: "fail" } },
+          { auditTotal: { SUM: "audit" } },
+        ],
+      },
+    }),
+    searchCourseOfferings({
+      WHERE: where,
+      OPTIONS: {
+        COLUMNS: ["code", "title", "avgGrade", "passTotal", "failTotal", "auditTotal"],
+        ORDER: "code",
+      },
+      TRANSFORMATIONS: {
+        GROUP: ["code", "title"],
+        APPLY: [
+          { avgGrade: { AVG: "avg" } },
+          { passTotal: { SUM: "pass" } },
+          { failTotal: { SUM: "fail" } },
+          { auditTotal: { SUM: "audit" } },
+        ],
+      },
+    }),
+  ]);
+
+  if (requestId !== detailRequestId) return;
+
+  trendRows.value = yearlyRows.map((row) => decorateAggregateRow(row)).sort((left, right) => left.year - right.year);
+  hoveredYear.value = null;
+
+  courseRows.value = groupedCourses
+    .map((row) => decorateAggregateRow(row))
+    .sort((left, right) => right.riskScore - left.riskScore);
+  hoveredCourse.value = "";
+}
+
+function handleDeptSelection(nextDept) {
+  void setSelectedDept(nextDept).catch((error) => {
+    errorMessage.value = formatApiError(error, "Could not update the department detail views.");
+  });
+}
+
+async function searchCourseOfferings(query) {
+  return postJson("/api/v2/search", { kind: "course_offerings", query });
+}
+
+function nonOverallWhere(extraFilters = []) {
+  const base = { NOT: { EQ: { year: 1900 } } };
+  if (!extraFilters.length) return base;
+  return { AND: [...extraFilters, base] };
+}
+
+function decorateAggregateRow(row) {
+  const passTotal = Number(row.passTotal || 0);
+  const failTotal = Number(row.failTotal || 0);
+  const auditTotal = Number(row.auditTotal || 0);
+  const attempted = passTotal + failTotal;
+  const totalEnrollment = attempted + auditTotal;
+  const failRate = attempted > 0 ? failTotal / attempted : 0;
+  const avgGrade = Number(row.avgGrade || 0);
+  const riskScore = failRate * Math.log10(totalEnrollment + 10);
+
+  return {
+    ...row,
+    passTotal,
+    failTotal,
+    auditTotal,
+    totalEnrollment,
+    failRate,
+    avgGrade,
+    riskScore,
+    courseCount: Number(row.courseCount || 0),
+    year: row.year !== undefined ? Number(row.year) : undefined,
   };
 }
 
-const courseDeptOptions = computed(() => {
-  const unique = new Set();
-  for (const c of courses.value) {
-    if (typeof c.dept === "string" && c.dept) {
-      unique.add(c.dept);
-    }
+function buildBubbleChart(rows, selected, hovered) {
+  const width = 920;
+  const height = 470;
+  const margin = { top: 34, right: 34, bottom: 56, left: 76 };
+
+  if (!rows.length) {
+    return { width, height, margin, points: [], xTicks: [], yTicks: [] };
   }
-  return [...unique].sort((a, b) => a.localeCompare(b));
-});
 
-const filteredDeptOptions = computed(() => {
-  const keyword = deptKeyword.value.trim().toLowerCase();
-  if (!keyword) {
-    return courseDeptOptions.value;
-  }
-  return courseDeptOptions.value.filter((dept) => dept.toLowerCase().includes(keyword));
-});
+  const xDomain = paddedExtent(rows.map((row) => row.avgGrade), 4);
+  const yDomain = paddedExtent(rows.map((row) => row.failRate), 0.03, true);
+  const sizeDomain = [Math.min(...rows.map((row) => row.totalEnrollment)), Math.max(...rows.map((row) => row.totalEnrollment))];
+  const labeled = new Set(
+    rows
+      .slice()
+      .sort((left, right) => right.riskScore - left.riskScore)
+      .slice(0, 5)
+      .map((row) => row.dept)
+  );
 
-const visibleCourses = computed(() => {
-  const idNeedle = courseSearch.value.id.trim().toLowerCase();
-  const codeNeedle = courseSearch.value.code.trim().toLowerCase();
-  const titleNeedle = courseSearch.value.title.trim().toLowerCase();
-  const selectedDepts = courseSearch.value.depts;
-
-  let rows = courses.value.filter((course) => {
-    if (selectedDepts.length > 0 && !selectedDepts.includes(course.dept)) {
-      return false;
-    }
-
-    if (idNeedle && !String(course.id || "").toLowerCase().includes(idNeedle)) {
-      return false;
-    }
-
-    if (codeNeedle && !String(course.code || "").toLowerCase().includes(codeNeedle)) {
-      return false;
-    }
-
-    if (titleNeedle && !String(course.title || "").toLowerCase().includes(titleNeedle)) {
-      return false;
-    }
-
-    return true;
+  const points = rows.map((row) => {
+    const cx = scaleLinear(row.avgGrade, xDomain[0], xDomain[1], margin.left, width - margin.right);
+    const cy = scaleLinear(row.failRate, yDomain[0], yDomain[1], height - margin.bottom, margin.top);
+    const r = scaleSqrt(row.totalEnrollment, sizeDomain[0], sizeDomain[1], 12, 38);
+    return {
+      ...row,
+      cx,
+      cy,
+      r,
+      fill: colorForRisk(row.failRate, row.avgGrade),
+      showLabel: row.dept === selected || row.dept === hovered || labeled.has(row.dept),
+    };
   });
 
-  rows = rows.slice().sort((a, b) => compareBySort(a, b, courseSort.value));
-  return rows;
-});
+  return {
+    width,
+    height,
+    margin,
+    points,
+    xTicks: createTicks(xDomain[0], xDomain[1], 5).map((value) => ({
+      value,
+      x: scaleLinear(value, xDomain[0], xDomain[1], margin.left, width - margin.right),
+    })),
+    yTicks: createTicks(yDomain[0], yDomain[1], 5).map((value) => ({
+      value,
+      y: scaleLinear(value, yDomain[0], yDomain[1], height - margin.bottom, margin.top),
+    })),
+  };
+}
 
-const visibleSections = computed(() => {
-  const activeRules = sectionRules.value.filter((rule) => String(rule.value || "").trim() !== "");
+function buildTrendChart(rows, metricKey) {
+  const width = 760;
+  const height = 370;
+  const margin = { top: 28, right: 24, bottom: 54, left: 72 };
 
-  let rows = sections.value.slice();
-  if (activeRules.length > 0) {
-    rows = rows.filter((section) => {
-      if (sectionFilterLogic.value === "OR") {
-        return activeRules.some((rule) => evaluateSectionRule(section, rule));
-      }
-      return activeRules.every((rule) => evaluateSectionRule(section, rule));
-    });
+  if (!rows.length) {
+    return { width, height, margin, points: [], xTicks: [], yTicks: [], linePath: "", areaPath: "" };
   }
 
-  rows = rows.slice().sort((a, b) => compareBySort(a, b, sectionSort.value));
-  return rows;
-});
+  const metricValues = rows.map((row) => row[metricKey]);
+  const yDomain = paddedExtent(metricValues, metricKey === "failRate" ? 0.03 : metricKey === "totalEnrollment" ? 150 : 2, metricKey === "failRate");
+  const years = rows.map((row) => row.year);
+  const yearMin = Math.min(...years);
+  const yearMax = Math.max(...years);
 
-function compareBySort(a, b, sortSpec) {
-  const dir = sortSpec.dir === "asc" ? 1 : -1;
-  const av = sortSpec.key === "instructor" ? formatInstructorName(a.instructor) : a[sortSpec.key];
-  const bv = sortSpec.key === "instructor" ? formatInstructorName(b.instructor) : b[sortSpec.key];
+  const points = rows.map((row) => ({
+    ...row,
+    x: scaleLinear(row.year, yearMin, yearMax, margin.left, width - margin.right),
+    y: scaleLinear(row[metricKey], yDomain[0], yDomain[1], height - margin.bottom, margin.top),
+  }));
 
-  if (typeof av === "number" && typeof bv === "number") {
-    return (av - bv) * dir;
+  const linePath = points
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
+    .join(" ");
+  const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(2)} ${(height - margin.bottom).toFixed(2)} L ${points[0].x.toFixed(2)} ${(height - margin.bottom).toFixed(2)} Z`;
+
+  return {
+    width,
+    height,
+    margin,
+    points,
+    linePath,
+    areaPath,
+    xTicks: points.map((point) => ({ value: point.year, x: point.x })),
+    yTicks: createTicks(yDomain[0], yDomain[1], 5).map((value) => ({
+      value,
+      y: scaleLinear(value, yDomain[0], yDomain[1], height - margin.bottom, margin.top),
+    })),
+  };
+}
+
+function buildCourseChart(rows) {
+  const width = 760;
+  const height = 390;
+  const margin = { top: 28, right: 24, bottom: 54, left: 72 };
+
+  if (!rows.length) {
+    return { width, height, margin, points: [], xTicks: [], yTicks: [] };
   }
 
-  return String(av || "").localeCompare(String(bv || "")) * dir;
+  const xDomain = paddedExtent(rows.map((row) => row.avgGrade), 4);
+  const yDomain = paddedExtent(rows.map((row) => row.failRate), 0.04, true);
+  const sizeDomain = [Math.min(...rows.map((row) => row.totalEnrollment)), Math.max(...rows.map((row) => row.totalEnrollment))];
+
+  return {
+    width,
+    height,
+    margin,
+    points: rows.map((row) => ({
+      ...row,
+      cx: scaleLinear(row.avgGrade, xDomain[0], xDomain[1], margin.left, width - margin.right),
+      cy: scaleLinear(row.failRate, yDomain[0], yDomain[1], height - margin.bottom, margin.top),
+      r: scaleSqrt(row.totalEnrollment, sizeDomain[0], sizeDomain[1], 8, 28),
+      fill: courseColor(row.failRate, row.totalEnrollment),
+    })),
+    xTicks: createTicks(xDomain[0], xDomain[1], 5).map((value) => ({
+      value,
+      x: scaleLinear(value, xDomain[0], xDomain[1], margin.left, width - margin.right),
+    })),
+    yTicks: createTicks(yDomain[0], yDomain[1], 5).map((value) => ({
+      value,
+      y: scaleLinear(value, yDomain[0], yDomain[1], height - margin.bottom, margin.top),
+    })),
+  };
 }
 
-function normalizeCourseText(value) {
-  return String(value || "").trim().replace(/\s+/g, " ");
-}
+function paddedExtent(values, padding, clampZero = false) {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
 
-function formatCourseTitle(value) {
-  const normalized = normalizeCourseText(value);
-  if (!normalized) {
-    return "Untitled Course";
+  if (min === max) {
+    const base = clampZero ? Math.max(0, min - padding) : min - padding;
+    return [base, max + padding];
   }
-  return toTitleCaseSegment(normalized);
+
+  const lower = clampZero ? Math.max(0, min - padding) : min - padding;
+  return [lower, max + padding];
 }
 
-function formatCourseId(value) {
-  return String(value || "").toUpperCase();
+function scaleLinear(value, domainMin, domainMax, rangeMin, rangeMax) {
+  if (domainMin === domainMax) return (rangeMin + rangeMax) / 2;
+  const ratio = (value - domainMin) / (domainMax - domainMin);
+  return rangeMin + ratio * (rangeMax - rangeMin);
 }
 
-function formatCourseDept(value) {
-  return String(value || "").toUpperCase();
+function scaleSqrt(value, domainMin, domainMax, rangeMin, rangeMax) {
+  if (domainMin === domainMax) return (rangeMin + rangeMax) / 2;
+  const normalized = (value - domainMin) / (domainMax - domainMin);
+  return rangeMin + Math.sqrt(Math.max(0, normalized)) * (rangeMax - rangeMin);
 }
 
-function toTitleCaseSegment(segment) {
-  return String(segment || "")
-    .trim()
-    .replace(/\s+/g, " ")
+function createTicks(min, max, count) {
+  if (count <= 1) return [min, max];
+  const step = (max - min) / (count - 1);
+  return Array.from({ length: count }, (_, index) => roundNumber(min + step * index));
+}
+
+function roundNumber(value) {
+  return Number(value.toFixed(2));
+}
+
+function roundUp(value, step) {
+  return Math.ceil(value / step) * step;
+}
+
+function colorForRisk(failRate, avgGrade) {
+  const hue = 195 - failRate * 180 - Math.max(0, avgGrade - 70) * 0.4;
+  return `hsl(${Math.max(12, hue)} 72% 52% / 0.82)`;
+}
+
+function courseColor(failRate, enrollment) {
+  const lightness = Math.max(34, 62 - Math.log10(enrollment + 10) * 8);
+  const hue = 178 - failRate * 130;
+  return `hsl(${Math.max(10, hue)} 78% ${lightness}% / 0.82)`;
+}
+
+function formatApiError(error, fallback) {
+  if (!error) return fallback;
+  if (error.body?.message) return error.body.message;
+  if (error.body?.error) return error.body.error;
+  if (typeof error.message === "string") return error.message;
+  return fallback;
+}
+
+function titleCase(value) {
+  if (!value) return "";
+  return String(value)
     .split(" ")
     .filter(Boolean)
-    .map((word) => {
-      if (/^[A-Z]{2,4}$/.test(word)) {
-        return word;
-      }
-
-      const lower = word.toLowerCase();
-      return lower.replace(/(^|[-'’])([a-z])/g, (_m, p1, p2) => `${p1}${p2.toUpperCase()}`);
-    })
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
 
-function formatInstructorName(value) {
-  return instructorDisplayList(value).join(", ");
+function formatCompact(value) {
+  return new Intl.NumberFormat("en-CA", { notation: "compact", maximumFractionDigits: 1 }).format(value || 0);
 }
 
-function normalizeInstructorToken(token) {
-  const cleaned = normalizeCourseText(token);
-  if (!cleaned) {
-    return "";
-  }
-
-  if (cleaned.includes(",")) {
-    const chunks = cleaned.split(",").map((part) => toTitleCaseSegment(part)).filter(Boolean);
-    if (chunks.length >= 2) {
-      const [last, ...rest] = chunks;
-      return `${rest.join(" ")} ${last}`.trim();
-    }
-    return chunks[0] || "";
-  }
-
-  return toTitleCaseSegment(cleaned);
+function formatInteger(value) {
+  return new Intl.NumberFormat("en-CA").format(Math.round(value || 0));
 }
 
-function instructorDisplayList(value) {
-  const cleaned = normalizeCourseText(value);
-  if (!cleaned || /^n\/a$/i.test(cleaned) || /^none$/i.test(cleaned)) {
-    return ["TBA"];
-  }
-
-  const rawTokens = cleaned.includes(";") ? cleaned.split(";") : [cleaned];
-  const normalized = rawTokens.map((token) => normalizeInstructorToken(token)).filter(Boolean);
-  if (normalized.length === 0) {
-    return ["TBA"];
-  }
-  return normalized;
+function formatDecimal(value) {
+  return new Intl.NumberFormat("en-CA", { minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(value || 0);
 }
 
-function toggleDepartment(dept) {
-  const exists = courseSearch.value.depts.includes(dept);
-  if (exists) {
-    courseSearch.value.depts = courseSearch.value.depts.filter((item) => item !== dept);
-    return;
-  }
-  courseSearch.value.depts = [...courseSearch.value.depts, dept];
+function formatPercent(value) {
+  return new Intl.NumberFormat("en-CA", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    value || 0
+  );
 }
-
-function clearDepartmentSelection() {
-  courseSearch.value.depts = [];
-}
-
-function selectAllDepartments() {
-  courseSearch.value.depts = [...courseDeptOptions.value];
-}
-
-function courseOverallKey(dept, code) {
-  return `${String(dept || "").trim().toLowerCase()}::${String(code || "").trim().toLowerCase()}`;
-}
-
-function formatCourseOverallAvg(course) {
-  const key = courseOverallKey(course.dept, course.code);
-  const v = courseOverallAvgByKey.value[key];
-  if (!Number.isFinite(v)) {
-    return "-";
-  }
-  return Number(v).toFixed(2);
-}
-
-function getSectionFieldMeta(fieldKey) {
-  return sectionFilterFields.find((field) => field.key === fieldKey) || sectionFilterFields[0];
-}
-
-function isNumericSectionField(fieldKey) {
-  return getSectionFieldMeta(fieldKey).type === "number";
-}
-
-function operatorOptionsForField(fieldKey) {
-  return isNumericSectionField(fieldKey) ? numericOperatorOptions : stringOperatorOptions;
-}
-
-function onSectionRuleFieldChanged(rule) {
-  const operators = operatorOptionsForField(rule.field);
-  const allowedValues = operators.map((op) => op.value);
-  if (!allowedValues.includes(rule.op)) {
-    rule.op = operators[0].value;
-  }
-}
-
-function addSectionRule() {
-  sectionRules.value.push(makeSectionRule("avg"));
-}
-
-function removeSectionRule(ruleId) {
-  if (sectionRules.value.length <= 1) {
-    return;
-  }
-  sectionRules.value = sectionRules.value.filter((rule) => rule.id !== ruleId);
-}
-
-function evaluateSectionRule(section, rule) {
-  const meta = getSectionFieldMeta(rule.field);
-  const input = String(rule.value || "").trim();
-  if (!input) {
-    return true;
-  }
-
-  if (meta.type === "number") {
-    const left = Number(section[meta.key]);
-    const right = Number(input);
-    if (!Number.isFinite(right)) {
-      return true;
-    }
-    if (!Number.isFinite(left)) {
-      return false;
-    }
-
-    if (rule.op === ">") return left > right;
-    if (rule.op === "<") return left < right;
-    if (rule.op === ">=") return left >= right;
-    if (rule.op === "<=") return left <= right;
-    return left === right;
-  }
-
-  const leftRaw = meta.key === "instructor" ? formatInstructorName(section.instructor) : String(section[meta.key] || "");
-  const left = leftRaw.toLowerCase();
-  const right = input.toLowerCase();
-
-  if (rule.op === "=") return left === right;
-  if (rule.op === "startsWith") return left.startsWith(right);
-  if (rule.op === "endsWith") return left.endsWith(right);
-  return left.includes(right);
-}
-
-function sortMark(sortSpec, key) {
-  if (sortSpec.key !== key) return "";
-  return sortSpec.dir === "asc" ? "↑" : "↓";
-}
-
-function setCourseSort(key) {
-  if (courseSort.value.key === key) {
-    courseSort.value.dir = courseSort.value.dir === "asc" ? "desc" : "asc";
-    return;
-  }
-  courseSort.value = { key, dir: "asc" };
-}
-
-function setSectionSort(key) {
-  if (sectionSort.value.key === key) {
-    sectionSort.value.dir = sectionSort.value.dir === "asc" ? "desc" : "asc";
-    return;
-  }
-  sectionSort.value = { key, dir: "asc" };
-}
-
-function toErrorMessage(prefix, error) {
-  if (!error) return prefix;
-
-  const body = error.body;
-  if (body && typeof body === "object") {
-    if (typeof body.message === "string") return `${prefix}: ${body.message}`;
-    if (typeof body.error === "string") return `${prefix}: ${body.error}`;
-    if (body.fields && typeof body.fields === "object") {
-      const text = Object.entries(body.fields)
-        .map(([k, v]) => `${k}: ${String(v)}`)
-        .join(", ");
-      if (text) return `${prefix}: ${text}`;
-    }
-  }
-
-  if (typeof error.message === "string" && error.message) {
-    return `${prefix}: ${error.message}`;
-  }
-
-  return prefix;
-}
-
-function clearUploadPolling() {
-  if (uploadPollTimer !== null) {
-    clearInterval(uploadPollTimer);
-    uploadPollTimer = null;
-  }
-}
-
-function onArchiveSelected(event) {
-  const input = event.target;
-  const file = input.files && input.files[0] ? input.files[0] : null;
-  archiveFile.value = file;
-  selectedArchiveName.value = file ? file.name : "";
-}
-
-async function fetchAllByPagination(baseUrl) {
-  const limit = 5000;
-  let offset = 0;
-  let total = Number.POSITIVE_INFINITY;
-  const out = [];
-
-  while (offset < total) {
-    const page = await getJson(`${baseUrl}?limit=${limit}&offset=${offset}`);
-    const items = Array.isArray(page.items) ? page.items : [];
-    out.push(...items);
-
-    const pageTotal = Number(page.total || out.length);
-    const pageOffset = Number(page.offset || offset);
-    const pageLimit = Number(page.limit || limit);
-
-    total = pageTotal;
-    offset = pageOffset + pageLimit;
-
-    if (items.length === 0) {
-      break;
-    }
-  }
-
-  return out;
-}
-
-async function loadCourseOverallAverages() {
-  const body = {
-    kind: "course_offerings",
-    query: {
-      WHERE: { EQ: { year: 1900 } },
-      OPTIONS: { COLUMNS: ["dept", "code", "avg"] },
-    },
-  };
-
-  try {
-    const rows = await postJson("/api/v1/search", body);
-    if (!Array.isArray(rows)) {
-      courseOverallAvgByKey.value = {};
-      return;
-    }
-
-    const aggregate = {};
-    for (const row of rows) {
-      const key = courseOverallKey(row.dept, row.code);
-      const avg = Number(row.avg);
-      if (!Number.isFinite(avg)) {
-        continue;
-      }
-      const existing = aggregate[key] || { sum: 0, count: 0 };
-      existing.sum += avg;
-      existing.count += 1;
-      aggregate[key] = existing;
-    }
-
-    const next = {};
-    for (const [key, value] of Object.entries(aggregate)) {
-      if (value.count > 0) {
-        next[key] = value.sum / value.count;
-      }
-    }
-    courseOverallAvgByKey.value = next;
-  } catch {
-    courseOverallAvgByKey.value = {};
-  }
-}
-
-async function loadAllCourses() {
-  coursesLoading.value = true;
-  coursesError.value = "";
-
-  try {
-    const allCourses = await fetchAllByPagination("/api/v1/courses");
-    courses.value = allCourses.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
-    await loadCourseOverallAverages();
-
-    if (currentCourse.value) {
-      const latest = courses.value.find((c) => c.id === currentCourse.value.id);
-      currentCourse.value = latest || currentCourse.value;
-    }
-  } catch (error) {
-    courses.value = [];
-    courseOverallAvgByKey.value = {};
-    coursesError.value = toErrorMessage("Failed to load courses", error);
-  } finally {
-    coursesLoading.value = false;
-  }
-}
-
-async function loadSectionsForCourse(courseId) {
-  sectionsLoading.value = true;
-  sectionsError.value = "";
-
-  try {
-    const encoded = encodeURIComponent(courseId);
-    const allSections = await fetchAllByPagination(`/api/v1/courses/${encoded}/sections`);
-    sections.value = allSections.filter((section) => Number(section.year) !== 1900);
-  } catch (error) {
-    sections.value = [];
-    sectionsError.value = toErrorMessage("Failed to load sections", error);
-  } finally {
-    sectionsLoading.value = false;
-  }
-}
-
-async function openCourseSections(course) {
-  currentCourse.value = { ...course };
-  view.value = "sections";
-  sectionFilterLogic.value = "AND";
-  sectionRules.value = [makeSectionRule("avg")];
-
-  await loadSectionsForCourse(course.id);
-}
-
-async function loadSectionsForCurrentCourse() {
-  if (!currentCourse.value) return;
-  await loadSectionsForCourse(currentCourse.value.id);
-}
-
-function backToCourses() {
-  view.value = "courses";
-}
-
-async function pollDatasetStatus(jobId) {
-  try {
-    const next = await getJson(`/api/v1/datasets/${encodeURIComponent(jobId)}`);
-    uploadJob.value = next;
-
-    if (next.status === "completed") {
-      clearUploadPolling();
-      datasetError.value = "";
-      await loadAllCourses();
-
-      if (currentCourse.value) {
-        await loadSectionsForCurrentCourse();
-      }
-
-      return;
-    }
-
-    if (next.status === "failed") {
-      clearUploadPolling();
-      datasetError.value = next.message || "Dataset processing failed";
-    }
-  } catch (error) {
-    clearUploadPolling();
-    datasetError.value = toErrorMessage("Failed to read upload status", error);
-  }
-}
-
-function startUploadPolling(jobId) {
-  clearUploadPolling();
-  void pollDatasetStatus(jobId);
-
-  uploadPollTimer = setInterval(() => {
-    void pollDatasetStatus(jobId);
-  }, 1200);
-}
-
-async function uploadDataset() {
-  if (!archiveFile.value) {
-    datasetError.value = "Please select a zip file to upload.";
-    return;
-  }
-
-  datasetBusy.value = true;
-  datasetError.value = "";
-
-  try {
-    const formData = new FormData();
-    formData.append("kind", "course_offerings");
-    formData.append("archive", archiveFile.value);
-
-    const created = await postForm("/api/v1/datasets", formData);
-    uploadJob.value = created;
-
-    if (created && typeof created.id === "string") {
-      startUploadPolling(created.id);
-    }
-  } catch (error) {
-    datasetError.value = toErrorMessage("Dataset upload failed", error);
-  } finally {
-    datasetBusy.value = false;
-  }
-}
-
-onMounted(async () => {
-  await loadAllCourses();
-});
-
-onBeforeUnmount(() => {
-  clearUploadPolling();
-});
 </script>
+
+<style scoped>
+.dashboard-shell {
+  position: relative;
+  min-height: 100vh;
+  padding: 3rem 1.25rem 4rem;
+}
+
+.backdrop-orb {
+  position: fixed;
+  z-index: 0;
+  border-radius: 999px;
+  filter: blur(18px);
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.orb-copper {
+  top: 2rem;
+  right: -8rem;
+  width: 22rem;
+  height: 22rem;
+  background: radial-gradient(circle, rgba(211, 110, 74, 0.85), rgba(211, 110, 74, 0));
+}
+
+.orb-teal {
+  left: -6rem;
+  bottom: 8rem;
+  width: 20rem;
+  height: 20rem;
+  background: radial-gradient(circle, rgba(39, 137, 146, 0.8), rgba(39, 137, 146, 0));
+}
+
+.panel {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(21, 37, 55, 0.08);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(255, 253, 248, 0.96), rgba(255, 248, 239, 0.92)),
+    rgba(255, 255, 255, 0.75);
+  box-shadow: 0 18px 48px rgba(16, 29, 44, 0.08);
+  backdrop-filter: blur(12px);
+  animation: lift-in 520ms ease both;
+}
+
+.hero-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(240px, 0.8fr);
+  gap: 2rem;
+  padding: 2.25rem;
+}
+
+.eyebrow,
+.insight-kicker {
+  margin: 0 0 0.55rem;
+  color: var(--accent-copper);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hero-card h1,
+.panel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--ink-strong);
+}
+
+.hero-card h1 {
+  font-size: clamp(2.6rem, 5vw, 4.6rem);
+  line-height: 0.95;
+}
+
+.hero-text,
+.panel-blurb,
+.hero-note,
+.summary-card p,
+.spotlight-card ul,
+.ranking-list h4,
+.control-help,
+.alert-panel p,
+.empty-panel p,
+.loading-panel p {
+  color: var(--ink-soft);
+}
+
+.hero-text {
+  max-width: 58rem;
+  margin: 1rem 0 1.2rem;
+  font-size: 1.04rem;
+  line-height: 1.75;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: rgba(17, 38, 56, 0.08);
+  color: var(--ink-strong);
+}
+
+.status-pill.subtle {
+  font-weight: 600;
+}
+
+.status-pill.is-success {
+  background: rgba(39, 137, 146, 0.12);
+  color: var(--accent-teal-deep);
+}
+
+.status-pill.is-loading {
+  background: rgba(232, 165, 74, 0.14);
+  color: #9d6505;
+}
+
+.status-pill.is-danger {
+  background: rgba(181, 67, 54, 0.13);
+  color: #8f2b22;
+}
+
+.status-pill.is-muted {
+  background: rgba(93, 107, 122, 0.13);
+  color: var(--ink-soft);
+}
+
+.hero-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.action-button,
+.ranking-item,
+.segmented-control button {
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.action-button {
+  align-self: flex-start;
+  border: none;
+  border-radius: 18px;
+  padding: 0.95rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(135deg, var(--accent-teal), var(--accent-copper));
+  box-shadow: 0 16px 28px rgba(34, 90, 104, 0.22);
+}
+
+.action-button:hover:enabled,
+.ranking-item:hover,
+.segmented-control button:hover {
+  transform: translateY(-1px);
+}
+
+.action-button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.hero-note,
+.alert-hint,
+.control-help,
+.chart-empty.compact {
+  font-size: 0.92rem;
+}
+
+.summary-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.summary-card {
+  padding: 1.35rem 1.25rem;
+}
+
+.summary-label,
+.detail-label,
+.spotlight-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.summary-card strong {
+  display: block;
+  margin-top: 0.55rem;
+  font-size: 2rem;
+  line-height: 1.05;
+  color: var(--ink-strong);
+}
+
+.control-panel,
+.insight-panel,
+.loading-panel,
+.empty-panel,
+.alert-panel {
+  margin-top: 1rem;
+}
+
+.control-panel {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.35fr;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.control-group label,
+.ranking-list h4,
+.side-list h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.control-group select,
+.control-group input[type="range"] {
+  width: 100%;
+}
+
+.control-group select {
+  border: 1px solid rgba(18, 33, 48, 0.14);
+  border-radius: 14px;
+  padding: 0.8rem 0.95rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-strong);
+}
+
+.control-group span {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.segmented-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.segmented-control button {
+  border: 1px solid rgba(18, 33, 48, 0.12);
+  border-radius: 999px;
+  padding: 0.65rem 0.9rem;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.segmented-control button.active {
+  border-color: rgba(35, 121, 132, 0.35);
+  background: rgba(39, 137, 146, 0.12);
+  color: var(--accent-teal-deep);
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.panel-heading h2 {
+  font-size: clamp(1.6rem, 2.4vw, 2.3rem);
+}
+
+.panel-blurb {
+  max-width: 30rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.insight-panel {
+  padding: 1.5rem;
+}
+
+.insight-panel-wide {
+  padding: 1.5rem;
+}
+
+.matrix-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(250px, 0.9fr);
+  gap: 1.2rem;
+}
+
+.chart-stage,
+.trend-chart-wrap {
+  border: 1px solid rgba(18, 33, 48, 0.08);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at top left, rgba(39, 137, 146, 0.08), transparent 36%),
+    linear-gradient(180deg, rgba(249, 243, 233, 0.85), rgba(255, 255, 255, 0.9));
+  padding: 1rem;
+  min-height: 23rem;
+}
+
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.grid-layer line {
+  stroke: rgba(18, 33, 48, 0.08);
+  stroke-dasharray: 3 5;
+}
+
+.axis-layer line {
+  stroke: rgba(18, 33, 48, 0.28);
+}
+
+.tick-label,
+.axis-title,
+.bubble-label {
+  fill: var(--ink-soft);
+  font-size: 13px;
+}
+
+.axis-title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.bubble-label {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.bubble-point circle,
+.trend-point circle {
+  stroke: rgba(255, 255, 255, 0.86);
+  stroke-width: 2.5;
+}
+
+.bubble-point circle {
+  transition: opacity 180ms ease, transform 180ms ease, stroke-width 180ms ease;
+}
+
+.bubble-point circle.selected {
+  stroke: var(--ink-strong);
+  stroke-width: 3.5;
+}
+
+.bubble-point circle.muted {
+  opacity: 0.3;
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--accent-copper);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.trend-area {
+  fill: rgba(211, 110, 74, 0.16);
+  stroke: none;
+}
+
+.trend-point circle {
+  fill: var(--accent-teal);
+}
+
+.side-list,
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.side-list p,
+.spotlight-card ul {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.spotlight-card {
+  border: 1px solid rgba(18, 33, 48, 0.08);
+  border-radius: 18px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.74);
+}
+
+.spotlight-card h4,
+.ranking-list h4 {
+  margin: 0.35rem 0 0.55rem;
+  color: var(--ink-strong);
+}
+
+.spotlight-card ul {
+  list-style: none;
+  padding: 0;
+}
+
+.spotlight-card li {
+  margin-bottom: 0.4rem;
+}
+
+.ranking-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(18, 33, 48, 0.08);
+  border-radius: 16px;
+  padding: 0.75rem 0.9rem;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink-strong);
+  font-weight: 700;
+}
+
+.insight-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.detail-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+  border-top: 1px solid rgba(18, 33, 48, 0.08);
+  padding-top: 1rem;
+}
+
+.detail-strip-stack {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.detail-strip strong {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ink-strong);
+}
+
+.chart-empty {
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  text-align: center;
+}
+
+.loading-panel,
+.empty-panel,
+.alert-panel {
+  padding: 1.5rem;
+}
+
+.loading-panel {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.spinner {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 4px solid rgba(39, 137, 146, 0.16);
+  border-top-color: var(--accent-teal);
+  animation: spin 900ms linear infinite;
+}
+
+pre {
+  margin: 1rem 0;
+  overflow-x: auto;
+  border-radius: 18px;
+  padding: 1rem 1.15rem;
+  background: var(--ink-strong);
+  color: #f8f4eb;
+}
+
+code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 8px;
+  background: rgba(18, 33, 48, 0.08);
+  font-family: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+  font-size: 0.92em;
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lift-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1180px) {
+  .hero-card,
+  .matrix-layout,
+  .insight-grid,
+  .summary-grid,
+  .control-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-strip,
+  .detail-strip-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-shell {
+    padding: 1.25rem 0.9rem 2.5rem;
+  }
+
+  .hero-card h1 {
+    line-height: 1.02;
+  }
+
+  .detail-strip,
+  .detail-strip-stack {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
