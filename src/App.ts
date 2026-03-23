@@ -1,6 +1,5 @@
 // src/App.ts
 import * as fs from "fs/promises";
-import { statSync } from "fs";
 import path from "path";
 import express = require("express");
 import cors = require("cors");
@@ -127,17 +126,7 @@ async function hydrateResources(
 	await Promise.all(sectionTasks);
 }
 
-function registerBaseMiddleware(app: Application): void {
-	const frontendDist = path.resolve("frontend/dist");
-	const frontendPublic = path.resolve("frontend/public");
-	let staticRoot = frontendPublic;
-	try {
-		if (statSync(frontendDist).isDirectory()) {
-			staticRoot = frontendDist;
-		}
-	} catch {
-		staticRoot = frontendPublic;
-	}
+function registerBaseMiddleware(app: Application, staticRoot: string): void {
 	app.use(express.static(staticRoot));
 	app.use(express.json());
 	app.use(express.raw({ type: "application/*", limit: "10mb" }));
@@ -223,7 +212,18 @@ export async function createApp(config: AppConfig): Promise<Application> {
 	const app = express();
 	const { datadir } = config;
 	await fs.mkdir(datadir, { recursive: true });
-	registerBaseMiddleware(app);
+	const frontendDist = path.resolve("frontend/dist");
+	const frontendPublic = path.resolve("frontend/public");
+	let staticRoot = frontendPublic;
+	try {
+		const distStats = await fs.stat(frontendDist);
+		if (distStats.isDirectory()) {
+			staticRoot = frontendDist;
+		}
+	} catch {
+		staticRoot = frontendPublic;
+	}
+	registerBaseMiddleware(app, staticRoot);
 	const runtime = await buildRuntime(datadir);
 	wireRoutes(app, runtime);
 	registerErrorMiddleware(app);
