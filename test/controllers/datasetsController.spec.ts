@@ -121,7 +121,8 @@ describe("DatasetsController", () => {
 			body: { kind: "facilities" },
 		});
 
-		await expectHttpError(controller.postDataset(request, createResponseDouble()), StatusCodes.UNPROCESSABLE_ENTITY, {
+		const invalidRequest = controller.postDataset(request, createResponseDouble());
+		await expectHttpError(invalidRequest, StatusCodes.UNPROCESSABLE_ENTITY, {
 			error: "Validation failed",
 			fields: {
 				kind: "expected to be course_offerings",
