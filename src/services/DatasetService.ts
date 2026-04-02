@@ -5,6 +5,7 @@ import type { BuildingService } from "./BuildingService";
 import type { CourseService } from "./CourseService";
 import type { SectionService } from "./SectionService";
 import { FacilitiesIngestService } from "./datasets/FacilitiesIngestService";
+import { UploadJobRepository, type UploadJobRepositoryLike } from "../repositories/UploadJobRepository";
 import { hasRootCoursesDirectory, tryLoadZip, type DatasetFatalMessage } from "../domain/datasets/validate";
 import type { DiskStore } from "../storage/DiskStore";
 import {
@@ -41,15 +42,18 @@ function emptyStatsForKind(kind: DatasetKind): UploadStats {
 export class DatasetService {
 	private readonly courseUploadProcessor: CourseUploadProcessor;
 	private readonly facilitiesIngestService: FacilitiesIngestService;
+	private readonly uploadJobRepository: UploadJobRepositoryLike;
 
 	public constructor(
 		private readonly store: DiskStore,
 		private readonly courseService: CourseService,
 		private readonly sectionService: SectionService,
-		private readonly buildingService?: BuildingService
+		private readonly buildingService?: BuildingService,
+		uploadJobRepository?: UploadJobRepositoryLike
 	) {
 		this.courseUploadProcessor = new CourseUploadProcessor(store, courseService, sectionService);
 		this.facilitiesIngestService = new FacilitiesIngestService(store, buildingService);
+		this.uploadJobRepository = uploadJobRepository ?? new UploadJobRepository(store);
 	}
 
 	public async createUpload(kind: DatasetKind, archive: Buffer): Promise<CreateUploadResponse> {
@@ -66,7 +70,7 @@ export class DatasetService {
 			updatedAt: now,
 		};
 
-		await this.store.putUpload(job);
+		await this.uploadJobRepository.save(job);
 		setImmediate(() => {
 			void this.processUpload(job, archive);
 		});
@@ -75,7 +79,7 @@ export class DatasetService {
 	}
 
 	public async getUpload(id: string): Promise<UploadJob | undefined> {
-		return this.store.getUpload(id);
+		return this.uploadJobRepository.getById(id);
 	}
 
 	private async processUpload(job: UploadJob, archive: Buffer): Promise<void> {
@@ -108,7 +112,7 @@ export class DatasetService {
 	}
 
 	private async markFailed(job: UploadJob, message: UploadJob["message"]): Promise<void> {
-		await this.store.putUpload({
+		await this.uploadJobRepository.save({
 			...job,
 			status: "failed",
 			message,
@@ -117,7 +121,7 @@ export class DatasetService {
 	}
 
 	private async markCompleted(job: UploadJob, stats: UploadStats): Promise<void> {
-		await this.store.putUpload({
+		await this.uploadJobRepository.save({
 			...job,
 			status: "completed",
 			stats,
